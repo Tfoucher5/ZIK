@@ -15,7 +15,6 @@ vi.mock("../../../config.js", () => ({
     schema() {
       return this;
     },
-    rpc: () => ({ then: () => {} }),
     from: (table) => ({
       insert: (rows) => {
         db.inserts.push({ table, rows });
@@ -73,6 +72,7 @@ describe("revanche depuis le récap d'une manche", () => {
     await new Promise((r) => setImmediate(r));
 
     const fin = db.updates.find((u) => u.id === "g-1");
+    expect(fin).toBeDefined();
     expect(fin.row).toMatchObject({ rounds_played: 2, player_count: 1 });
     expect(fin.row.ended_at).toBeTruthy();
     const joueurs = db.inserts.find((i) => i.table === "salon_players");
