@@ -1,6 +1,6 @@
 import { reportTrackIssue } from "../../services/music/trackIssues.js";
 import { salonRooms } from "../../state.js";
-import { recordSalonGameStart } from "./persist.js";
+import { recordSalonGameEnd, recordSalonGameStart } from "./persist.js";
 import {
   adminSalon,
   broadcastRoster,
@@ -260,6 +260,8 @@ export function registerControl(socket, io) {
     salon.game.interval = null;
     salon.game.breakTimer = null;
 
+    // Revanche depuis le récap d'une manche : la partie coupée est fermée en base
+    recordSalonGameEnd(salon);
     resetStats(salon);
     broadcastRoster(code, io);
     for (const p of Object.values(salon.players)) {
