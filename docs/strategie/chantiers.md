@@ -17,6 +17,12 @@ Un chantier fini passe en `fait`, puis est retiré à la release suivante.
 - **Équipe** : Technique puis Opérations
 - **Prochaine étape** : « musique muette sur la TV » (19/11) corrigé et en prod en v3.34.0 (#571, TV rechargée reprend le titre en cours, pause tenue) ; scénario « TV rechargée » ajouté au staging ; « changement de playlist au podium » (21/11, Rom) : pas de bug serveur, la vraie gêne est une playlist de 3 titres pour 5 manches (voir chantier suivant) ; réponse à Rom à envoyer par Théo
 
+## Dépendances et failles
+
+- **Statut** : en cours
+- **Équipe** : Technique
+- **Prochaine étape** : 01/12 : prettier 3.10.1 fusionné (#611) ; engine.io 6.6.12 (faille haute du transport Socket.io) fusionné (#614), déployé sur le staging ; scénario salon bloqué : PostgREST du staging en panne depuis le 28/11 (voir « À trancher »), à lancer dès qu'il est redémarré ; ensuite, une à la fois avec scénario salon sur le staging : correctifs kit 3.4.1 (#610), vite 8.4.0 (#613), fuzzy-toolkit 2.6.0 (#612, touche la correction des réponses)
+
 ## Imports `#lib` (SvelteKit 3)
 
 - **Statut** : fait
@@ -28,6 +34,12 @@ Un chantier fini passe en `fait`, puis est retiré à la release suivante.
 - **Statut** : fait
 - **Équipe** : Technique
 - **Prochaine étape** : en prod en v3.35.0 (24/11) : les manches suivent les titres, alertes à la création et dans la régie ; état « court » non vu en vrai (aucune playlist de moins de 20 titres sur le staging), couvert par les tests ; réponse à Rom à envoyer par Théo
+
+## Suites de « les manches suivent les titres »
+
+- **Statut** : en cours
+- **Équipe** : Technique
+- **Prochaine étape** : 25/11 : total qui remonte quand un introuvable du lobby est retrouvé (#601), protection de `#lib/server` vérifiée ; 26/11 : reste annoncé au changement de playlist en pleine partie suit la nouvelle sélection (PR `fix/reste-changement-playlist`) ; #604 fusionné ; 27/11 : playlist de 3 titres du seed (#606, en attente de Théo : pas de test possible pour un script de seed) ; 28/11 : manches jouées enregistrées en base (#607, fusionné) ; 29/11 : revanche depuis le récap d'une manche ferme la partie coupée en base (#608, en attente de Théo : la partie coupée compte-t-elle ?) ; 30/11 : plus rien à avancer sans Théo sur ce chantier (#606 et #608 dans « À trancher »)
 
 ## Release v3.35.0
 

@@ -16,7 +16,7 @@ import { prepareSession } from "./session.js";
 import { cleanTeamName } from "./teams.js";
 import { previewUrl } from "./media.js";
 import { forgetVideo, mediaOf } from "./tracks.js";
-import { closeEvening } from "./evening.js";
+import { adjustNight, closeEvening } from "./evening.js";
 import { emitSplit } from "./phoneView.js";
 import { clearOutage } from "./outage.js";
 import {
@@ -95,7 +95,9 @@ export function registerControl(socket, io) {
       } else if (!v || Math.abs(v) > 1000) return;
 
       if (!requirePro(socket, salon, "score")) return;
+      const before = player.score;
       player.score = absolu ? v : Math.max(0, player.score + v);
+      adjustNight(salon, player, player.score - before, io);
       broadcastScores(salon.code, io);
       broadcastRoster(salon.code, io);
     },

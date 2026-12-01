@@ -20,9 +20,12 @@ const dateFr = (iso) =>
   });
 
 // Au client : ZIK Pro est actif, et comment s'en servir ce soir
-export function proWelcome({ plan, periodEnd }) {
+export function proWelcome({ plan, periodEnd, invoiceUrl }) {
   const p = planOf(plan);
   const isNight = plan === "night";
+  const factures = isNight
+    ? "« Mes factures » sur la page ZIK Pro"
+    : "« Gérer mon abonnement » sur la page ZIK Pro";
   const perks = PRO_PERKS.map((c) => `&#8594;&nbsp; ${escapeHtml(c)}`).join(
     "<br>",
   );
@@ -41,7 +44,12 @@ export function proWelcome({ plan, periodEnd }) {
           isNight ? "Actif jusqu'au" : "Prochain renouvellement",
           dateFr(periodEnd),
         ],
-        ["Reçu et facture", "Envoyés par Stripe dans un e-mail séparé"],
+        [
+          "Facture",
+          invoiceUrl
+            ? `<a href="${escapeHtml(invoiceUrl)}" style="color:#ff00ff">Voir et télécharger</a>`
+            : `Dans ${factures}`,
+        ],
       ])}
       ${paragraph(`${strong("Ce qui est débloqué")}<br>${perks}`)}
       ${button("https://www.zik-music.fr/salon", "Ouvrir un salon")}
@@ -55,6 +63,7 @@ export function proWelcome({ plan, periodEnd }) {
     "",
     `Formule : ${p.name} - ${p.price}`,
     `${isNight ? "Actif jusqu'au" : "Prochain renouvellement"} : ${dateFr(periodEnd)}`,
+    `Facture : ${invoiceUrl || `dans ${factures}`}`,
     "",
     "Ouvrez un salon en étant connecté : https://www.zik-music.fr/salon",
     "",

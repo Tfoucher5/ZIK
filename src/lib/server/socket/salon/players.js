@@ -3,7 +3,7 @@ import { salonRooms } from "../../state.js";
 import { FREE_MAX_TEAMS } from "../../../data/proPlans.js";
 import { teamStandings } from "./teams.js";
 import { checkEveryoneDone } from "./rounds.js";
-import { eveningView } from "./evening.js";
+import { emitEvening, eveningView } from "./evening.js";
 import { note } from "./journal.js";
 import { saveSnapshot } from "./snapshot.js";
 import { admitWaiting } from "./queue.js";
@@ -165,6 +165,17 @@ export function broadcastRoster(code, io) {
   });
   // Arrivées, départs, équipes, retraits : l'instantané suit, au plus 1 par seconde
   coalesce(code, "snapshot", saveSnapshot);
+}
+
+export function broadcastNight(code, io) {
+  coalesce(code, "night", (salon) => {
+    const night = nightView(salon);
+    const phone = phoneNight(night);
+    emitSplit(io, code, "salon_night", { night }, (u) => ({
+      night: phone?.(u) ?? null,
+    }));
+    if (salon.finale) emitEvening(salon, io);
+  });
 }
 
 export function broadcastScores(code, io) {
