@@ -23,6 +23,22 @@ function salonsPro(userId, row) {
   }
 }
 
+// Lien de la facture pour le mail de bienvenue ; sans lui le mail part quand même
+async function invoiceUrl(session) {
+  if (!session.invoice) return null;
+  try {
+    const inv = await getStripe().invoices.retrieve(session.invoice, {
+      timeout: 5000,
+    });
+    if (!inv.hosted_invoice_url)
+      console.warn("[stripe] facture sans lien :", session.invoice);
+    return inv.hosted_invoice_url ?? null;
+  } catch (e) {
+    console.error("[stripe] lien de facture :", e?.message ?? e);
+    return null;
+  }
+}
+
 async function onCheckoutCompleted(session) {
   const userId = session.client_reference_id;
   if (!userId || session.payment_status !== "paid") return;
@@ -52,7 +68,11 @@ async function onCheckoutCompleted(session) {
     email &&
       sendMail({
         to: email,
-        ...proWelcome({ plan, periodEnd: row.current_period_end }),
+        ...proWelcome({
+          plan,
+          periodEnd: row.current_period_end,
+          invoiceUrl: await invoiceUrl(session),
+        }),
       }),
     sendMail({ to: ADMIN_EMAIL, ...proSaleAlert({ email, plan }) }),
   ]);
