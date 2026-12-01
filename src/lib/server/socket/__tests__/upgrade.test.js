@@ -8,10 +8,7 @@ import { Server } from "socket.io";
 describe("upgrade WebSocket hors Socket.io", () => {
   const server = createServer();
   const io = new Server(server, { transports: ["websocket", "polling"] });
-  afterAll(() => {
-    io.close();
-    server.close();
-  });
+  afterAll(() => io.close());
 
   it("une connexion coupée net ne lève aucune exception", async () => {
     await new Promise((r) => server.listen(0, "127.0.0.1", r));
