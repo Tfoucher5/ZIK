@@ -17,6 +17,12 @@ Un chantier fini passe en `fait`, puis est retiré à la release suivante.
 - **Équipe** : Technique puis Opérations
 - **Prochaine étape** : « musique muette sur la TV » (19/11) corrigé et en prod en v3.34.0 (#571, TV rechargée reprend le titre en cours, pause tenue) ; scénario « TV rechargée » ajouté au staging ; « changement de playlist au podium » (21/11, Rom) : pas de bug serveur, la vraie gêne est une playlist de 3 titres pour 5 manches (voir chantier suivant) ; réponse à Rom à envoyer par Théo
 
+## Dépendances et failles
+
+- **Statut** : en cours
+- **Équipe** : Technique
+- **Prochaine étape** : 01/12 : prettier 3.10.1 fusionné (#611) ; engine.io 6.6.12 (faille haute du transport Socket.io, PR `fix/engine-io-faille`, scénario salon sur le staging après fusion, revert si rouge) ; ensuite, une à la fois avec scénario salon sur le staging : correctifs kit 3.4.1 (#610), vite 8.4.0 (#613), fuzzy-toolkit 2.6.0 (#612, touche la correction des réponses)
+
 ## Imports `#lib` (SvelteKit 3)
 
 - **Statut** : fait
