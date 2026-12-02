@@ -21,7 +21,7 @@ Un chantier fini passe en `fait`, puis est retiré à la release suivante.
 
 - **Statut** : en cours
 - **Équipe** : Technique
-- **Prochaine étape** : 01/12 : prettier 3.10.1 fusionné (#611) ; engine.io 6.6.12 (faille haute du transport Socket.io) fusionné (#614), déployé sur le staging ; scénario salon bloqué : PostgREST du staging en panne depuis le 28/11 (voir « À trancher »), à lancer dès qu'il est redémarré ; ensuite, une à la fois avec scénario salon sur le staging : correctifs kit 3.4.1 (#610), vite 8.4.0 (#613), fuzzy-toolkit 2.6.0 (#612, touche la correction des réponses)
+- **Prochaine étape** : 02/12 : staging de nouveau sain ; engine.io 6.6.12 en prod en v3.36.1 (scénario salon vert) ; kit 3.4.1 + adapter-node 6.0.6 (PR `chore/correctifs-kit-3.4.1`, à la place de #610), scénario salon après fusion et déploiement sur le staging, revert si rouge ; ensuite, une à la fois : vite 8.4.0 (#613), fuzzy-toolkit 2.6.0 (#612, touche la correction des réponses)
 
 ## Imports `#lib` (SvelteKit 3)
 
