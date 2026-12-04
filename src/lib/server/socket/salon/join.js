@@ -23,6 +23,7 @@ import {
 import { supportView } from "./support.js";
 import { eveningView } from "./evening.js";
 import { note } from "./journal.js";
+import { switchSalon } from "./leave.js";
 import { dropReclaim, pendingReclaims } from "./reclaim.js";
 import { scheduleCleanup, sendBreak, timerClock } from "./timers.js";
 import {
@@ -64,6 +65,7 @@ export function registerJoin(socket, io) {
       return socket.emit("salon_error", {
         message: "Cet écran est réservé à l'hôte du salon.",
       });
+    switchSalon(socket, io, code, "screen");
 
     if (salon._hostDcTimer) note(salon, "Hôte revenu (TV)");
     clearTimeout(salon._hostDcTimer);
@@ -115,6 +117,7 @@ export function registerJoin(socket, io) {
       return socket.emit("salon_error", {
         message: "Lien de régie invalide.",
       });
+    switchSalon(socket, io, code, "control");
 
     if (salon._hostDcTimer) note(salon, "Hôte revenu (régie)");
     clearTimeout(salon._hostDcTimer);
@@ -218,6 +221,7 @@ export function joinPlayer(
   if (!salon.players[username] && isFull(salon))
     return refuse(salon, socket, io, { username, token, userId, wait });
   if (unqueue(salon, socket, token)) announceQueue(salon, io);
+  switchSalon(socket, io, code, "player", username);
 
   // Un retardataire entre dans la partie en cours avec 0 point, par le même
   // chemin qu'une reconnexion. Pendant le podium (gameover), il passe par le
