@@ -202,9 +202,10 @@ export function teamLimit(salon) {
   return salon.pro ? Infinity : FREE_MAX_TEAMS;
 }
 
-// Socket de la régie ou d'un écran ouvert avec la clé : seuls à piloter
+// Socket de la régie ou d'un écran ouvert avec la clé : seuls à piloter, et
+// seulement le salon de cette clé (pas un autre code rejoint ensuite)
 export function adminSalon(socket) {
-  if (!socket.salonAdmin) return null;
+  if (!socket.salonAdmin || socket.salonAdmin !== socket.salonCode) return null;
   return salonRooms[socket.salonCode] ?? null;
 }
 
