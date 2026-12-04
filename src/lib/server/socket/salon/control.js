@@ -187,6 +187,7 @@ export function registerControl(socket, io) {
       if (
         game?.phase !== "round" ||
         game.timerActive ||
+        game.held ||
         game.currentVideo?.id !== videoId
       )
         return;
@@ -256,7 +257,6 @@ export function registerControl(socket, io) {
     // Une recherche en cours appartient à la partie d'avant
     salon.game.gen = (salon.game.gen ?? 0) + 1;
 
-    // Clear any pending timers
     clearInterval(salon.game.interval);
     clearTimeout(salon.game.breakTimer);
     salon.game.interval = null;

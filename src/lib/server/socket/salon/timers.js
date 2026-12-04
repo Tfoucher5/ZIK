@@ -134,9 +134,6 @@ function holdRound(game) {
       game.sessionPlaylist.push(game.currentTrack);
     }
     game.currentRound--;
-    // Spéciale tirée pour cette manche : retirée au rejeu (drawSpecial
-    // n'en tire pas deux à la suite), elle est remise en jeu
-    game.special = null;
   } else if (!game.outageTimer) return;
   clearTimeout(game.outageTimer);
   game.outageTimer = null;
