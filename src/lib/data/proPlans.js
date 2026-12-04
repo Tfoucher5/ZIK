@@ -90,3 +90,11 @@ export const PRO_FEATURES = {
 };
 
 export const PRIX_SOIREE = PLANS.find((p) => p.id === "night").price;
+
+// Encart « déclarez votre soirée » : /pro et guide ZIK Soirée
+export const SACEM = {
+  texte:
+    "Dans un bar, un camping, une entreprise ou une association, c'est l'organisateur qui déclare la musique diffusée et paie les droits : SACEM, plus la SPRE. La SACEM donne le montant exact selon votre cas.",
+  href: "https://entreprendre.service-public.gouv.fr/vosdroits/F3094",
+  lien: "Les démarches sur service-public.gouv.fr",
+};

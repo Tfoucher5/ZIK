@@ -16,7 +16,7 @@ import { prepareSession } from "./session.js";
 import { cleanTeamName } from "./teams.js";
 import { previewUrl } from "./media.js";
 import { forgetVideo, mediaOf } from "./tracks.js";
-import { adjustNight, closeEvening } from "./evening.js";
+import { adjustNight, closeCutGame, closeEvening } from "./evening.js";
 import { emitSplit } from "./phoneView.js";
 import { clearOutage } from "./outage.js";
 import {
@@ -262,6 +262,7 @@ export function registerControl(socket, io) {
     salon.game.interval = null;
     salon.game.breakTimer = null;
 
+    closeCutGame(salon, io);
     resetStats(salon);
     broadcastRoster(code, io);
     for (const p of Object.values(salon.players)) {

@@ -1,5 +1,5 @@
 <script>
-  import { PRIX_SOIREE } from '#lib/data/proPlans.js';
+  import { PRIX_SOIREE, SACEM } from '#lib/data/proPlans.js';
 
   const ITEMS = [
     {
@@ -23,6 +23,12 @@
       texte: `${PRIX_SOIREE} une fois, 24 h de ZIK Pro, et c'est tout.`,
       icon: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     },
+    {
+      titre: 'Déclarez votre soirée à la SACEM',
+      texte: SACEM.texte,
+      icon: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+      lien: { href: SACEM.href, texte: SACEM.lien },
+    },
   ];
 </script>
 
@@ -41,6 +47,7 @@
           <div>
             <h3>{it.titre}</h3>
             <p>{it.texte}</p>
+            {#if it.lien}<p><a href={it.lien.href} target="_blank" rel="noopener noreferrer">{it.lien.texte}</a></p>{/if}
           </div>
         </div>
       {/each}
@@ -93,6 +100,10 @@
     margin-top: 4px;
     color: var(--muted);
     font-size: 15px;
+  }
+  .item a {
+    color: var(--text);
+    text-decoration: underline;
   }
   @media (min-width: 900px) {
     .in {
