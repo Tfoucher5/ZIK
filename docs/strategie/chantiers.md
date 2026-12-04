@@ -21,7 +21,7 @@ Un chantier fini passe en `fait`, puis est retiré à la release suivante.
 
 - **Statut** : en cours
 - **Équipe** : Technique
-- **Prochaine étape** : 02/12 : staging de nouveau sain ; engine.io 6.6.12 en prod en v3.36.1 (scénario salon vert) ; kit 3.4.1 + adapter-node 6.0.6 fusionnés (#620, à la place de #610), scénario salon vert sur le staging (run 46841157599) ; 03/12 : engine.io 6.6.13 + socket.io-adapter 2.5.9 (faille haute de ws, déni de service mémoire), fusionné (#622), scénario salon vert sur le staging (run 47066270981), part à la prochaine release ; 04/12 : vite 8.4.0 seul (PR `chore/vite-8.4.0`, à la place de #613), scénario salon sur le staging après fusion ; ensuite : fuzzy-toolkit 2.6.0 (#612, touche la correction des réponses)
+- **Prochaine étape** : 02/12 : staging de nouveau sain ; engine.io 6.6.12 en prod en v3.36.1 (scénario salon vert) ; kit 3.4.1 + adapter-node 6.0.6 fusionnés (#620, à la place de #610), scénario salon vert sur le staging (run 46841157599) ; 03/12 : engine.io 6.6.13 + socket.io-adapter 2.5.9 (faille haute de ws, déni de service mémoire), fusionné (#622), scénario salon vert sur le staging (run 47066270981), part à la prochaine release ; 04/12 : vite 8.4.0 seul (#624, à la place de #613), fusionné, scénario salon vert sur le staging (run 47297535762), part à la prochaine release ; ensuite : fuzzy-toolkit 2.6.0 (#612, touche la correction des réponses)
 
 ## Imports `#lib` (SvelteKit 3)
 
