@@ -38,7 +38,7 @@ Le serveur Socket.io fait tourner des soirées en public chez des clients payant
 
 1. Écris le schéma du payload.
 2. Enregistre le handler avec `safe(socket, "nom_evenement", schema, async (data, ack) => { … })`, dans le fichier du bon domaine.
-3. Vérifie le rôle de l'émetteur (`socket.salonRole`, `socket.salonAdmin`, `requirePro`) avant toute action de régie.
+3. Vérifie l'émetteur avant toute action de régie ou d'écran : `adminSalon(socket)` (clé du salon rejoint), puis `socket.salonRole` et `requirePro`. Jamais `salonRooms[socket.salonCode]` seul.
 4. Émets vers la bonne salle, avec le minimum de données. Repasse la règle 4.
 5. Ajoute ses tests : cas normal, entrées hostiles, et instantané si l'état change. Gabarits dans `references/tests.md`.
 
