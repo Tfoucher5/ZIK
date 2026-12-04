@@ -1,5 +1,5 @@
 <script>
-  import { PRIX_SOIREE } from '#lib/data/proPlans.js';
+  import { PRIX_SOIREE, SACEM } from '#lib/data/proPlans.js';
 
   const ITEMS = [
     {
@@ -25,9 +25,9 @@
     },
     {
       titre: 'Déclarez votre soirée à la SACEM',
-      texte: "Dans un bar, un camping ou une entreprise, c'est l'organisateur qui déclare la musique diffusée et paie les droits : SACEM, plus la SPRE. Pour un bar, le barème des animations commence vers 550 € HT par an pour 6 soirées (un peu moins en déclarant à l'avance), SPRE en plus ; la SACEM donne le montant exact selon votre cas.",
+      texte: SACEM.texte,
       icon: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
-      lien: { href: 'https://entreprendre.service-public.gouv.fr/vosdroits/F3094', texte: 'Les démarches sur service-public.fr' },
+      lien: { href: SACEM.href, texte: SACEM.lien },
     },
   ];
 </script>
@@ -103,6 +103,7 @@
   }
   .item a {
     color: var(--text);
+    text-decoration: underline;
   }
   @media (min-width: 900px) {
     .in {

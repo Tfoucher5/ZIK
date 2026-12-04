@@ -1,5 +1,5 @@
 <script>
-  import { TESTED_PLAYERS } from '#lib/data/proPlans.js';
+  import { SACEM, TESTED_PLAYERS } from '#lib/data/proPlans.js';
   import DocTable from './DocTable.svelte';
   import { salonSettings, qcmShapes } from './tables.js';
   import DocTip from './DocTip.svelte';
@@ -100,7 +100,7 @@
   </DocTip>
 
   <DocTip label="Déclarer votre soirée à la SACEM :">
-    Dans un bar, un camping, une entreprise ou une association, c'est l'organisateur qui déclare la musique diffusée et paie les droits : SACEM, plus la SPRE. Pour un bar, le barème des animations commence vers 550 € HT par an pour 6 soirées (un peu moins en déclarant à l'avance), SPRE en plus ; la SACEM donne le montant exact selon votre cas. <a href="https://entreprendre.service-public.gouv.fr/vosdroits/F3094" target="_blank" rel="noopener noreferrer">Les démarches sur service-public.fr</a>
+    {SACEM.texte} <a href={SACEM.href} target="_blank" rel="noopener noreferrer">{SACEM.lien}</a>
   </DocTip>
 
   <DocTip label="Astuce soirée :">

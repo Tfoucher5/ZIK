@@ -7,8 +7,8 @@ import Confidentialite from "../../../../routes/(site)/confidentialite/+page.sve
 import FaqSection from "../../docs/FaqSection.svelte";
 import SalonSection from "../../docs/SalonSection.svelte";
 import ProPay from "../../pro/ProPay.svelte";
-
-const SACEM_URL = "https://entreprendre.service-public.gouv.fr/vosdroits/F3094";
+import PlaylistsSection from "../../docs/PlaylistsSection.svelte";
+import { SACEM } from "../../../data/proPlans.js";
 
 const text = (C) =>
   render(C)
@@ -25,11 +25,14 @@ const PAGES = {
   FaqSection,
   SalonSection,
   ProPay,
+  PlaylistsSection,
 };
 
 describe("textes sur la musique", () => {
   it.each(Object.entries(PAGES))("%s ne promet rien sur les droits", (_, C) => {
-    expect(text(C)).not.toMatch(/libre de droits|sans SACEM|musique conforme/i);
+    expect(text(C)).not.toMatch(
+      /libres? de droits?|sans (la )?SACEM|musique conforme/i,
+    );
   });
 
   it.each([
@@ -64,8 +67,9 @@ describe("textes sur la musique", () => {
   it.each([
     ["guide ZIK Soirée", SalonSection],
     ["/pro", ProPay],
-  ])("encart SACEM sur %s avec le lien service-public", (_, C) => {
-    expect(render(C).body).toContain(`href="${SACEM_URL}"`);
-    expect(text(C)).toMatch(/SACEM.*SPRE en plus/);
+  ])("encart SACEM sur %s, sans montant écrit en dur", (_, C) => {
+    expect(render(C).body).toContain(`href="${SACEM.href}"`);
+    expect(text(C)).toContain(SACEM.texte);
+    expect(text(C)).not.toMatch(/HT par an/);
   });
 });
