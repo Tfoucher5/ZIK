@@ -189,12 +189,12 @@ describe("envoi groupé", () => {
     const premier = JSON.parse(local.zik_mesure_id);
     expect(premier.exp - Date.now()).toBe(395 * 24 * 3600 * 1000);
 
-    vi.advanceTimersByTime(200 * 24 * 3600 * 1000);
+    vi.setSystemTime(Date.now() + 200 * 24 * 3600 * 1000);
     m = await charger();
     m.demarrer();
     expect(JSON.parse(local.zik_mesure_id)).toEqual(premier);
 
-    vi.advanceTimersByTime(200 * 24 * 3600 * 1000);
+    vi.setSystemTime(Date.now() + 200 * 24 * 3600 * 1000);
     m = await charger();
     m.demarrer();
     expect(JSON.parse(local.zik_mesure_id).id).not.toBe(premier.id);
