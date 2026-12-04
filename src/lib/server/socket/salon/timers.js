@@ -4,6 +4,7 @@ import { clearOutage } from "./outage.js";
 import { START_COUNTDOWN_S } from "../../../data/salonOptions.js";
 import { dropSnapshot } from "./snapshot.js";
 import { recordSalonGameEnd } from "./persist.js";
+import { track } from "../../services/analytics/track.js";
 
 const SALON_CLEANUP_DELAY = 30 * 60 * 1000; // 30 min
 
@@ -77,6 +78,11 @@ export function startTimer(code, io) {
   game.timerValue = duration;
   game.timerMax = duration;
   game.timerActive = true;
+  // Salons d'avant la mesure : sans createdAt, rien à compter
+  if (salon.createdAt && !salon.firstMusicAt) {
+    salon.firstMusicAt = game.startTime;
+    track("premiere_musique", { ms: game.startTime - salon.createdAt });
+  }
 
   io.to(`salon:${code}`).emit("salon_timer_started", {
     max: duration,

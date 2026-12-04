@@ -42,6 +42,8 @@ const IGNORED_PREFIXES = [
 const BOT_RE =
   /bot|crawl|spider|slurp|preview|fetch|monitor|lighthouse|headless|curl|wget/i;
 
+export const isBot = (userAgent) => !userAgent || BOT_RE.test(userAgent);
+
 function hostOf(referrer) {
   try {
     return new URL(referrer).hostname.toLowerCase();
@@ -92,7 +94,7 @@ export function isTrackableVisit({ method, pathname, userAgent, accept }) {
   if (IGNORED_PREFIXES.some((p) => pathname.startsWith(p))) return false;
   if (/\.[a-z0-9]{2,5}$/i.test(pathname)) return false;
   if (!accept?.includes("text/html")) return false;
-  if (!userAgent || BOT_RE.test(userAgent)) return false;
+  if (isBot(userAgent)) return false;
   return true;
 }
 

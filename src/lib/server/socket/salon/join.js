@@ -12,6 +12,7 @@ import {
 } from "./players.js";
 import { nameTaken } from "./departed.js";
 import { reconnectView } from "./phoneView.js";
+import { track } from "../../services/analytics/track.js";
 import { restoreSalon, resumeAfterRestart } from "./snapshot.js";
 import { currentTrackInfo, resumeMedia } from "./tracks.js";
 import {
@@ -257,6 +258,8 @@ export function joinPlayer(
     socket.salonUsername = username;
 
     socket.emit("salon_joined", reconnectView(salon, existing));
+    if (late) track("joueur_entre", { retard: true, compte: !!userId });
+    else track("reconnexion");
     sendNotice(socket);
     sendBreak(socket, salon.game);
     broadcastRoster(code, io);
@@ -266,6 +269,7 @@ export function joinPlayer(
 
   const player = addPlayer(salon, username, socket.id, token);
   if (userId) player.userId = userId;
+  track("joueur_entre", { retard: false, compte: !!userId });
 
   socket.join(`salon:${code}`);
   socket.join(`salon:players:${code}`);

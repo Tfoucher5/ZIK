@@ -5,6 +5,7 @@
   import ResetForm from './ResetForm.svelte';
   import ConfirmView from './ConfirmView.svelte';
   import { AuthForm } from './authForm.svelte.js';
+  import { mesure } from '#lib/client/mesure.js';
   /**
    * @type {{
    *   sb: any,
@@ -38,7 +39,12 @@
 
   function setView(v) { view = v; }
 
+  $effect(() => {
+    if (open && view === 'register') mesure('inscription_ouverte');
+  });
+
   function enter() {
+    mesure('connexion_ok');
     entering = true;
     setTimeout(() => {
       entering = false;
@@ -64,7 +70,7 @@
     {#if view === 'login'}
       <LoginForm {sb} {form} {nowLabel} {entering} {setView} {next} onLogged={enter} />
     {:else if view === 'register'}
-      <RegisterForm {sb} {form} {nowLabel} {setView} {next} onRegistered={() => { view = 'confirm'; onRegistered?.(form.regEmail); }} />
+      <RegisterForm {sb} {form} {nowLabel} {setView} {next} onRegistered={() => { mesure('inscription_ok'); view = 'confirm'; onRegistered?.(form.regEmail); }} />
     {:else if view === 'reset'}
       <ResetForm {sb} {form} {nowLabel} {setView} />
     {:else if view === 'confirm'}

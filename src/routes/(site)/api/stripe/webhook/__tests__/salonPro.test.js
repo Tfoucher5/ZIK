@@ -34,7 +34,11 @@ vi.mock("#lib/server/services/admin/alerts.js", () => ({
 }));
 
 const { POST } = await import("../+server.js");
-const { salonRooms, setIO } = await import("#lib/server/state.js");
+const { salonRooms, setIO, analytics } = await import("#lib/server/state.js");
+const { resetAnalytics } =
+  await import("#lib/server/services/analytics/buffer.js");
+const paiements = () =>
+  analytics.queue.filter((e) => e.name === "paiement_ok").map((e) => e.props);
 const { sendMail } = await import("#lib/server/mail/send.js");
 
 const ACTIF = { status: "active", current_period_end: "2099-01-01T00:00:00Z" };
@@ -99,6 +103,7 @@ beforeEach(() => {
   sendMail.mockClear();
   invoices.retrieve.mockReset();
   setIO(io);
+  resetAnalytics();
 });
 afterEach(() => setIO(null));
 
@@ -124,6 +129,8 @@ describe("webhook Stripe : le salon en cours passe Pro", () => {
     expect(pro.activateNight).toHaveBeenCalledOnce();
     expect(salonPro()).toHaveLength(1);
     expect(s.pro).toBe(true);
+    // Mesure d'audience : un paiement compté une fois, sans compte ni e-mail
+    expect(paiements()).toEqual([{ offre: "night" }]);
   });
 
   it("rejeu après un premier passage coupé : le salon bascule", async () => {
@@ -172,6 +179,7 @@ describe("webhook Stripe : le salon en cours passe Pro", () => {
     expect(s.pro).toBe(false);
     expect(pro.activateNight).not.toHaveBeenCalled();
     expect(emissions).toHaveLength(0);
+    expect(paiements()).toEqual([]);
   });
 
   it("le salon d'un autre compte ou d'un invité reste gratuit", async () => {

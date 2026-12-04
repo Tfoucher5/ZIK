@@ -73,6 +73,8 @@ describe("instantané d'un salon", () => {
     expect(data.banned).toEqual(["troll", "jeton-banni"]);
     // Nom de la soirée : revient avec les réglages après un redémarrage
     expect(data.settings.title).toBe("Quiz du jeudi");
+    // Mesure d'audience : la première musique n'est comptée qu'une fois par soirée
+    expect(data).toMatchObject({ createdAt: 1_000, firstMusicAt: 2_000 });
     expect(Object.values(data.departed)[0]).toMatchObject({
       username: "Zoe",
       score: 80,
