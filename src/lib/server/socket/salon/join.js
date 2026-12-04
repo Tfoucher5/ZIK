@@ -73,7 +73,7 @@ export function registerJoin(socket, io) {
     socket.join(`salon:screens:${code}`);
     socket.salonCode = code;
     socket.salonRole = "screen";
-    socket.salonAdmin = true;
+    socket.salonAdmin = code;
 
     socket.emit("salon_host_joined", {
       pro: salon.pro,
@@ -124,7 +124,7 @@ export function registerJoin(socket, io) {
     socket.join(`salon:ctrl:${code}`);
     socket.salonCode = code;
     socket.salonRole = "control";
-    socket.salonAdmin = true;
+    socket.salonAdmin = code;
 
     const game = salon.game;
     socket.emit("salon_control_joined", {
