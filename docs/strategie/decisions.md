@@ -2,9 +2,15 @@
 
 Décisions du board (`/board`) et de Théo, la plus récente en haut. Chaque entrée garde son critère d'arrêt pour qu'on sache quand revenir dessus.
 
-## 04/12/2026 — Revanche depuis le récap d'une manche
+## 04/12/2026 — Réponses de Théo aux actions du 4 décembre
 
-**Décision de Théo** (option a) : une revanche lancée depuis le récap d'une manche ferme la partie coupée comme une partie terminée : écrite en base avec ses manches et ses scores, et ses points versés au classement de la soirée. Une revanche encore en lancement ne compte pas. Critère d'arrêt : un organisateur qui trouve le classement de soirée faux après une revanche.
+**Décision de Théo** (page de réponses https://claude.ai/artifact/1GBQvS7eX4ojwCuDasLFqt, plan https://claude.ai/artifact/2pBqpy2ary8JVh676NaA1i) :
+
+- **Revanche depuis le récap d'une manche** : la partie coupée compte partout, profil et classement de soirée, comme « Terminer » (#608).
+- **Script de seed du staging** : une vérification sur le staging en transaction annulée remplace le test Vitest, seulement pour `scripts/seed-staging.mjs` (outil de staging, jamais lancé sur la prod) (#606).
+- **Vague 1 lancée** : suites de sécurité, urgences du moteur, lot 1 SEO, « S'inscrire » dans la barre, retrait de `/portfolio`, mesure anonyme des parcours (« tout suivre » pour juger chaque fonctionnalité), textes légaux et encart SACEM.
+- **Mis de côté** : contact Deezer (pas avant la refonte du site), questions SACEM, avocat, catalogue sous licence ; prix et nouvelles offres attendent la décision sur la micro-entreprise.
+- **Critère d'arrêt** : un retour d'organisateur qui conteste les points d'une partie coupée ; un seed qui casse le staging.
 
 ## 25/11/2026 — Compte supprimé : abonnement Pro résilié d'office
 

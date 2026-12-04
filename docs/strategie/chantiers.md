@@ -39,7 +39,7 @@ Un chantier fini passe en `fait`, puis est retiré à la release suivante.
 
 - **Statut** : en cours
 - **Équipe** : Technique
-- **Prochaine étape** : 25/11 : total qui remonte quand un introuvable du lobby est retrouvé (#601), protection de `#lib/server` vérifiée ; 26/11 : reste annoncé au changement de playlist en pleine partie suit la nouvelle sélection (PR `fix/reste-changement-playlist`) ; #604 fusionné ; 27/11 : playlist de 3 titres du seed (#606, en attente de Théo : pas de test possible pour un script de seed) ; 28/11 : manches jouées enregistrées en base (#607, fusionné) ; 29/11 : revanche depuis le récap d'une manche ferme la partie coupée en base (#608) ; 04/12 : Théo tranche, la partie coupée compte partout, classement de soirée compris (#608)
+- **Prochaine étape** : 25/11 : total qui remonte quand un introuvable du lobby est retrouvé (#601), protection de `#lib/server` vérifiée ; 26/11 : reste annoncé au changement de playlist en pleine partie suit la nouvelle sélection (PR `fix/reste-changement-playlist`) ; #604 fusionné ; 27/11 : playlist de 3 titres du seed (#606, validée par Théo le 04/12) ; 28/11 : manches jouées enregistrées en base (#607, fusionné) ; 29/11 : revanche depuis le récap d'une manche ferme la partie coupée en base (#608) ; 04/12 : #606 fusionné ; Théo tranche, la partie coupée compte partout, classement de soirée compris (#608)
 
 ## Release v3.35.0
 
