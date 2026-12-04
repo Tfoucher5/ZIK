@@ -1,3 +1,5 @@
+import { screenLock } from "../../client/wakeLock.js";
+
 // Coupure réseau de cet écran : signalée après un court délai, pour qu'une
 // micro-coupure ne fasse pas clignoter la TV devant la salle.
 export const LOST_AFTER_MS = 3000;
@@ -11,6 +13,8 @@ export function watchConnection(
   win = globalThis.window,
 ) {
   let timer = null;
+  const awake = screenLock(win?.navigator);
+  awake.hold();
   const lost = () => {
     clearTimeout(timer);
     timer = setTimeout(() => onChange(true), delay);
@@ -22,8 +26,12 @@ export function watchConnection(
   // Déconnexion voulue (quitter, changer de soirée) : rien à signaler
   socket.on("disconnect", (reason) => {
     if (reason !== "io client disconnect") lost();
+    else if (!socket.active) awake.free();
   });
-  socket.on("connect", back);
+  socket.on("connect", () => {
+    awake.hold();
+    back();
+  });
   const offline = () => lost();
   // Réseau revenu ou écran rallumé : on n'attend pas la prochaine tentative de
   // Socket.io (jusqu'à 5 s). connect() seul ne fait rien pendant cette attente,
@@ -33,13 +41,25 @@ export function watchConnection(
     if (!socket.connected && socket.active) socket.disconnect().connect();
   };
   const online = () => (socket.connected ? back() : reconnect());
-  const visible = () =>
-    win.document.visibilityState === "visible" && reconnect();
+  const visible = () => {
+    if (win.document.visibilityState !== "visible") return;
+    reconnect();
+    if (socket.active) awake.hold();
+  };
+  // Page ressortie du cache arrière (retour sur l'onglet, iOS surtout) : la
+  // connexion d'avant est morte même si le client la croit ouverte. On repart
+  // de zéro, `connect` renvoie la demande de jonction et l'état revient.
+  const restored = (e) => {
+    if (e.persisted && socket.active) socket.disconnect().connect();
+  };
   win?.addEventListener("offline", offline);
   win?.addEventListener("online", online);
   win?.document?.addEventListener("visibilitychange", visible);
+  win?.addEventListener("pageshow", restored);
   return () => {
     clearTimeout(timer);
+    awake.free();
+    win?.removeEventListener("pageshow", restored);
     win?.removeEventListener("offline", offline);
     win?.removeEventListener("online", online);
     win?.document?.removeEventListener("visibilitychange", visible);

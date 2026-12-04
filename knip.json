@@ -1,0 +1,12 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "scripts/**/*.mjs",
+    "scripts/qg/public/*.js",
+    "supabase/functions/*/index.ts",
+    "e2e/**/*.spec.js",
+    "playwright.config.js"
+  ],
+  "playwright": false,
+  "ignoreUnresolved": ["\\./\\$types"]
+}
