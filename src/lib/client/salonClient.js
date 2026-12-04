@@ -1,4 +1,5 @@
 import { FREE_MAX_TEAMS } from "../data/proPlans.js";
+import { mesure } from "./mesure.js";
 import {
   SALON_ROUNDS,
   SALON_DURATIONS,
@@ -196,6 +197,7 @@ export async function goToStripe(
   // Compte déjà Pro depuis la régie : la soirée bascule, rien à payer
   if (typeof d.activated === "boolean") return d;
   if (!d.url) throw new Error(panne);
+  if (body.plan) mesure("paiement_ouvert", { offre: body.plan });
   window.location.href = d.url;
 }
 

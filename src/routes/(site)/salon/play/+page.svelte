@@ -14,7 +14,8 @@
   import BigCountdown from '#lib/components/salon/BigCountdown.svelte';
   import { SalonPlayer } from '#lib/components/salon/play/salonPlayer.svelte.js';
   import { takeAutoResume } from '#lib/components/salon/play/resume.js';
-  import { goto } from '$app/navigation';
+  import { afterNavigate, goto } from '$app/navigation';
+  import { qrScanne } from '#lib/client/mesure.js';
   import { createSupabaseClient } from '#lib/client/supabase.js';
 
   let { data } = $props();
@@ -35,6 +36,11 @@
   const lobby = $derived(p.phase === 'lobby' || p.phase === 'starting');
   // Décompte reçu après une partie : on rejoue avec les mêmes joueurs
   const replay = $derived(p.phase === 'gameover' || p.phase === 'summary');
+
+  // Arrivée sur la page avec le code (QR ou lien), pas une saisie depuis le site
+  afterNavigate(({ type }) => {
+    if (type === 'enter' && codeKnown) qrScanne();
+  });
 
   onMount(() => {
     p.checkResume(code);

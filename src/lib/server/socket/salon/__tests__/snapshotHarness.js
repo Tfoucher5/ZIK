@@ -27,6 +27,8 @@ export function salonEnManche() {
     pro: true,
     hostUserId: null,
     origin: "site",
+    createdAt: 1_000,
+    firstMusicAt: 2_000,
     _hostDcTimer: setTimeout(() => {}, 1e6),
     _cleanupTimer: setTimeout(() => {}, 1e6),
     _coalesce: {},

@@ -3,6 +3,7 @@
   import { page } from '$app/state';
   import SalonRelance from '#lib/components/salon/relance/SalonRelance.svelte';
   import { screenOf } from '#lib/components/salon/relance/relance.js';
+  import Mesure from '#lib/components/layout/Mesure.svelte';
 
   let { children } = $props();
 
@@ -16,6 +17,8 @@
 <svelte:head>
   {#each ["base/v2", "salon/shared", "salon/tv-stage", "salon/tv-calm", "salon/tv-screens", "salon/tv-ranking", "salon/tv-evening", "salon/phone", "salon/phone-lobby"] as f (f)}<link rel="stylesheet" href="/css/{f}.css?v={version}">{/each}
 </svelte:head>
+
+<Mesure />
 
 <div class="v2">
   <svelte:boundary>

@@ -12,6 +12,7 @@ import {
 } from "./players.js";
 import { nameTaken } from "./departed.js";
 import { reconnectView } from "./phoneView.js";
+import { track } from "../../services/analytics/track.js";
 import { restoreSalon, resumeAfterRestart } from "./snapshot.js";
 import { currentTrackInfo, resumeMedia } from "./tracks.js";
 import {
@@ -54,7 +55,6 @@ function sendNotice(socket) {
 
 // Arrivées : écran TV, régie, joueurs (départs dans leave.js)
 export function registerJoin(socket, io) {
-  // ── Host connects to their salon ──────────────────────────────────────────
   // ── Écran TV : public avec le code, pilotable seulement avec la clé ──────
   safe(socket, "salon_join_host", SCREEN_JOIN, async ({ code, key }) => {
     if (!salonRooms[code]) await restoreSalon(code, io, socket);
@@ -247,7 +247,6 @@ export function joinPlayer(
     }
     // Revenu avec son jeton : sa demande à l'hôte n'a plus lieu d'être
     dropReclaim(salon, username, io);
-    // Cancel pending removal timer
     clearTimeout(existing._dcTimer);
     existing._dcTimer = null;
     existing._disconnected = false;
@@ -261,6 +260,8 @@ export function joinPlayer(
     socket.salonUsername = username;
 
     socket.emit("salon_joined", reconnectView(salon, existing));
+    if (late) track("joueur_entre", { retard: true, compte: !!userId });
+    else track("reconnexion");
     sendNotice(socket);
     sendBreak(socket, salon.game);
     broadcastRoster(code, io);
@@ -270,6 +271,7 @@ export function joinPlayer(
 
   const player = addPlayer(salon, username, socket.id, token);
   if (userId) player.userId = userId;
+  track("joueur_entre", { retard: false, compte: !!userId });
 
   socket.join(`salon:${code}`);
   socket.join(`salon:players:${code}`);

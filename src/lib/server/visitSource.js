@@ -47,6 +47,8 @@ const BOT_RE =
 const SCAN_RE =
   /(^|\/)(\.|wp-)|^\/(wordpress|phpmyadmin|pma|cgi-bin|xmlrpc|vendor|actuator|server-status|boaform|hnap1|autodiscover|owa|ecp|telescope|_ignition|_profiler|config|backup)(\/|$)/i;
 
+export const isBot = (userAgent) => !userAgent || BOT_RE.test(userAgent);
+
 function hostOf(referrer) {
   try {
     return new URL(referrer).hostname.toLowerCase();
@@ -98,7 +100,7 @@ export function isTrackableVisit({ method, pathname, userAgent, accept }) {
   if (/\.[a-z0-9]{2,5}$/i.test(pathname)) return false;
   if (SCAN_RE.test(pathname)) return false;
   if (!accept?.includes("text/html")) return false;
-  if (!userAgent || BOT_RE.test(userAgent)) return false;
+  if (isBot(userAgent)) return false;
   return true;
 }
 

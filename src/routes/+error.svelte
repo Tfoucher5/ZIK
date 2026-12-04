@@ -1,5 +1,8 @@
 <script>
+  import { onMount } from 'svelte';
   import { page } from '$app/state';
+  import Mesure from '#lib/components/layout/Mesure.svelte';
+  import { mesure } from '#lib/client/mesure.js';
 
   const ERRORS = {
     404: {
@@ -26,12 +29,16 @@
     desc: "Une erreur inattendue s'est produite. Réessaie dans un instant.",
   });
   const canRetry = $derived(status >= 500);
+
+  onMount(() => mesure('ecran_erreur', { ecran: 'site', statut: status }));
 </script>
 
 <svelte:head>
   <title>{status} · {current.title} | ZIK</title>
   <meta name="robots" content="noindex">
 </svelte:head>
+
+<Mesure />
 
 <main class="err">
   <a href="/" class="err-logo">ZIK<span>.</span></a>

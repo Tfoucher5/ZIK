@@ -5,6 +5,7 @@
   import RelanceTv from '#lib/components/salon/relance/RelanceTv.svelte';
   import RelanceRegie from '#lib/components/salon/relance/RelanceRegie.svelte';
   import RelancePhone from '#lib/components/salon/relance/RelancePhone.svelte';
+  import { mesure } from '#lib/client/mesure.js';
 
   let { ecran, code, version, error, onRemount } = $props();
 
@@ -12,6 +13,7 @@
   const secours = creerSecours(relance);
 
   onMount(() => {
+    mesure('ecran_erreur', { ecran: `relance_${ecran}` });
     try {
       relance.start();
     } catch {
