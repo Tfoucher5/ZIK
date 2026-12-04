@@ -70,7 +70,7 @@ describe("QCM : accusé de réception de la réponse", () => {
     expect(salonRooms[CODE].players.Ana._fullFoundCounted).toBe(false);
   });
 
-  it("entrées hostiles : rien ne casse, aucune réponse retenue", async () => {
+  it("entrées hostiles : rien ne casse, l'accusé dit le refus", async () => {
     for (const payload of [
       undefined,
       null,
@@ -79,9 +79,11 @@ describe("QCM : accusé de réception de la réponse", () => {
       { choiceIndex: 1.5 },
       { choiceIndex: "1" },
     ]) {
+      // Le téléphone rend la case au lieu d'attendre la fin du délai
       const ack = await choisit(payload);
-      expect(ack).not.toHaveBeenCalled();
+      expect(ack).toHaveBeenCalledWith({ ok: false, code: "invalid_payload" });
     }
+    expect(salonRooms[CODE].players.Ana._fullFoundCounted).toBe(false);
     // Accusé qui n'est pas une fonction : la réponse passe quand même
     for (const ack of [undefined, 42, "x", {}])
       await socket.handlers.salon_submit_choice({ choiceIndex: 2 }, ack);

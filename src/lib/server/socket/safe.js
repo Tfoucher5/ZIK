@@ -42,15 +42,23 @@ export function validate(schema, payload) {
   return out;
 }
 
+// L'accusé de réception est le dernier argument, même sans payload : un client
+// qui l'attend reçoit toujours une réponse, refus ou erreur compris
 export function safe(socket, name, schema, fn) {
-  socket.on(name, async (payload, ack) => {
-    const reply = typeof ack === "function" ? ack : () => {};
-    const data = validate(schema, payload);
-    if (data === null) return;
+  socket.on(name, async (...args) => {
+    const ack = typeof args.at(-1) === "function" ? args.pop() : null;
+    let replied = false;
+    const reply = (...res) => {
+      replied = true;
+      ack?.(...res);
+    };
+    const data = validate(schema, args[0]);
+    if (data === null) return reply({ ok: false, code: "invalid_payload" });
     try {
       await fn(data, reply);
     } catch (err) {
       console.error(`[socket] ${name}`, err?.stack ?? err);
+      if (!replied) reply({ ok: false, code: "server_error" });
     }
   });
 }
