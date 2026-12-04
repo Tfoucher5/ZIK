@@ -96,6 +96,7 @@ describe("revanche depuis le récap d'une manche", () => {
     salon.nightGames = 1;
     salon.players.Ana.night = 100;
     salon.game.phase = "summary";
+    salon.game.history = [{}];
     salon.game.fullPlaylist = [{ id: "a", title: "A", youtube_id: "va" }];
 
     regie.handlers.salon_restart();
@@ -103,6 +104,38 @@ describe("revanche depuis le récap d'une manche", () => {
     expect(salon.players.Ana.night).toBe(400);
     expect(salon.players.Ana.score).toBe(0);
     expect(salon.nightGames).toBe(2);
+    const night = h.emissions.findLast((e) => e.event === "salon_night");
+    expect(night.payload.night).toMatchObject({
+      games: 2,
+      players: [expect.objectContaining({ username: "Ana", score: 400 })],
+    });
+  });
+
+  it("un second clic pendant le lancement de la revanche ne compte rien", async () => {
+    salonDeTest();
+    const h = makeIo();
+    registerSalon(h.io);
+    const regie = makeSocket("regie", h.rooms);
+    h.connecte(regie);
+    regie.handlers.salon_join_control({ code: CODE, key: CLE });
+
+    const salon = salonRooms[CODE];
+    salon.pro = true;
+    addPlayer(salon, "Ana", "s1").score = 300;
+    salon.game.phase = "summary";
+    salon.game.dbGameId = "g-1";
+    salon.game.history = [{}];
+    salon.game.fullPlaylist = [{ id: "a", title: "A", youtube_id: "va" }];
+
+    regie.handlers.salon_restart();
+    // Pause pendant le décompte ou musique en panne : toujours en récap
+    salon.game._starting = false;
+    expect(salon.game.phase).toBe("summary");
+    regie.handlers.salon_restart();
+    await new Promise((r) => setImmediate(r));
+
+    expect(salon.nightGames).toBe(1);
+    expect(db.updates.find((u) => u.id === "g-2")).toBeUndefined();
   });
 
   it("au podium, ne compte pas deux fois la partie déjà terminée", () => {

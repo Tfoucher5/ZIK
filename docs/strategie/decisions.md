@@ -2,6 +2,10 @@
 
 Décisions du board (`/board`) et de Théo, la plus récente en haut. Chaque entrée garde son critère d'arrêt pour qu'on sache quand revenir dessus.
 
+## 04/12/2026 — Revanche depuis le récap d'une manche
+
+**Décision de Théo** (option a) : une revanche lancée depuis le récap d'une manche ferme la partie coupée comme une partie terminée : écrite en base avec ses manches et ses scores, et ses points versés au classement de la soirée. Une revanche encore en lancement ne compte pas. Critère d'arrêt : un organisateur qui trouve le classement de soirée faux après une revanche.
+
 ## 25/11/2026 — Compte supprimé : abonnement Pro résilié d'office
 
 **Décision de Théo** : « faut que ça résilie direct […] mais faut le prévenir ». Supprimer son compte résilie tout abonnement ZIK Pro en cours chez Stripe, avec un avertissement dans la fenêtre de confirmation. Remboursement : rien d'automatique, les CGV s'appliquent (rétractation sous 14 jours remboursée au prorata, article 8). Critère d'arrêt : une réclamation d'un client qui n'avait pas compris la résiliation.

@@ -60,9 +60,10 @@ export function adjustNight(salon, player, diff, io) {
 }
 
 // Revanche lancée depuis le récap d'une manche : la partie coupée compte
-// comme une partie terminée, en base et dans le classement de la soirée
+// comme une partie terminée, en base et dans le classement de la soirée.
+// Une revanche encore en lancement (aucune manche jouée) ne compte pas.
 export function closeCutGame(salon, io) {
-  if (salon.game.phase !== "summary") return;
+  if (salon.game.phase !== "summary" || !salon.game.history?.length) return;
   recordSalonGameEnd(salon);
   bankNight(salon);
   broadcastNight(salon.code, io);
