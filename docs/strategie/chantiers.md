@@ -11,6 +11,12 @@ Ce qui est en cours et ce qui reste à faire, affiché dans le QG (bloc « Chant
 
 Un chantier fini passe en `fait`, puis est retiré à la release suivante.
 
+## Vague 1 (validée par Théo le 04/12)
+
+- **Statut** : en cours
+- **Équipe** : Technique
+- **Prochaine étape** : fusionnés dans develop le 04/12 : revanche (#608), textes légaux et musique (#630), moteur étape 0 (#631), SEO lot 1 (#632), un salon à la fois par socket (#634), mesure d'audience (#633, vérifiée sur le staging), moteur étape 1 (#635, écran allumé, retour arrière iOS, garde-fous CI). Restent : redirection 301 chez IONOS (Claude in Chrome non connecté), budget par adresse de la mesure à vérifier depuis un seul poste, vrais téléphones (iOS, Android) pour l'écran allumé, relecture juridique de /confidentialite, puis release
+
 ## Pannes de soirée signalées (compte rendu du 23/11)
 
 - **Statut** : en cours
