@@ -3,7 +3,7 @@ import { salonRooms } from "../../state.js";
 import { FREE_MAX_TEAMS } from "../../../data/proPlans.js";
 import { teamStandings } from "./teams.js";
 import { checkEveryoneDone } from "./rounds.js";
-import { eveningView } from "./evening.js";
+import { emitEvening, eveningView } from "./evening.js";
 import { note } from "./journal.js";
 import { saveSnapshot } from "./snapshot.js";
 import { admitWaiting } from "./queue.js";
@@ -167,6 +167,17 @@ export function broadcastRoster(code, io) {
   coalesce(code, "snapshot", saveSnapshot);
 }
 
+export function broadcastNight(code, io) {
+  coalesce(code, "night", (salon) => {
+    const night = nightView(salon);
+    const phone = phoneNight(night);
+    emitSplit(io, code, "salon_night", { night }, (u) => ({
+      night: phone?.(u) ?? null,
+    }));
+    if (salon.finale) emitEvening(salon, io);
+  });
+}
+
 export function broadcastScores(code, io) {
   coalesce(code, "scores", (salon) => {
     const scores = sortedScores(salon);
@@ -191,9 +202,10 @@ export function teamLimit(salon) {
   return salon.pro ? Infinity : FREE_MAX_TEAMS;
 }
 
-// Socket de la régie ou d'un écran ouvert avec la clé : seuls à piloter
+// Socket de la régie ou d'un écran ouvert avec la clé : seuls à piloter, et
+// seulement le salon de cette clé (pas un autre code rejoint ensuite)
 export function adminSalon(socket) {
-  if (!socket.salonAdmin) return null;
+  if (!socket.salonAdmin || socket.salonAdmin !== socket.salonCode) return null;
   return salonRooms[socket.salonCode] ?? null;
 }
 

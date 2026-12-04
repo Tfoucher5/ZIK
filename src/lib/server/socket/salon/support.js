@@ -1,6 +1,7 @@
 import { salonRooms, getIO } from "../../state.js";
 import { alertAdminsSafe } from "../../services/admin/alerts.js";
 import { optional, safe, str } from "../safe.js";
+import { adminSalon } from "./players.js";
 
 // Chat en direct entre l'organisateur d'un salon (régie ou écran TV) et
 // l'admin. Tout reste en mémoire sur le salon : rien n'est gardé après la
@@ -127,7 +128,7 @@ export function openSupportCount() {
 }
 
 export function registerSupport(socket) {
-  const salonCode = () => (socket.salonAdmin ? socket.salonCode : null);
+  const salonCode = () => adminSalon(socket)?.code ?? null;
   const reply = (ack, run) => {
     let res;
     try {

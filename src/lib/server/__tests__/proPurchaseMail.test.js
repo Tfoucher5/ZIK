@@ -18,6 +18,39 @@ describe("mails d'achat ZIK Pro", () => {
     expect(html).toContain("Gérer mon abonnement");
   });
 
+  it("donne le lien de la facture Stripe", () => {
+    const url = "https://invoice.stripe.com/i/acct_1/live_x?s=db";
+    const { html, text } = proWelcome({
+      plan: "night",
+      periodEnd: END,
+      invoiceUrl: url,
+    });
+    expect(html).toContain(`href="${url}"`);
+    expect(text).toContain(url);
+  });
+
+  it("sans lien, renvoie vers « Mes factures »", () => {
+    const { html, text } = proWelcome({ plan: "night", periodEnd: END });
+    expect(html).toContain("Mes factures");
+    expect(html).not.toContain("e-mail séparé");
+    expect(text).toContain("Mes factures");
+  });
+
+  it("abonné sans lien : renvoie vers « Gérer mon abonnement »", () => {
+    const { html, text } = proWelcome({ plan: "monthly", periodEnd: END });
+    expect(html).toContain("Dans « Gérer mon abonnement »");
+    expect(text).toContain("Gérer mon abonnement");
+  });
+
+  it("échappe le lien de facture", () => {
+    const { html } = proWelcome({
+      plan: "night",
+      periodEnd: END,
+      invoiceUrl: '"><script>x</script>',
+    });
+    expect(html).not.toContain("<script>x");
+  });
+
   it("échappe l'e-mail du client dans l'alerte admin", () => {
     const { html } = proSaleAlert({ email: TRAP, plan: "yearly" });
     expect(html).not.toContain("<img src=x");

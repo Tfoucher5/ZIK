@@ -1,6 +1,7 @@
 import { salonRooms } from "../../state.js";
 import {
   adminSalon,
+  broadcastNight,
   broadcastRoster,
   nightView,
   requirePro,
@@ -23,7 +24,7 @@ const idle = (salon) => ["lobby", "gameover"].includes(salon.game.phase);
 // Décompte, recherche du titre ou panne vidéo : la phase n'a pas encore changé
 const launching = ({ game }) =>
   !!(game._starting || game._resolving || game.videoOutage);
-const emit = (salon, io) => {
+export const emitEvening = (salon, io) => {
   const view = eveningView(salon);
   const finale = phoneNight(view.finale);
   emitSplit(io, salon.code, "salon_evening", view, (u) => ({
@@ -41,8 +42,19 @@ export function closeEvening(salon, io) {
   salon.intermission = null;
   salon.finale = false;
   salon.qrBig = false;
-  if (phones) emit(salon, io);
+  if (phones) emitEvening(salon, io);
   else emitStaff(salon, io);
+}
+
+// Correction de score au podium : la partie est déjà dans le cumul de la
+// soirée. Pas pendant le lancement d'une revanche (scores déjà remis à zéro,
+// cumulés à sa fin) ni après une remise à zéro de la soirée
+export function adjustNight(salon, player, diff, io) {
+  const { phase } = salon.game;
+  if (phase !== "gameover" || launching(salon) || !salon.nightGames || !diff)
+    return;
+  player.night = Math.max(0, (player.night ?? 0) + diff);
+  broadcastNight(salon.code, io);
 }
 
 export function registerEvening(socket, io) {
@@ -69,7 +81,7 @@ export function registerEvening(socket, io) {
         until: m >= 1 && m <= 120 ? Date.now() + m * 60000 : null,
       };
       salon.finale = false;
-      emit(salon, io);
+      emitEvening(salon, io);
     },
   );
 
@@ -80,7 +92,7 @@ export function registerEvening(socket, io) {
     salon.finale = true;
     salon.intermission = null;
     salon.qrBig = false;
-    emit(salon, io);
+    emitEvening(salon, io);
   });
 
   safe(socket, "salon_evening_close", {}, () => {

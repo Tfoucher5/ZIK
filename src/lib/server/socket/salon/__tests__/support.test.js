@@ -150,7 +150,7 @@ describe("chat de support d'un salon", () => {
     handlers.salon_support_call({ message: "Aide" }, ack);
     expect(ack).toHaveBeenCalledWith({ ok: false, error: expect.any(String) });
 
-    socket.salonAdmin = true;
+    socket.salonAdmin = CODE;
     handlers.salon_support_call({ message: "Aide" }, ack);
     expect(ack.mock.calls[1][0]).toMatchObject({ ok: true });
     handlers.salon_support_send({ text: "Toujours là ?" }, ack);
