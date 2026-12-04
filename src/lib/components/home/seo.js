@@ -39,14 +39,6 @@ export const siteJsonLd = JSON.stringify([
     url: "https://www.zik-music.fr/",
     description: "Le blind test, en ligne ou en soirée, gratuit et sans appli.",
     inLanguage: "fr-FR",
-    potentialAction: {
-      "@type": "SearchAction",
-      target: {
-        "@type": "EntryPoint",
-        urlTemplate: "https://www.zik-music.fr/rooms?q={search_term_string}",
-      },
-      "query-input": "required name=search_term_string",
-    },
   },
   {
     "@context": "https://schema.org",

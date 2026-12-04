@@ -59,7 +59,6 @@
       <div class="footer-col-links">
         <a href="/soiree">Découvrir ZIK Soirée</a>
         <a href="/salon">Créer une soirée</a>
-        <a href="/blind-test/soiree">Soirée entre amis</a>
         <a href="/blind-test/bar">Bar et restaurant</a>
         <a href="/blind-test/camping">Camping</a>
         <a href="/blind-test/entreprise">Team building</a>
@@ -102,7 +101,7 @@
   <StatusPill />
 
   <div class="footer-bottom">
-    <span class="footer-copy">© 2026 ZIK · par <a href="/portfolio">Theo Foucher</a></span>
+    <span class="footer-copy">© 2026 ZIK · par Theo Foucher</span>
     <span class="footer-version-tag">v3.36.2</span>
   </div>
 </footer>

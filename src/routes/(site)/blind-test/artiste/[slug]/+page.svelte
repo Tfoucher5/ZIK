@@ -73,7 +73,7 @@
   <article>
     <header class="bt-header bt-artist-head">
       <div>
-        <h1><span class="bt-kicker">Blind test</span>{artist.name}</h1>
+        <h1><span class="bt-kicker">Blind test</span> {artist.name}</h1>
         <p class="bt-intro">
           {n} titres de {artist.name} à reconnaître. À chaque manche, un extrait démarre à un moment
           différent du morceau : trouvez le titre avant les autres.

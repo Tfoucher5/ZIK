@@ -108,7 +108,7 @@
       <p>Connecte-toi pour créer tes playlists.</p>
       <div class="studio-wall-btns">
         <button class="btn-ghost" onclick={() => _ctx.openAuthModal('login')}>Se connecter</button>
-        <button class="btn-accent" onclick={() => _ctx.openAuthModal('register')}>Créer un compte</button>
+        <button class="btn-accent" onclick={() => _ctx.openAuthModal('register', { ref: 'playlists' })}>Créer un compte</button>
       </div>
     </div>
   {:else if store.loading}
