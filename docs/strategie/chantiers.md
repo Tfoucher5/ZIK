@@ -17,6 +17,12 @@ Un chantier fini passe en `fait`, puis est retiré à la release suivante.
 - **Équipe** : Technique puis Opérations
 - **Prochaine étape** : « musique muette sur la TV » (19/11) corrigé et en prod en v3.34.0 (#571, TV rechargée reprend le titre en cours, pause tenue) ; scénario « TV rechargée » ajouté au staging ; « changement de playlist au podium » (21/11, Rom) : pas de bug serveur, la vraie gêne est une playlist de 3 titres pour 5 manches (voir chantier suivant) ; réponse à Rom à envoyer par Théo
 
+## Dépendances et failles
+
+- **Statut** : en cours
+- **Équipe** : Technique
+- **Prochaine étape** : 02/12 : staging de nouveau sain ; engine.io 6.6.12 en prod en v3.36.1 (scénario salon vert) ; kit 3.4.1 + adapter-node 6.0.6 fusionnés (#620, à la place de #610), scénario salon vert sur le staging (run 46841157599) ; 03/12 : engine.io 6.6.13 + socket.io-adapter 2.5.9 (faille haute de ws, déni de service mémoire), fusionné (#622), scénario salon vert sur le staging (run 47066270981), part à la prochaine release ; 04/12 : vite 8.4.0 seul (#624, à la place de #613), fusionné, scénario salon vert sur le staging (run 47297535762), part à la prochaine release ; ensuite : fuzzy-toolkit 2.6.0 (#612, touche la correction des réponses)
+
 ## Imports `#lib` (SvelteKit 3)
 
 - **Statut** : fait
@@ -33,7 +39,7 @@ Un chantier fini passe en `fait`, puis est retiré à la release suivante.
 
 - **Statut** : en cours
 - **Équipe** : Technique
-- **Prochaine étape** : 25/11 : total qui remonte quand un introuvable du lobby est retrouvé (#601), protection de `#lib/server` vérifiée ; 26/11 : reste annoncé au changement de playlist en pleine partie suit la nouvelle sélection (PR `fix/reste-changement-playlist`) ; #604 fusionné ; 27/11 : playlist de 3 titres du seed (#606, en attente de Théo : pas de test possible pour un script de seed) ; 28/11 : manches jouées enregistrées en base (#607, fusionné) ; 29/11 : revanche depuis le récap d'une manche ferme la partie coupée en base (PR `fix/revanche-ferme-partie`, en attente de Théo : la partie coupée compte-t-elle ?)
+- **Prochaine étape** : 25/11 : total qui remonte quand un introuvable du lobby est retrouvé (#601), protection de `#lib/server` vérifiée ; 26/11 : reste annoncé au changement de playlist en pleine partie suit la nouvelle sélection (PR `fix/reste-changement-playlist`) ; #604 fusionné ; 27/11 : playlist de 3 titres du seed (#606, en attente de Théo : pas de test possible pour un script de seed) ; 28/11 : manches jouées enregistrées en base (#607, fusionné) ; 29/11 : revanche depuis le récap d'une manche ferme la partie coupée en base (#608) ; 04/12 : Théo tranche, la partie coupée compte partout, classement de soirée compris (#608)
 
 ## Release v3.35.0
 

@@ -81,4 +81,49 @@ describe("revanche depuis le récap d'une manche", () => {
     ]);
     expect(salon.game.dbGameId).toBe("g-2");
   });
+
+  it("verse les points de la partie coupée au classement de la soirée", () => {
+    salonDeTest();
+    const h = makeIo();
+    registerSalon(h.io);
+    const regie = makeSocket("regie", h.rooms);
+    h.connecte(regie);
+    regie.handlers.salon_join_control({ code: CODE, key: CLE });
+
+    const salon = salonRooms[CODE];
+    salon.pro = true;
+    addPlayer(salon, "Ana", "s1").score = 300;
+    salon.nightGames = 1;
+    salon.players.Ana.night = 100;
+    salon.game.phase = "summary";
+    salon.game.fullPlaylist = [{ id: "a", title: "A", youtube_id: "va" }];
+
+    regie.handlers.salon_restart();
+
+    expect(salon.players.Ana.night).toBe(400);
+    expect(salon.players.Ana.score).toBe(0);
+    expect(salon.nightGames).toBe(2);
+  });
+
+  it("au podium, ne compte pas deux fois la partie déjà terminée", () => {
+    salonDeTest();
+    const h = makeIo();
+    registerSalon(h.io);
+    const regie = makeSocket("regie", h.rooms);
+    h.connecte(regie);
+    regie.handlers.salon_join_control({ code: CODE, key: CLE });
+
+    const salon = salonRooms[CODE];
+    addPlayer(salon, "Ana", "s1").score = 300;
+    salon.nightGames = 1;
+    salon.players.Ana.night = 300;
+    salon.game.phase = "gameover";
+    salon.game.sessionPlaylist = [{ id: "a", title: "A", youtube_id: "va" }];
+    salon.game.fullPlaylist = [{ id: "a", title: "A", youtube_id: "va" }];
+
+    regie.handlers.salon_restart();
+
+    expect(salon.players.Ana.night).toBe(300);
+    expect(salon.nightGames).toBe(1);
+  });
 });

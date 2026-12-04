@@ -1,6 +1,6 @@
 import { reportTrackIssue } from "../../services/music/trackIssues.js";
 import { salonRooms } from "../../state.js";
-import { recordSalonGameEnd, recordSalonGameStart } from "./persist.js";
+import { recordSalonGameStart } from "./persist.js";
 import {
   adminSalon,
   broadcastRoster,
@@ -16,7 +16,7 @@ import { prepareSession } from "./session.js";
 import { cleanTeamName } from "./teams.js";
 import { previewUrl } from "./media.js";
 import { forgetVideo, mediaOf } from "./tracks.js";
-import { closeEvening } from "./evening.js";
+import { adjustNight, closeCutGame, closeEvening } from "./evening.js";
 import { emitSplit } from "./phoneView.js";
 import { clearOutage } from "./outage.js";
 import {
@@ -95,7 +95,9 @@ export function registerControl(socket, io) {
       } else if (!v || Math.abs(v) > 1000) return;
 
       if (!requirePro(socket, salon, "score")) return;
+      const before = player.score;
       player.score = absolu ? v : Math.max(0, player.score + v);
+      adjustNight(salon, player, player.score - before, io);
       broadcastScores(salon.code, io);
       broadcastRoster(salon.code, io);
     },
@@ -254,14 +256,12 @@ export function registerControl(socket, io) {
     // Une recherche en cours appartient à la partie d'avant
     salon.game.gen = (salon.game.gen ?? 0) + 1;
 
-    // Clear any pending timers
     clearInterval(salon.game.interval);
     clearTimeout(salon.game.breakTimer);
     salon.game.interval = null;
     salon.game.breakTimer = null;
 
-    // Revanche depuis le récap d'une manche : la partie coupée est fermée en base
-    recordSalonGameEnd(salon);
+    closeCutGame(salon, io);
     resetStats(salon);
     broadcastRoster(code, io);
     for (const p of Object.values(salon.players)) {

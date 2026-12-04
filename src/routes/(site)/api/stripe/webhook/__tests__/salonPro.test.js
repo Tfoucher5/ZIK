@@ -7,10 +7,12 @@ vi.mock("#lib/server/config.js", () => ({
     schema: () => ({ rpc: async () => ({ data: null, error: null }) }),
   }),
 }));
+const invoices = vi.hoisted(() => ({ retrieve: vi.fn() }));
 vi.mock("#lib/server/stripe.js", () => ({
   getStripe: () => ({
     webhooks: { constructEvent: (body) => JSON.parse(body) },
     subscriptions: { retrieve: async (id) => ({ id }) },
+    invoices,
   }),
 }));
 const pro = vi.hoisted(() => ({
@@ -95,6 +97,7 @@ beforeEach(() => {
   for (const f of Object.values(pro)) f.mockReset();
   pro.getProRow.mockResolvedValue(ACTIF);
   sendMail.mockClear();
+  invoices.retrieve.mockReset();
   setIO(io);
 });
 afterEach(() => setIO(null));
@@ -193,5 +196,62 @@ describe("webhook Stripe : le salon en cours passe Pro", () => {
     const res = await webhook(session());
     expect(res.status).toBe(200);
     expect(pro.activateNight).toHaveBeenCalledOnce();
+  });
+});
+
+const FACTURE = "https://invoice.stripe.com/i/acct_1/live_x";
+const mailClient = () =>
+  sendMail.mock.calls.map(([m]) => m).find((m) => m.to !== "admin@test");
+
+describe("webhook Stripe : la facture part avec le mail de bienvenue", () => {
+  it("met le lien de la facture dans le mail du client", async () => {
+    invoices.retrieve.mockResolvedValue({ hosted_invoice_url: FACTURE });
+    await webhook(
+      session({ invoice: "in_1", customer_details: { email: "c@bar.fr" } }),
+    );
+    expect(invoices.retrieve).toHaveBeenCalledWith("in_1", { timeout: 5000 });
+    expect(mailClient().html).toContain(FACTURE);
+  });
+
+  it("abonnement : lien de la facture aussi", async () => {
+    invoices.retrieve.mockResolvedValue({ hosted_invoice_url: FACTURE });
+    await webhook(
+      session({
+        mode: "subscription",
+        subscription: "sub_1",
+        invoice: "in_2",
+        metadata: { plan: "monthly" },
+        customer_details: { email: "c@bar.fr" },
+      }),
+    );
+    expect(mailClient().html).toContain(FACTURE);
+  });
+
+  it("facture encore sans lien : repli et trace", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    invoices.retrieve.mockResolvedValue({ hosted_invoice_url: null });
+    await webhook(
+      session({ invoice: "in_1", customer_details: { email: "c@bar.fr" } }),
+    );
+    expect(mailClient().html).toContain("Mes factures");
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
+  it("Stripe injoignable pour la facture : le mail part quand même", async () => {
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    invoices.retrieve.mockRejectedValue(new Error("Stripe en panne"));
+    const res = await webhook(
+      session({ invoice: "in_1", customer_details: { email: "c@bar.fr" } }),
+    );
+    expect(res.status).toBe(200);
+    expect(mailClient().html).toContain("Mes factures");
+    err.mockRestore();
+  });
+
+  it("session sans facture : pas d'appel Stripe", async () => {
+    await webhook(session({ customer_details: { email: "c@bar.fr" } }));
+    expect(invoices.retrieve).not.toHaveBeenCalled();
+    expect(mailClient()).toBeDefined();
   });
 });

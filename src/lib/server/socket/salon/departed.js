@@ -84,3 +84,12 @@ export function closeDeparted(salon) {
     else delete salon.departed[k];
   }
 }
+
+// Points d'une partie finie, ou coupée par une revanche, versés à la soirée
+export function bankNight(salon) {
+  for (const p of gamePlayers(salon)) {
+    p.night += p.score;
+    p.encore = false;
+  }
+  salon.nightGames = (salon.nightGames ?? 0) + 1;
+}
