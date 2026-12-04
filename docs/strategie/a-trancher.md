@@ -15,6 +15,15 @@ Les questions qui attendent Théo, affichées dans le QG (`/qg`, bouton « À tr
 
 Une décision tranchée est retirée d'ici et notée dans `decisions.md`. La plus urgente en haut.
 
+## Architecture cible du moteur
+
+- **Chantier** : Repenser le moteur de ZIK
+- **Depuis** : 04/12
+- **Question** : Valider la cible proposée pour le moteur du salon (noyau pur avec table des phases, un acteur par salon, protocole partagé, journal d'événements, page `/admin/coeur`) et l'ordre des étapes 0 à 5, sans réécriture ni nouveau framework ?
+- **Options** : (a) valider et lancer l'étape 0 (urgences) puis 1 et 2 ; (b) valider seulement l'étape 0 pour l'instant ; (c) autre voie
+- **Recommandation** : (a) : les étapes 0 à 2 rapportent seules en fiabilité, l'étape 3 (noyau) se rediscute après
+- **Lien** : `docs/architecture/2026-12-04-moteur-cible.md`
+
 ## Partie coupée par une revanche : compte-t-elle ?
 
 - **Chantier** : Suites de « les manches suivent les titres »
