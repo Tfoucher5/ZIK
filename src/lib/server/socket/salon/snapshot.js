@@ -1,5 +1,5 @@
 import { getAdminClient } from "../../config.js";
-import { salonRooms } from "../../state.js";
+import { salonRooms, salonSnapshots } from "../../state.js";
 import { noteEvent } from "../../services/health/opsEvents.js";
 import { scheduleDeparture } from "./leave.js";
 import { nextRound, scheduleCleanup } from "./timers.js";
@@ -171,11 +171,14 @@ async function rpc(what, fn, args, onFail) {
   }
 }
 
-// Après le gel du SIGTERM, plus aucune écriture ne part en course avec la sienne
-let stopping = false;
+// Partagé avec l'autre copie de ce module (server.js et build SvelteKit).
+// stopping : après le gel du SIGTERM, plus aucune écriture ne part en course
+// avec la sienne. closing : salons fermés dont l'instantané n'est pas encore
+// effacé, une reprise attend la fin de l'effacement sinon le salon renaîtrait.
+const { closing, pending } = salonSnapshots;
 
 export function saveSnapshot(salon) {
-  if (stopping || salon._closed) return Promise.resolve(null);
+  if (salonSnapshots.stopping || salon._closed) return Promise.resolve(null);
   const tracks = salon.game.fullPlaylist;
   const now = Date.now();
   if (
@@ -222,16 +225,12 @@ export function freezeAndSaveAll() {
     g.interval = g.breakTimer = g.musicReadyTimer = g.outageTimer = null;
   }
   const saves = Object.values(salonRooms).map(saveSnapshot);
-  stopping = true;
+  salonSnapshots.stopping = true;
   return Promise.race([
     Promise.all([...saves, ...Object.values(closing)]),
     new Promise((r) => setTimeout(r, SIGTERM_BUDGET_MS)),
   ]);
 }
-
-// Salons fermés dont l'instantané n'est pas encore effacé : une reprise attend
-// la fin de l'effacement, sinon le salon renaîtrait
-const closing = {};
 
 // L'effacement passe après les sauvegardes encore en vol : l'une d'elles
 // réécrirait sinon l'instantané d'un salon fermé
@@ -256,8 +255,6 @@ export function dropSnapshot(code, salon) {
 export function purgeSnapshots() {
   return rpc("purge instantanés", "purge_salon_snapshots", {});
 }
-
-const pending = {};
 
 // Salon absent de la mémoire : repris depuis son instantané s'il en a un.
 // Deux écrans qui arrivent ensemble attendent la même lecture.

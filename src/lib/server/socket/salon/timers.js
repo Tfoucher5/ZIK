@@ -116,13 +116,35 @@ export function pauseGame(code, io) {
   clearTimeout(game.breakTimer);
   game.breakTimer = null;
   game._starting = false;
+  holdRound(game);
   io.to(`salon:${code}`).emit("salon_paused", { paused: true });
+}
+
+// Pause pendant la recherche du média ou l'attente d'une panne vidéo (entre
+// deux manches ou titre remplacé en pleine manche) : la manche n'a pas
+// commencé, elle repart à la reprise. Sinon la TV jouerait la musique pendant
+// que tout le monde voit « pause ». Gardé dans l'instantané (held).
+function holdRound(game) {
+  if (game._resolving && game._resolving.gen === game.gen) {
+    // La recherche en cours devient périmée (stale() de startNextRound)
+    game.gen = (game.gen ?? 0) + 1;
+    game._resolving = null;
+    if (game.played.at(-1) === game.currentTrack) {
+      game.played.pop();
+      game.sessionPlaylist.push(game.currentTrack);
+    }
+    game.currentRound--;
+  } else if (!game.outageTimer) return;
+  clearTimeout(game.outageTimer);
+  game.outageTimer = null;
+  game.held = true;
 }
 
 export function clearPause(code, io) {
   const game = salonRooms[code].game;
   if (!game.paused) return false;
   game.paused = false;
+  game.held = false;
   // Le temps de pause ne compte pas dans le bonus de rapidité
   game.startTime += Date.now() - game.pausedAt;
   io.to(`salon:${code}`).emit("salon_paused", { paused: false });
@@ -131,9 +153,13 @@ export function clearPause(code, io) {
 
 export function resumeGame(code, io) {
   const salon = salonRooms[code];
+  const held = salon?.game.held;
   if (!salon || !clearPause(code, io)) return;
   const game = salon.game;
-  if (game.phase === "round") {
+  // Manche tenue : rejouée quelle que soit la phase, sans décompte en pleine
+  // manche (comme un titre remplacé)
+  if (held) armNext(code, io, game.phase === "summary" ? 3 : 0);
+  else if (game.phase === "round") {
     if (game.timerActive) {
       game.endsAt = Date.now() + (game.remainingMs ?? game.timerValue * 1000);
       io.to(`salon:${code}`).emit("salon_timer_update", {
@@ -141,7 +167,10 @@ export function resumeGame(code, io) {
         ...timerClock(game),
       });
       runTimer(code, io);
-    } else game.musicReadyTimer = setTimeout(() => startTimer(code, io), 12000);
+    } else {
+      clearTimeout(game.musicReadyTimer);
+      game.musicReadyTimer = setTimeout(() => startTimer(code, io), 12000);
+    }
   } else if (game.phase === "summary" && !salon.settings.manualNext)
     armNext(code, io, 3);
 }
