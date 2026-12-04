@@ -24,6 +24,7 @@ import {
 import { supportView } from "./support.js";
 import { eveningView } from "./evening.js";
 import { note } from "./journal.js";
+import { switchSalon } from "./leave.js";
 import { dropReclaim, pendingReclaims } from "./reclaim.js";
 import { scheduleCleanup, sendBreak, timerClock } from "./timers.js";
 import {
@@ -54,7 +55,6 @@ function sendNotice(socket) {
 
 // Arrivées : écran TV, régie, joueurs (départs dans leave.js)
 export function registerJoin(socket, io) {
-  // ── Host connects to their salon ──────────────────────────────────────────
   // ── Écran TV : public avec le code, pilotable seulement avec la clé ──────
   safe(socket, "salon_join_host", SCREEN_JOIN, async ({ code, key }) => {
     if (!salonRooms[code]) await restoreSalon(code, io, socket);
@@ -65,6 +65,7 @@ export function registerJoin(socket, io) {
       return socket.emit("salon_error", {
         message: "Cet écran est réservé à l'hôte du salon.",
       });
+    switchSalon(socket, io, code, "screen");
 
     if (salon._hostDcTimer) note(salon, "Hôte revenu (TV)");
     clearTimeout(salon._hostDcTimer);
@@ -116,6 +117,7 @@ export function registerJoin(socket, io) {
       return socket.emit("salon_error", {
         message: "Lien de régie invalide.",
       });
+    switchSalon(socket, io, code, "control");
 
     if (salon._hostDcTimer) note(salon, "Hôte revenu (régie)");
     clearTimeout(salon._hostDcTimer);
@@ -219,6 +221,7 @@ export function joinPlayer(
   if (!salon.players[username] && isFull(salon))
     return refuse(salon, socket, io, { username, token, userId, wait });
   if (unqueue(salon, socket, token)) announceQueue(salon, io);
+  switchSalon(socket, io, code, "player", username);
 
   // Un retardataire entre dans la partie en cours avec 0 point, par le même
   // chemin qu'une reconnexion. Pendant le podium (gameover), il passe par le
@@ -244,7 +247,6 @@ export function joinPlayer(
     }
     // Revenu avec son jeton : sa demande à l'hôte n'a plus lieu d'être
     dropReclaim(salon, username, io);
-    // Cancel pending removal timer
     clearTimeout(existing._dcTimer);
     existing._dcTimer = null;
     existing._disconnected = false;

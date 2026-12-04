@@ -136,6 +136,10 @@ describe("lot reçu du navigateur", () => {
     expect(rows[0].page).toBeNull();
   });
 
+  it("nom d'événement qui n'est pas une chaîne : écarté", () => {
+    expect(parse(lot([{ n: ["page_vue"], p: "/", d: 0 }]))).toEqual([]);
+  });
+
   it("propriétés : seules celles prévues, au bon type, jamais de texte libre", () => {
     const [row] = parse(
       lot([

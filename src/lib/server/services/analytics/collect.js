@@ -60,6 +60,7 @@ export function parseBatch(body, { userAgent, now = Date.now() }) {
   };
   const rows = [];
   for (const ev of e.slice(0, MAX_EVENTS)) {
+    if (typeof ev?.n !== "string") continue;
     const props = cleanEvent(ev?.n, ev?.x, { client: true });
     const d = ev?.d;
     if (!props || !Number.isInteger(d) || d < 0 || d > MAX_AGE_MS) continue;

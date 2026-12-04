@@ -55,8 +55,9 @@ grant select, insert, delete on ops.events, ops.events_jour to service_role;
 -- Tout est lu en texte et vérifié avant conversion : un élément qui n'est pas
 -- un objet, un nom ou des props hors format écartent la ligne ; un identifiant,
 -- une date ou un appareil hors format sont vidés. Le lot n'échoue pas pour une
--- ligne. Seul un JSON illisible par Postgres (\u0000) le ferait : le serveur
--- n'envoie que des valeurs vérifiées (services/analytics/collect.js).
+-- ligne. Seuls un JSON illisible par Postgres (\u0000) ou une date au bon
+-- motif mais impossible (mois 99) le feraient : le serveur n'envoie que des
+-- valeurs vérifiées et des dates de toISOString() (services/analytics/collect.js).
 create or replace function ops.record_events(p_rows jsonb)
 returns void
 language sql
