@@ -15,8 +15,10 @@ export const MAX_EVENTS = 50;
 const MAX_AGE_MS = 24 * 60 * 60 * 1000;
 const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
-const IP_MAX = 600;
-const VISITOR_MAX = 30;
+// Budgets en événements par minute : un script ne remplit pas le tampon
+const IP_REQUESTS = 600;
+const IP_EVENTS = 600;
+const VISITOR_EVENTS = 120;
 const WINDOW_MS = 60_000;
 
 export function deviceOf(userAgent) {
@@ -30,13 +32,24 @@ function sourceOf(referrer, utm) {
   const params = new URLSearchParams();
   if (typeof utm === "string" && utm)
     params.set("utm_source", utm.slice(0, 60));
-  return resolveSource(r, params).source.slice(0, 60);
+  const source = resolveSource(r, params).source;
+  return source.replace(/[^a-z0-9._-]/g, "").slice(0, 60) || null;
+}
+
+function allow(key, max) {
+  try {
+    checkRateLimit(key, max, WINDOW_MS);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** Lignes prêtes pour ops.events, ou [] si le lot est refusé. */
 export function parseBatch(body, { userAgent, now = Date.now() }) {
   if (!body || typeof body !== "object" || isBot(userAgent)) return [];
   const { v, s, r, u, e } = body;
+  if (typeof v !== "string" || typeof s !== "string") return [];
   if (!UUID.test(v) || !UUID.test(s) || !Array.isArray(e)) return [];
   const common = {
     visitor: v,
@@ -68,11 +81,14 @@ export function parseBatch(body, { userAgent, now = Date.now() }) {
 export function receive(text, { ip, userAgent, now = Date.now() }) {
   try {
     if (typeof text !== "string" || text.length > MAX_BODY) return 0;
-    checkRateLimit(`mesure:${ip}`, IP_MAX, WINDOW_MS);
+    if (!allow(`mesure:req:${ip}`, IP_REQUESTS)) return 0;
     const rows = parseBatch(JSON.parse(text), { userAgent, now });
-    if (!rows.length) return 0;
-    checkRateLimit(`mesure:${rows[0].visitor}`, VISITOR_MAX, WINDOW_MS);
-    return rows.filter((row) => enqueue(row, now)).length;
+    return rows.filter(
+      (row) =>
+        allow(`mesure:ip:${ip}`, IP_EVENTS) &&
+        allow(`mesure:v:${row.visitor}`, VISITOR_EVENTS) &&
+        enqueue(row, now, { client: true }),
+    ).length;
   } catch {
     return 0;
   }

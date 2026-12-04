@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { analytics } from "../../../state.js";
-import { MAX_QUEUE, resetAnalytics } from "../buffer.js";
+import { MAX_CLIENT, resetAnalytics } from "../buffer.js";
+import { track } from "../track.js";
 import {
   MAX_BODY,
   MAX_EVENTS,
@@ -68,6 +69,11 @@ describe("lot reçu du navigateur", () => {
     expect(src("", "")).toBe("direct");
     expect(src("https://www.zik-music.fr", "")).toBe("direct");
     expect(src(42, { a: 1 })).toBe("direct");
+    // Rien qui ferait échouer l'écriture du lot en base
+    expect(src("", "tik\u0000tok")).toBe("tiktok");
+    expect(src("", "x\ud800y")).toBe("xy");
+    expect(src("", "\u0000")).toBeNull();
+    expect(src("", "Été 2026 <b>")).toBe("t2026b");
   });
 
   it("chemins sans code de salon ni pseudo, même si le navigateur en envoie", () => {
@@ -105,6 +111,9 @@ describe("lot reçu du navigateur", () => {
       { ...lot([ok]), v: V.toUpperCase() },
       { ...lot([ok]), e: "page_vue" },
       { ...lot([ok]), e: { 0: ok } },
+      { ...lot([ok]), v: [V] },
+      { ...lot([ok]), s: [S] },
+      { ...lot([ok]), v: { toString: () => V } },
     ])
       expect(parse(body)).toEqual([]);
 
@@ -192,26 +201,36 @@ describe("réception sur /api/e", () => {
     expect(analytics.queue).toEqual([]);
   });
 
-  it("plafond par visiteur : 30 lots par minute", () => {
+  const cinquante = (v) =>
+    lot(
+      Array.from({ length: 50 }, () => ({ n: "page_vue", p: "/", d: 0 })),
+      {
+        v,
+      },
+    );
+
+  it("budget par visiteur : 120 événements par minute", () => {
     const visiteur = "1b2c3d4e-5f60-4718-8a9b-0c1d2e3f4a5b";
-    const body = { ...unEvenement, v: visiteur };
     let reçus = 0;
-    for (let i = 0; i < 40; i++) reçus += recoit(body);
-    expect(reçus).toBe(30);
+    for (let i = 0; i < 5; i++) reçus += recoit(cinquante(visiteur));
+    expect(reçus).toBe(120);
   });
 
-  it("plafond par adresse : un script qui change d'identifiant est vite coupé", () => {
+  it("budget par adresse, en événements : un script qui change d'identifiant plafonne à 600 lignes par minute", () => {
     let reçus = 0;
-    for (let i = 0; i < 700; i++) {
+    for (let i = 0; i < 40; i++) {
       const v = `${String(i).padStart(8, "0")}-8d3a-4c5b-9e7f-1a2b3c4d5e6f`;
-      reçus += recoit({ ...unEvenement, v }, { ip: "192.0.2.1" });
+      reçus += recoit(cinquante(v), { ip: "192.0.2.1" });
     }
     expect(reçus).toBe(600);
+    // Une autre adresse n'est pas touchée
+    expect(recoit(unEvenement)).toBe(1);
   });
 
-  it("tampon plein : les événements en trop sont jetés", () => {
-    analytics.queue.length = MAX_QUEUE;
+  it("tampon presque plein : le navigateur est refusé, la part des soirées reste libre", () => {
+    analytics.queue.length = MAX_CLIENT;
     expect(recoit(unEvenement)).toBe(0);
     expect(analytics.dropped).toBe(1);
+    expect(track("partie_finie", { joueurs: 2, manches: 3 })).toBe(true);
   });
 });

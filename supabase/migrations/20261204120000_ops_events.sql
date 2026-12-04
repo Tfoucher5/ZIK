@@ -52,26 +52,38 @@ revoke all on ops.events, ops.events_jour from public, anon, authenticated;
 grant select, insert, delete on ops.events, ops.events_jour to service_role;
 
 -- p_rows : [{ at, name, visitor, session, page, source, device, version, props }]
--- Une ligne hors format est écartée sans faire échouer le lot
+-- Tout est lu en texte et vérifié avant conversion : un élément qui n'est pas
+-- un objet, un nom ou des props hors format écartent la ligne ; un identifiant,
+-- une date ou un appareil hors format sont vidés. Le lot n'échoue pas pour une
+-- ligne. Seul un JSON illisible par Postgres (\u0000) le ferait : le serveur
+-- n'envoie que des valeurs vérifiées (services/analytics/collect.js).
 create or replace function ops.record_events(p_rows jsonb)
 returns void
 language sql
 set search_path = ''
 as $$
   insert into ops.events (at, name, visitor, session, page, source, device, version, props)
-  select least(coalesce(r.at, now()), now()),
+  select case when r.at ~ '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?Z$'
+              then least(r.at::timestamptz, now()) else now() end,
          r.name,
-         r.visitor,
-         r.session,
+         case when r.visitor ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+              then r.visitor::uuid end,
+         case when r.session ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+              then r.session::uuid end,
          left(r.page, 120),
          left(r.source, 60),
          case when r.device in ('mobile', 'tablette', 'pc') then r.device end,
          left(r.version, 20),
          coalesce(r.props, '{}'::jsonb)
-  from jsonb_to_recordset(p_rows)
-    as r(at timestamptz, name text, visitor uuid, session uuid, page text,
+  from jsonb_array_elements(
+         case when jsonb_typeof(p_rows) = 'array' then p_rows else '[]'::jsonb end
+       ) as x(o)
+  cross join lateral jsonb_to_record(
+         case when jsonb_typeof(x.o) = 'object' then x.o else '{}'::jsonb end
+       ) as r(at text, name text, visitor text, session text, page text,
          source text, device text, version text, props jsonb)
-  where r.name ~ '^[a-z][a-z0-9_]{1,39}$'
+  where jsonb_typeof(x.o) = 'object'
+    and r.name ~ '^[a-z][a-z0-9_]{1,39}$'
     and jsonb_typeof(coalesce(r.props, '{}'::jsonb)) = 'object'
     and octet_length(coalesce(r.props, '{}'::jsonb)::text) <= 1000;
 $$;

@@ -56,10 +56,7 @@ vi.mock("../../../services/music/deezer.js", () => ({
   iTunesPreviewMatch: async () => null,
 }));
 
-const { salonRooms, analytics } = await import("../../../state.js");
-const { resetAnalytics } =
-  await import("../../../services/analytics/buffer.js");
-const mesures = () => analytics.queue.map((e) => e.name);
+const { salonRooms } = await import("../../../state.js");
 const { departPlayer } = await import("../departed.js");
 const { soiree, pause, SECRETS, LIGNES_PLAYLIST } =
   await import("./soireeHarness.js");
@@ -82,7 +79,6 @@ beforeAll(async () => {
 afterEach(async () => {
   await h.nettoyer();
   db.inserts = {};
-  resetAnalytics();
 });
 
 afterAll(async () => {
@@ -181,19 +177,6 @@ describe("une soirée complète", () => {
     const enBase = db.inserts.salon_players.at(-1).map((p) => p.username);
     expect(enBase.sort()).toEqual(["alice", "bob", "carole", "dora"]);
 
-    // Mesure d'audience : les moments clés de la soirée, sans pseudo ni code
-    expect(mesures()).toEqual([
-      "soiree_creee",
-      ...Array(4).fill("joueur_entre"),
-      "premiere_musique",
-      "reconnexion",
-      "partie_finie",
-    ]);
-    expect(analytics.queue.at(-1).props).toEqual({ joueurs: 4, manches: 2 });
-    expect(JSON.stringify(analytics.queue)).not.toMatch(
-      new RegExp(`alice|${h.code}`),
-    );
-
     // Jamais de YouTube ni d'appel réseau pendant la partie
     expect(db.exec).not.toHaveBeenCalled();
     expect(fetch).not.toHaveBeenCalled();
@@ -250,8 +233,6 @@ describe("une soirée complète", () => {
     await alice.attend("salon_round_start", 2);
     expect(salonRooms[h.code].game.phase).toBe("round");
     expect(salonRooms[h.code].players.alice.score).toBe(0);
-    expect(mesures().filter((n) => n === "soiree_relancee")).toHaveLength(1);
-    expect(mesures().filter((n) => n === "premiere_musique")).toHaveLength(1);
   }, 20000);
 
   it("le dernier joueur attendu coupe : la manche se clôt sans lui", async () => {

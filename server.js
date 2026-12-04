@@ -96,7 +96,12 @@ startVideoResolver();
 process.once("SIGTERM", async () => {
   for (const code of Object.keys(salonRooms))
     io.to(`salon:${code}`).emit("salon_server_restart");
-  await Promise.all([freezeAndSaveAll(), saveAllPlayers(), flushAnalytics()]);
+  await Promise.all([freezeAndSaveAll(), saveAllPlayers()]);
+  // Les soirées d'abord ; la mesure n'a qu'une seconde de plus
+  await Promise.race([
+    flushAnalytics(),
+    new Promise((r) => setTimeout(r, 1000)),
+  ]);
   process.exit(0);
 });
 

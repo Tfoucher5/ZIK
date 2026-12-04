@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { analytics } from "../../../state.js";
 import {
+  MAX_CLIENT,
   MAX_QUEUE,
   audienceProbe,
   enqueue,
@@ -53,6 +54,29 @@ describe("tampon de la mesure d'audience", () => {
     const { db, calls } = fakeDb();
     expect(await flush({ db })).toBe(2500);
     expect(calls.map((c) => c.rows.length)).toEqual([1000, 1000, 500]);
+  });
+
+  it("lot du navigateur refusé en base : les moments des soirées sont écrits quand même", async () => {
+    const nav = { ...row(1), visitor: "6f1c2b4e-8d3a-4c5b-9e7f-1a2b3c4d5e6f" };
+    enqueue(nav, 0, { client: true });
+    enqueue(row(2));
+    enqueue(nav, 0, { client: true });
+    const { db, calls } = fakeDb(async ({ p_rows }) =>
+      p_rows[0].visitor ? { error: { message: "refus" } } : { error: null },
+    );
+    expect(await flush({ db })).toBe(1);
+    expect(calls.map((c) => c.rows.length)).toEqual([1, 2]);
+    expect(calls[0].rows[0].visitor).toBeUndefined();
+    expect(analytics.dropped).toBe(2);
+    expect(analytics.lastError).toBe("refus");
+  });
+
+  it("part réservée aux soirées : le navigateur s'arrête avant le plein", () => {
+    for (let i = 0; i < MAX_CLIENT; i++)
+      expect(enqueue(row(i), 0, { client: true })).toBe(true);
+    expect(enqueue(row(0), 0, { client: true })).toBe(false);
+    expect(enqueue(row(0))).toBe(true);
+    expect(analytics.dropped).toBe(1);
   });
 
   it("plein : les événements en trop sont jetés et comptés", () => {

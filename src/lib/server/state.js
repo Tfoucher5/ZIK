@@ -11,16 +11,16 @@ globalThis.__zik_errorLog = globalThis.__zik_errorLog ?? [];
 globalThis.__zik_presence = globalThis.__zik_presence ?? new Map();
 globalThis.__zik_healthProbes = globalThis.__zik_healthProbes ?? {};
 globalThis.__zik_opsEvents = globalThis.__zik_opsEvents ?? {};
-globalThis.__zik_analytics = globalThis.__zik_analytics ?? {
+export const newAnalytics = () => ({
   queue: [],
   oldest: null,
   dropped: 0,
   droppedSeen: 0,
-  lastOk: null,
   lastMs: null,
   lastError: null,
   flushing: false,
-};
+});
+globalThis.__zik_analytics = globalThis.__zik_analytics ?? newAnalytics();
 
 // server.js et le build SvelteKit chargent chacun leur copie des modules : tout
 // ce qui passe de l'un à l'autre (sondes, webhook, mails) doit vivre ici.

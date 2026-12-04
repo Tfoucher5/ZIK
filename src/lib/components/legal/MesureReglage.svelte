@@ -1,13 +1,14 @@
 <script>
   import { onMount } from 'svelte';
-  import { couperMesure, mesureCoupee } from '#lib/client/mesure.js';
+  import { mesureCoupee } from '#lib/client/mesure.js';
+  import { opposer } from '#lib/client/mesureEnvoi.js';
 
   let active = $state(true);
   onMount(() => (active = !mesureCoupee()));
 
   function changer(e) {
     active = e.currentTarget.checked;
-    couperMesure(!active);
+    opposer(!active);
   }
 </script>
 

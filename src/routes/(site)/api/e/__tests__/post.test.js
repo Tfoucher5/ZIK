@@ -12,6 +12,7 @@ const lot = {
 
 const post = (body, headers = {}) =>
   POST({
+    getClientAddress: () => "198.51.100.7",
     request: new Request("http://x/api/e", {
       method: "POST",
       body,
@@ -44,5 +45,17 @@ describe("POST /api/e", () => {
       (await post(JSON.stringify(lot), { "content-length": "999999" })).status,
     ).toBe(204);
     expect(analytics.queue).toEqual([]);
+  });
+
+  it("sans X-Real-IP, l'adresse de la connexion : un X-Forwarded-For changeant ne contourne pas le budget", async () => {
+    const e = Array.from({ length: 50 }, () => lot.e[0]);
+    for (let i = 0; i < 20; i++) {
+      const v = `${String(i).padStart(8, "0")}-8d3a-4c5b-9e7f-1a2b3c4d5e6f`;
+      await post(JSON.stringify({ ...lot, v, e }), {
+        "x-real-ip": "",
+        "x-forwarded-for": `10.9.9.${i}`,
+      });
+    }
+    expect(analytics.queue).toHaveLength(600);
   });
 });

@@ -1,4 +1,12 @@
-import { ID_KEY, file, mesure, mesureCoupee, pageQuittee } from "./mesure.js";
+import { normalizePath } from "../shared/analytics/paths.js";
+import {
+  ID_KEY,
+  couperMesure,
+  file,
+  mesure,
+  mesureCoupee,
+  pageQuittee,
+} from "./mesure.js";
 
 // Envoi groupé de la mesure d'audience, chargé après la page (Mesure.svelte).
 // Identifiant de visiteur tiré au hasard, 13 mois sans prolongation ;
@@ -9,6 +17,7 @@ const SESSION_KEY = "zik_mesure_s";
 const TREIZE_MOIS = 395 * 24 * 3600 * 1000;
 const LOT = 50;
 let lot = null;
+let branche = false;
 
 function lire(store, key) {
   try {
@@ -50,7 +59,7 @@ function session() {
 }
 
 export function envoyer(beacon = false) {
-  if (mesureCoupee()) file.length = 0;
+  if (!lot || mesureCoupee()) file.length = 0;
   while (file.length) {
     const now = Date.now();
     const e = file
@@ -91,7 +100,7 @@ function clic(ev) {
     el.closest("[data-zone]")?.dataset.zone ??
     el.closest("nav, header, footer")?.localName ??
     "page";
-  mesure("clic_lien", { vers: url.pathname, zone });
+  mesure("clic_lien", { vers: normalizePath(url.pathname), zone });
 }
 
 export function demarrer() {
@@ -103,6 +112,8 @@ export function demarrer() {
     file.length = 0;
     return;
   }
+  if (branche) return;
+  branche = true;
   setInterval(envoyer, 10_000);
   addEventListener("click", clic, true);
   addEventListener("visibilitychange", () => {
@@ -112,4 +123,16 @@ export function demarrer() {
     pageQuittee();
     envoyer(true);
   });
+}
+
+/** Réglage de /confidentialite : coupe ou reprend la mesure sur ce navigateur. */
+export function opposer(off) {
+  couperMesure(off);
+  if (!off) return demarrer();
+  lot = null;
+  try {
+    sessionStorage.removeItem(SESSION_KEY);
+  } catch {
+    /* stockage bloqué : rien à effacer */
+  }
 }

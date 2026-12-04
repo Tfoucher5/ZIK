@@ -100,6 +100,29 @@ describe("file du navigateur", () => {
     expect(file).toHaveLength(1);
   });
 
+  it("opposition puis reprise : nouvelle visite, nouvel identifiant, envoi relancé une seule fois", async () => {
+    const { local, session, envois } = navigateur();
+    const { opposer, demarrer, mesure, file } = await charger();
+    demarrer();
+    const avant = { id: local.zik_mesure_id, s: session.zik_mesure_s };
+    mesure("page_vue");
+    opposer(true);
+    expect(session.zik_mesure_s).toBeUndefined();
+    expect(local.zik_mesure_id).toBeUndefined();
+    vi.advanceTimersByTime(10_000);
+    expect(envois).toEqual([]);
+
+    opposer(false);
+    expect(local.zik_mesure_id).not.toBe(avant.id);
+    expect(session.zik_mesure_s).not.toBe(avant.s);
+    mesure("page_vue");
+    vi.advanceTimersByTime(10_000);
+    expect(envois).toHaveLength(1);
+    const body = await corps(envois[0]);
+    expect(body.v).toBe(JSON.parse(local.zik_mesure_id).id);
+    expect(file).toEqual([]);
+  });
+
   it("opposition déjà enregistrée : rien ne démarre", async () => {
     const { local } = navigateur();
     local.zik_mesure_off = "1";
@@ -238,7 +261,7 @@ describe("clics", () => {
     ecouteurs.click(clic(null));
     ecouteurs.click({ target: null });
     expect(file.map((e) => [e.n, e.x])).toEqual([
-      ["clic_lien", { vers: "/user/Theo", zone: "hero" }],
+      ["clic_lien", { vers: "/user/[username]", zone: "hero" }],
       ["clic_lien", { vers: "/pro", zone: "nav" }],
       ["clic_cta", { nom: "oauth_google" }],
     ]);

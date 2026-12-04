@@ -1,5 +1,5 @@
 import { getAdminClient } from "../../config.js";
-import { analytics } from "../../state.js";
+import { analytics, newAnalytics } from "../../state.js";
 import { grade } from "../health/levels.js";
 
 // Tampon de la mesure d'audience, partagé par server.js et le build SvelteKit
@@ -8,14 +8,16 @@ import { grade } from "../health/levels.js";
 
 export const FLUSH_MS = 10_000;
 export const MAX_QUEUE = 5000;
+// Le navigateur ne remplit jamais tout : le reste est gardé aux moments des soirées
+export const MAX_CLIENT = 4000;
 const CHUNK = 1000;
 const TIMEOUT_MS = 5000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const WARN_EVERY_MS = 15 * 60 * 1000;
 let lastWarn = 0;
 
-export function enqueue(row, now = Date.now()) {
-  if (analytics.queue.length >= MAX_QUEUE) {
+export function enqueue(row, now = Date.now(), { client = false } = {}) {
+  if (analytics.queue.length >= (client ? MAX_CLIENT : MAX_QUEUE)) {
     analytics.dropped++;
     return false;
   }
@@ -30,33 +32,49 @@ function warn(message) {
   console.warn("[mesure]", message);
 }
 
-/** Envoie le tampon en base. Une écriture encore en cours : on attend le tour suivant. */
+async function write(db, rows) {
+  try {
+    const { error } = await db()
+      .schema("ops")
+      .rpc("record_events", { p_rows: rows })
+      .abortSignal(AbortSignal.timeout(TIMEOUT_MS));
+    if (error) throw new Error(error.message);
+    return rows.length;
+  } catch (e) {
+    analytics.dropped += rows.length;
+    analytics.lastError = String(e?.message ?? e).slice(0, 200);
+    warn(analytics.lastError);
+    return 0;
+  }
+}
+
+/**
+ * Envoie le tampon en base. Une écriture encore en cours : on attend le tour
+ * suivant. Les moments des soirées partent à part : un lot du navigateur
+ * refusé ne les emporte pas.
+ */
 export async function flush({ db = () => getAdminClient() } = {}) {
   if (analytics.flushing || !analytics.queue.length) return 0;
   analytics.flushing = true;
   const rows = analytics.queue.splice(0);
   analytics.oldest = null;
+  analytics.lastError = null;
   const start = Date.now();
+  const lots = [];
+  for (const group of [
+    rows.filter((r) => !r.visitor),
+    rows.filter((r) => r.visitor),
+  ])
+    for (let i = 0; i < group.length; i += CHUNK)
+      lots.push(group.slice(i, i + CHUNK));
   let sent = 0;
   try {
-    for (; sent < rows.length; sent += CHUNK) {
-      const { error } = await db()
-        .schema("ops")
-        .rpc("record_events", { p_rows: rows.slice(sent, sent + CHUNK) })
-        .abortSignal(AbortSignal.timeout(TIMEOUT_MS));
-      if (error) throw new Error(error.message);
-    }
-    analytics.lastOk = Date.now();
-    analytics.lastMs = analytics.lastOk - start;
-    analytics.lastError = null;
-  } catch (e) {
-    analytics.dropped += rows.length - sent;
-    analytics.lastError = String(e?.message ?? e).slice(0, 200);
-    warn(analytics.lastError);
+    for (const lot of lots) sent += await write(db, lot);
+    analytics.lastMs = Date.now() - start;
   } finally {
     analytics.flushing = false;
   }
-  return Math.min(sent, rows.length);
+  return sent;
 }
 
 export async function nightly(db = () => getAdminClient()) {
@@ -94,15 +112,6 @@ export async function audienceProbe(now = Date.now()) {
 }
 
 export function resetAnalytics() {
-  Object.assign(analytics, {
-    queue: [],
-    oldest: null,
-    dropped: 0,
-    droppedSeen: 0,
-    lastOk: null,
-    lastMs: null,
-    lastError: null,
-    flushing: false,
-  });
+  Object.assign(analytics, newAnalytics());
   lastWarn = 0;
 }

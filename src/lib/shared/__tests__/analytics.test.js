@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { normalizePath } from "../analytics/paths.js";
+import { DYNAMIC_ROUTES, normalizePath } from "../analytics/paths.js";
 import { EVENTS, cleanEvent } from "../analytics/events.js";
 
 // Id de chaque page du site (+page.svelte), groupes retirés
@@ -21,6 +21,11 @@ describe("chemins normalisés", () => {
     const routes = pageRoutes();
     expect(routes.length).toBeGreaterThan(50);
     for (const r of routes) expect(normalizePath(r)).toBe(r);
+  });
+
+  it("chaque page à paramètre est connue : sa valeur ne passe jamais", () => {
+    const dynamiques = pageRoutes().filter((r) => r.includes("["));
+    expect(dynamiques.sort()).toEqual([...DYNAMIC_ROUTES].sort());
   });
 
   it("une valeur de paramètre devient le nom du paramètre", () => {
