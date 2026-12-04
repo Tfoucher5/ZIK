@@ -23,6 +23,7 @@ import {
 import { supportView } from "./support.js";
 import { eveningView } from "./evening.js";
 import { note } from "./journal.js";
+import { switchSalon } from "./leave.js";
 import { dropReclaim, pendingReclaims } from "./reclaim.js";
 import { scheduleCleanup, sendBreak, timerClock } from "./timers.js";
 import {
@@ -69,6 +70,7 @@ export function registerJoin(socket, io) {
     clearTimeout(salon._hostDcTimer);
     salon._hostDcTimer = null;
 
+    switchSalon(socket, io, code, "screen");
     socket.join(`salon:${code}`);
     socket.join(`salon:screens:${code}`);
     socket.salonCode = code;
@@ -120,6 +122,7 @@ export function registerJoin(socket, io) {
     clearTimeout(salon._hostDcTimer);
     salon._hostDcTimer = null;
     clearTimeout(salon._ctrlLeaveTimer);
+    switchSalon(socket, io, code, "control");
     socket.join(`salon:${code}`);
     socket.join(`salon:ctrl:${code}`);
     socket.salonCode = code;
@@ -218,6 +221,7 @@ export function joinPlayer(
   if (!salon.players[username] && isFull(salon))
     return refuse(salon, socket, io, { username, token, userId, wait });
   if (unqueue(salon, socket, token)) announceQueue(salon, io);
+  switchSalon(socket, io, code, "player", username);
 
   // Un retardataire entre dans la partie en cours avec 0 point, par le même
   // chemin qu'une reconnexion. Pendant le podium (gameover), il passe par le

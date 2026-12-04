@@ -1,5 +1,4 @@
 import { reportTrackIssue } from "../../services/music/trackIssues.js";
-import { salonRooms } from "../../state.js";
 import { recordSalonGameStart } from "./persist.js";
 import {
   adminSalon,
@@ -161,17 +160,16 @@ export function registerControl(socket, io) {
 
   // ── Host signals music has started playing ────────────────────────────────
   safe(socket, "salon_music_ready", {}, () => {
-    if (socket.salonRole !== "screen") return;
-    const code = socket.salonCode;
-    const salon = salonRooms[code];
+    const salon = adminSalon(socket);
     if (
       !salon ||
+      socket.salonRole !== "screen" ||
       salon.game.phase !== "round" ||
       salon.game.timerActive ||
       salon.game.paused
     )
       return;
-    startTimer(code, io);
+    startTimer(salon.code, io);
   });
 
   // L'écran ne peut pas lire la vidéo (supprimée, intégration bloquée) :
@@ -181,8 +179,8 @@ export function registerControl(socket, io) {
     "salon_video_failed",
     { videoId: str(2000) },
     async ({ videoId }) => {
-      if (socket.salonRole !== "screen") return;
-      const salon = salonRooms[socket.salonCode];
+      const salon = adminSalon(socket);
+      if (!salon || socket.salonRole !== "screen") return;
       const game = salon?.game;
       if (
         game?.phase !== "round" ||
