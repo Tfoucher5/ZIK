@@ -49,6 +49,8 @@ export default [
       "src/lib/components/**",
       "src/lib/shared/**",
     ],
+    // Un test peut comparer au code serveur : il ne part pas dans le navigateur
+    ignores: ["**/__tests__/**"],
     rules: {
       "no-restricted-imports": [
         "error",
