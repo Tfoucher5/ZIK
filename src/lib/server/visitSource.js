@@ -40,7 +40,7 @@ const IGNORED_PREFIXES = [
 ];
 
 const BOT_RE =
-  /bot|crawl|spider|slurp|preview|fetch|monitor|lighthouse|headless|curl|wget|scan|inspect|externalhit|externalagent|chatgpt|claude|perplexity|googleother|ia_archiver|dataforseo|python|go-http|java\/|okhttp|axios|httpx|libwww|scrapy|phantom|zgrab|masscan|nuclei|whatsapp|embedly|iframely|pinterest|vkshare/i;
+  /bot|crawl|spider|slurp|preview|fetch|monitor|lighthouse|headless|curl|wget|inspect|externalhit|externalagent|chatgpt-user|claude-user|perplexity|googleother|ia_archiver|dataforseo|python|go-http|java\/|okhttp|axios|httpx|libwww|scrapy|phantom|zgrab|masscan|nuclei|whatsapp|embedly|iframely|pinterest\/0|vkshare|censys|nessus|nmap|netsystemsresearch|internet-?measurement/i;
 
 // Sondes de failles : fichiers cachés (/.git, /.env), WordPress, outils
 // d'administration connus. Aucune page du site ne leur ressemble.

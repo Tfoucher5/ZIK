@@ -282,6 +282,32 @@ describe("journal d'accès admin", () => {
   });
 });
 
+describe("pages retirées : redirection 301", () => {
+  it("/portfolio part vers l'accueil en gardant la query", async () => {
+    const { res, resolve } = await appel("/portfolio?utm_source=x", null);
+    expect(res.status).toBe(301);
+    expect(res.headers.get("location")).toBe("/?utm_source=x");
+    expect(resolve).not.toHaveBeenCalled();
+  });
+
+  it("/blind-test/soiree/ part vers /soiree", async () => {
+    const { res, resolve } = await appel("/blind-test/soiree/", null);
+    expect(res.status).toBe(301);
+    expect(res.headers.get("location")).toBe("/soiree");
+    expect(resolve).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["/api/rooms", "/(site)/api/rooms"],
+    ["/salon/play", "/(site)/salon/play"],
+    ["/blind-test/rap-fr", "/(site)/blind-test/[theme]"],
+  ])("%s passe par la page", async (chemin, routeId) => {
+    const { res, resolve } = await appel(chemin, routeId);
+    expect(res.status).toBe(200);
+    expect(resolve).toHaveBeenCalledOnce();
+  });
+});
+
 it("pose la version du build sur le CSS de app.html", async () => {
   const { resolve } = await appel("/", "/(site)");
   const { transformPageChunk } = resolve.mock.calls[0][1];

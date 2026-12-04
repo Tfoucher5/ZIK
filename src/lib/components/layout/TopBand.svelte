@@ -236,7 +236,8 @@
     cursor: pointer;
   }
   .rub .inscr {
-    color: var(--accent);
+    color: var(--text);
+    font-weight: 700;
   }
   .rub a:hover,
   .rub button:hover {

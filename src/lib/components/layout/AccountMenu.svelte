@@ -67,14 +67,14 @@
      seulement quand les rubriques tiennent sur une ligne à côté */
   .signup {
     display: none;
-    border-color: var(--accent);
-    background: var(--accent);
-    color: var(--on-accent);
+    border-color: var(--text);
+    background: var(--text);
+    color: var(--bg);
     font-weight: 700;
   }
   .signup:hover {
-    border-color: var(--accent);
-    box-shadow: 0 6px 28px rgb(var(--accent-rgb) / 0.5);
+    border-color: var(--text);
+    background: rgba(255, 255, 255, 0.85);
   }
   @media (min-width: 1024px) {
     :global(.in:not(.avec-son)) > .signup {

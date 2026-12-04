@@ -3,20 +3,15 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { rememberSignupRef, signupRef } from "../signupRef.js";
 
-const SRC = new URL("../../../", import.meta.url).pathname;
-
-function sources(dir = SRC) {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
-    const p = join(dir, e.name);
-    if (e.isDirectory()) return e.name === "__tests__" ? [] : sources(p);
-    return /\.(svelte|js)$/.test(e.name) ? [p] : [];
-  });
-}
+const sources = () =>
+  readdirSync("src", { recursive: true })
+    .map((f) => join("src", f).replaceAll("\\", "/"))
+    .filter((f) => /\.(svelte|js)$/.test(f) && !f.includes("__tests__"));
 
 // Chaque ouverture du formulaire d'inscription, et chaque lien ?auth=register
 const CALL_RE = /openAuthModal\??\.?\(\s*["']register["'][^)]*\)/g;
-const LINK_RE = /["'`]\/?\?auth=register(&ref=([\w-]+))?/g;
-const REF_RE = /ref:\s*["']([\w-]+)["']|[?&]ref=([\w-]+)/g;
+const LINK_RE = /["'`][^"'`\s]*[?&]auth=register[^"'`\s]*/g;
+const REF_RE = /\bref:\s*["']([\w-]+)["']|[?&]ref=([\w-]+)/g;
 
 describe("rememberSignupRef", () => {
   beforeEach(() => {
@@ -54,10 +49,27 @@ describe("boutons d'inscription", () => {
     for (const [f, code] of files) {
       for (const [call] of code.matchAll(CALL_RE))
         if (!call.includes("ref:")) missing.push(`${f}: ${call}`);
-      for (const m of code.matchAll(LINK_RE))
-        if (!m[2]) missing.push(`${f}: ${m[0]}`);
+      for (const [link] of code.matchAll(LINK_RE))
+        if (!/[?&]ref=[\w-]/.test(link)) missing.push(`${f}: ${link}`);
     }
     expect(missing).toEqual([]);
+  });
+
+  it("repère les liens d'inscription sans provenance, où qu'ils mènent", () => {
+    const sans = (code) =>
+      [...code.matchAll(LINK_RE)].filter(([l]) => !/[?&]ref=[\w-]/.test(l));
+    expect(sans(`href="/jouer?auth=register"`)).toHaveLength(1);
+    expect(sans(`goto('/?x=1&auth=register')`)).toHaveLength(1);
+    expect(sans("`/rooms?auth=register&ref=rooms`")).toHaveLength(0);
+    expect(sans(`// ?auth=register&ref=… : commentaire`)).toHaveLength(0);
+  });
+
+  it("openAuthModal du layout enregistre la provenance reçue", () => {
+    const layout = readFileSync("src/routes/(site)/+layout.svelte", "utf8");
+    const corps = layout.match(
+      /function openAuthModal\(view = 'login', opts = \{\}\) \{([^}]*)\}/,
+    );
+    expect(corps?.[1]).toContain("if (opts.ref) rememberSignupRef(opts.ref);");
   });
 
   it("une provenance courte et distincte par emplacement", () => {

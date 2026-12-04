@@ -15,6 +15,15 @@ Les questions qui attendent Théo, affichées dans le QG (`/qg`, bouton « À tr
 
 Une décision tranchée est retirée d'ici et notée dans `decisions.md`. La plus urgente en haut.
 
+## Fonction Supabase `send-contact` : la supprimer ?
+
+- **Chantier** : SEO lot 1 (retrait de /portfolio, PR #632)
+- **Depuis** : 04/12
+- **Question** : /portfolio retiré, la fonction `send-contact` (`supabase/functions/send-contact/`, déclarée dans `supabase/config.toml`) n'a plus aucun appelant. Elle reste déployée et appelable par n'importe qui avec la clé publique du site (`verify_jwt` ne demande qu'un jeton, la clé anonyme en est un) : chaque appel t'envoie un mail via Resend, à ton adresse écrite en dur dans le code. Le champ `source` est inséré sans échappement dans l'objet et le HTML du mail. On la supprime ?
+- **Options** : (a) supprimer : fichiers de la fonction, bloc `[functions.send-contact]` de `config.toml`, et retrait de la fonction déployée sur le staging et la prod ; (b) la garder pour un portfolio sur un domaine perso, en échappant `source` et en limitant les appels ; (c) ne rien changer
+- **Recommandation** : (a). Si un portfolio perso revient, il aura son propre formulaire hors du projet ZIK
+- **Lien** : PR #632
+
 ## Partie coupée par une revanche : compte-t-elle ?
 
 - **Chantier** : Suites de « les manches suivent les titres »
