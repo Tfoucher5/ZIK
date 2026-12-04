@@ -107,7 +107,7 @@
 
   function signup() {
     onboarding.finish();
-    ctx.openAuthModal('register');
+    ctx.openAuthModal('register', { ref: 'tour' });
   }
 
   function onKey(e) {

@@ -21,6 +21,11 @@ export const newAnalytics = () => ({
   flushing: false,
 });
 globalThis.__zik_analytics = globalThis.__zik_analytics ?? newAnalytics();
+globalThis.__zik_salonSnapshots = globalThis.__zik_salonSnapshots ?? {
+  stopping: false,
+  closing: {},
+  pending: {},
+};
 
 // server.js et le build SvelteKit chargent chacun leur copie des modules : tout
 // ce qui passe de l'un à l'autre (sondes, webhook, mails) doit vivre ici.
@@ -35,6 +40,8 @@ export const salonRooms = globalThis.__zik_salonRooms; // code   -> { code, host
 export const chatHistories = globalThis.__zik_chatHistories; // roomId -> { messages: [], clearTimer: null }
 export const errorLog = globalThis.__zik_errorLog; // { ts, level, msg }[]
 export const presence = globalThis.__zik_presence; // userId -> Set<socketId>
+// Gel du SIGTERM, effacements et reprises en cours (socket/salon/snapshot.js)
+export const salonSnapshots = globalThis.__zik_salonSnapshots;
 
 // L'instance Socket.io, pour que les endpoints HTTP puissent notifier une room.
 export function setIO(io) {

@@ -373,36 +373,6 @@ export const BLIND_TEST_THEMES = [
     occasion: true,
   },
   {
-    slug: "soiree",
-    name: "Soirée entre amis",
-    title: "Blind test soirée entre amis sur la TV - gratuit | ZIK",
-    h1: "Blind test pour une soirée entre amis",
-    description:
-      "Organisez un blind test en soirée : la musique et le classement sur la TV, chacun répond sur son téléphone. Gratuit, sans application, prêt en deux minutes.",
-    intro: [
-      "Le blind test est le jeu de soirée qui met tout le monde d'accord : pas de règles à expliquer, pas de matériel, et même ceux qui disent « je n'y connais rien » finissent par hurler le nom d'un chanteur. Avec ZIK Soirée, la TV du salon devient l'écran de jeu : elle diffuse les extraits, le chrono et le classement, et chaque ami répond depuis son téléphone.",
-      "Pas besoin de désigner un animateur qui ne joue pas : ZIK s'occupe des extraits, vérifie les réponses et compte les points. Vous choisissez une ambiance (années 2000, rap français, chanson française…) ou vous importez la playlist de la soirée depuis Deezer.",
-    ],
-    tips: [
-      "Mélangez deux playlists (par exemple années 2000 et rap français) pour que chacun ait ses chances.",
-      "Faites deux équipes pour les soirées nombreuses : le classement devient un match.",
-      "Le mode 4 choix est parfait après quelques verres : on clique, on ne tape plus.",
-    ],
-    faq: [
-      {
-        q: "Combien de joueurs peuvent participer ?",
-        a: `Jusqu'à ${FREE_MAX_PLAYERS} joueurs gratuitement, chacun sur son téléphone. Au-delà, ZIK Pro n'impose pas de limite, ${TESTED_LABEL}.`,
-      },
-      {
-        q: "Faut-il installer une application ?",
-        a: "Non. L'écran principal ouvre zik-music.fr dans un navigateur, les joueurs scannent un QR code avec leur téléphone.",
-      },
-    ],
-    playlists: [PL.annees2000, PL.rapFr],
-    room: null,
-    occasion: true,
-  },
-  {
     slug: "bar",
     name: "Bar et restaurant",
     title: "Soirée blind test dans un bar - animation clé en main | ZIK",

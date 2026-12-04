@@ -79,8 +79,9 @@
     initPush(async () => (await sb.auth.getSession())?.data?.session?.access_token).catch(() => {});
   }
 
-  // opts : next (page où revenir), note (« Ensuite : … »), onRegistered(email)
+  // opts : ref (provenance d'une inscription), next (page où revenir), note (« Ensuite : … »), onRegistered(email)
   function openAuthModal(view = 'login', opts = {}) {
+    if (opts.ref) rememberSignupRef(opts.ref);
     authView = view;
     authOpts = opts;
     authOpen = true;
@@ -101,8 +102,7 @@
     const params = new URLSearchParams(window.location.search);
     const wanted = params.get('auth');
     if (!currentUser && (wanted === 'register' || wanted === 'login')) {
-      if (params.get('ref')) rememberSignupRef(params.get('ref'));
-      openAuthModal(wanted);
+      openAuthModal(wanted, { ref: params.get('ref') });
     } else if (shouldAutoStart(window.location.pathname)) {
       onboarding.start();
     }
@@ -163,7 +163,7 @@
 <Nav
   user={currentUser}
   onLogin={() => openAuthModal('login')}
-  onRegister={() => openAuthModal('register')}
+  onRegister={() => openAuthModal('register', { ref: 'nav' })}
   onLogout={() => sb?.auth.signOut()}
 />
 {/if}

@@ -50,6 +50,7 @@ describe("/pro sans régie : comme avant", () => {
     c.buy("night");
     expect(zik.openAuthModal).toHaveBeenCalledWith("register", {
       next: "/pro",
+      ref: "pro-tarifs",
     });
     expect(JSON.parse(localStorage.getItem("zik_pro_intent"))).toMatchObject({
       plan: "night",
@@ -103,6 +104,7 @@ describe("/pro depuis la régie", () => {
     const [view, opts] = zik.openAuthModal.mock.calls[0];
     expect(view).toBe("register");
     expect(opts.next).toBe("/pro");
+    expect(opts.ref).toBe("pro-regie");
     expect(opts.note).toBe("Soirée 24 h · 7,90 € pour la soirée KZ4P2M");
     opts.onRegistered("bar@exemple.fr");
     expect(c.step).toBe("mail");

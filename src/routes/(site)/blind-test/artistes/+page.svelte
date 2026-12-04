@@ -34,7 +34,7 @@
   </nav>
 
   <header class="bt-header">
-    <h1><span class="bt-kicker">Blind test</span>Par artiste</h1>
+    <h1><span class="bt-kicker">Blind test</span> Par artiste</h1>
     <p class="bt-intro">
       Fan d'un artiste ? Prouvez-le : chaque blind test tire 10 de ses titres au hasard, et vous devez les
       reconnaître en quelques secondes. Gratuit, sans compte, seul ou entre amis.

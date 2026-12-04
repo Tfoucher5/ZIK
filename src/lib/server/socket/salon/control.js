@@ -16,7 +16,7 @@ import { prepareSession } from "./session.js";
 import { cleanTeamName } from "./teams.js";
 import { previewUrl } from "./media.js";
 import { forgetVideo, mediaOf } from "./tracks.js";
-import { adjustNight, closeEvening } from "./evening.js";
+import { adjustNight, closeCutGame, closeEvening } from "./evening.js";
 import { emitSplit } from "./phoneView.js";
 import { clearOutage } from "./outage.js";
 import {
@@ -52,7 +52,7 @@ export function registerControl(socket, io) {
   // Révéler tout de suite, sans attendre la fin du chrono
   safe(socket, "salon_reveal", {}, () => {
     const salon = adminSalon(socket);
-    if (!salon || salon.game.phase !== "round") return;
+    if (!salon || salon.game.phase !== "round" || salon.game.held) return;
     if (!requirePro(socket, salon, "reveal")) return;
     revealRound(salon.code, "Réponse révélée", io);
   });
@@ -187,6 +187,7 @@ export function registerControl(socket, io) {
       if (
         game?.phase !== "round" ||
         game.timerActive ||
+        game.held ||
         game.currentVideo?.id !== videoId
       )
         return;
@@ -256,12 +257,12 @@ export function registerControl(socket, io) {
     // Une recherche en cours appartient à la partie d'avant
     salon.game.gen = (salon.game.gen ?? 0) + 1;
 
-    // Clear any pending timers
     clearInterval(salon.game.interval);
     clearTimeout(salon.game.breakTimer);
     salon.game.interval = null;
     salon.game.breakTimer = null;
 
+    closeCutGame(salon, io);
     resetStats(salon);
     broadcastRoster(code, io);
     for (const p of Object.values(salon.players)) {

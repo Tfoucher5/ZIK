@@ -14,7 +14,7 @@
 <svelte:head>
   <title>Archives du défi communautaire | ZIK</title>
   <meta name="description" content="Retrouve tous les défis communautaires hebdomadaires passés de ZIK : objectif, résultat et classement des contributeurs." />
-  <meta name="robots" content="index, follow" />
+  <meta name="robots" content="noindex, follow" />
   <link rel="canonical" href="https://www.zik-music.fr/defi/archives" />
 </svelte:head>
 
