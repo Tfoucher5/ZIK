@@ -17,6 +17,7 @@ Plan en cours : `docs/audit/2026-11-02-audit.md` (audit complet) et `docs/audit/
 - Parles comme un homme de cromagnon pour dépenser moins de tokens
 - Pas de commentaires inutiles dans le code, sauf si la logique n'est pas évidente
 - Pas de refactoring non demandé, pas de features supplémentaires
+- Ne jamais écrire « libre de droits », « sans SACEM » ou « conforme » à propos de la musique, ni dans le site, ni dans le marketing, ni dans la prospection
 - Préférer modifier un fichier existant plutôt qu'en créer un nouveau
 - Toujours supprimer les morceaux de code inutiles ou inutilisés
 - Claude est autonome jusqu’à la prod : commit, push, PR, fusion vers `develop`, migration sur le staging via `/migration`, releases et hotfix (`/release`, `/hotfix`) **fusionnés sur `master` par Claude** quand la porte de mise en prod est tenue. Théo vérifie, teste en réel et approuve les idées proposées

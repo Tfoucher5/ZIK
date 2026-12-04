@@ -1,5 +1,5 @@
 <script>
-  import { TESTED_PLAYERS } from '#lib/data/proPlans.js';
+  import { SACEM, TESTED_PLAYERS } from '#lib/data/proPlans.js';
   import DocTable from './DocTable.svelte';
   import { salonSettings, qcmShapes } from './tables.js';
   import DocTip from './DocTip.svelte';
@@ -97,6 +97,10 @@
 
   <DocTip warn label="Important :">
     Le salon est <strong>éphémère</strong> : il se ferme si plus aucun écran TV ni régie n'est ouvert pendant 10 minutes en pleine partie, ou 2 heures entre deux parties et pendant une pause. Pensez à noter les résultats finaux si vous souhaitez les conserver.
+  </DocTip>
+
+  <DocTip label="Déclarer votre soirée à la SACEM :">
+    {SACEM.texte} <a href={SACEM.href} target="_blank" rel="noopener noreferrer">{SACEM.lien}</a>
   </DocTip>
 
   <DocTip label="Astuce soirée :">
