@@ -12,6 +12,7 @@ import { alertAdminsSafe } from "#lib/server/services/admin/alerts.js";
 import { PLAN_LABELS } from "#lib/shared/admin/players.js";
 import { noteEvent } from "#lib/server/services/health/opsEvents.js";
 import { proForHost } from "#lib/server/socket/salon/pro.js";
+import { track } from "#lib/server/services/analytics/track.js";
 
 // Salons en cours de l'acheteur, seulement si l'accès est vraiment ouvert en
 // base ; une panne côté salon ne fait jamais échouer le webhook
@@ -55,6 +56,7 @@ async function onCheckoutCompleted(session) {
     await syncSubscription(sub, session.id);
   }
 
+  track("paiement_ok", { offre: plan });
   const row = await getProRow(userId);
   salonsPro(userId, row);
   const email = session.customer_details?.email;

@@ -5,6 +5,7 @@
   import { page } from '$app/state';
   import { createClient } from '@supabase/supabase-js';
   import AdminNav from '#lib/components/admin/AdminNav.svelte';
+  import Mesure from '#lib/components/layout/Mesure.svelte';
 
   let { data, children } = $props();
 
@@ -91,6 +92,8 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   {#each ["blocks", "layout"] as f (f)}<link rel="stylesheet" href="/css/admin/{f}.css?v={version}">{/each}
 </svelte:head>
+
+<Mesure />
 
 {#if !ready}
   <p class="adm-wait">Connexion à l'admin…</p>

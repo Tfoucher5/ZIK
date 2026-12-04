@@ -9,6 +9,7 @@ import { countSince } from "./opsEvents.js";
 import { estEcranSalon } from "./clientCrash.js";
 import { TIMEOUT_MS, httpProbe, signal, timed } from "./httpProbe.js";
 import { WIKIDATA_UA, wikidataSearchUrl } from "../music/wikidata.js";
+import { audienceProbe } from "../analytics/buffer.js";
 
 // Chaque sonde rend { result: "ok" | "warn" | "fail", value, detail }.
 // Aucune ne lève : une sonde qui plante compte comme un échec.
@@ -38,6 +39,7 @@ export const LABELS = {
   media: "Titres sans musique en salon",
   snapshots: "Sauvegarde des soirées",
   load: "Salons ouverts",
+  audience: "Mesure d'audience",
 };
 
 export function makeProbes({
@@ -280,6 +282,7 @@ export function makeProbes({
       // Une sauvegarde ratée de temps en temps est retentée à la suivante
       return { result: grade(n, 2, 5), value: n };
     },
+    audience: () => audienceProbe(),
     // Information seulement : jamais en alerte
     async load() {
       const n = Object.keys(rooms).length;

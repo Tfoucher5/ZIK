@@ -10,6 +10,7 @@ import { prefetchNextVideo, prepareSession, settingsView } from "./session.js";
 import { broadcastRoster, teamLimit } from "./players.js";
 import { saveSnapshot } from "./snapshot.js";
 import { armNext, scheduleCleanup } from "./timers.js";
+import { track } from "../../services/analytics/track.js";
 
 const TROP_COURTES =
   "Ces playlists sont introuvables ou trop courtes : il faut au moins 3 titres au total.";
@@ -74,6 +75,7 @@ export async function createSalonRoom({
     pro,
     hostUserId,
     origin,
+    createdAt: Date.now(),
     _hostDcTimer: null,
     _cleanupTimer: null,
     settings: { ...s, playlistIds },
@@ -103,6 +105,7 @@ export async function createSalonRoom({
 
   scheduleCleanup(code);
   saveSnapshot(salonRooms[code]);
+  track("soiree_creee", { pro, compte: !!hostUserId, mode: s.answerMode });
   console.log(`Salon "${code}" cree`);
   return { code, key: adminKey };
 }

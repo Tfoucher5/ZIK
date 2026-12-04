@@ -11,6 +11,16 @@ globalThis.__zik_errorLog = globalThis.__zik_errorLog ?? [];
 globalThis.__zik_presence = globalThis.__zik_presence ?? new Map();
 globalThis.__zik_healthProbes = globalThis.__zik_healthProbes ?? {};
 globalThis.__zik_opsEvents = globalThis.__zik_opsEvents ?? {};
+export const newAnalytics = () => ({
+  queue: [],
+  oldest: null,
+  dropped: 0,
+  droppedSeen: 0,
+  lastMs: null,
+  lastError: null,
+  flushing: false,
+});
+globalThis.__zik_analytics = globalThis.__zik_analytics ?? newAnalytics();
 globalThis.__zik_salonSnapshots = globalThis.__zik_salonSnapshots ?? {
   stopping: false,
   closing: {},
@@ -21,6 +31,7 @@ globalThis.__zik_salonSnapshots = globalThis.__zik_salonSnapshots ?? {
 // ce qui passe de l'un à l'autre (sondes, webhook, mails) doit vivre ici.
 export const healthProbes = globalThis.__zik_healthProbes; // sonde -> { recent, level, value, detail, at }
 export const opsEvents = globalThis.__zik_opsEvents; // événement -> horodatages récents
+export const analytics = globalThis.__zik_analytics; // tampon de la mesure d'audience (services/analytics)
 export const playlistCache = globalThis.__zik_playlistCache; // roomId -> Track[]
 export const customRooms = globalThis.__zik_customRooms; // code   -> { id, name, emoji, tracks, ... }
 export const dbRooms = globalThis.__zik_dbRooms; // code   -> { name, emoji, max_rounds, ... }
