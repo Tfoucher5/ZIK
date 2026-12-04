@@ -133,9 +133,10 @@ describe("pause pendant la recherche du média", () => {
     expect(manches()).toHaveLength(1);
   });
 
-  it("une panne vidéo en attente ne relance pas la manche pendant la pause", async () => {
+  it("une panne vidéo en attente ne relance pas la manche pendant la pause, la reprise si", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     const game = salonRooms[CODE].game;
+    salonRooms[CODE].settings.manualNext = true;
     libere({ exclude: [], minStart: 15 });
     game.videoOutage = true;
     game.outageTimer = setTimeout(() => startNextRound(CODE, h.io), 10_000);
@@ -144,5 +145,31 @@ describe("pause pendant la recherche du média", () => {
     await flush();
     expect(manches()).toHaveLength(0);
     expect(game.currentRound).toBe(1);
+
+    await regie.handlers.salon_resume();
+    await vi.advanceTimersByTimeAsync(3000);
+    await flush();
+    expect(manches()).toHaveLength(1);
+    expect(game).toMatchObject({ phase: "round", currentRound: 2 });
+  });
+
+  it("spéciale tirée pour la manche tenue : remise en jeu au rejeu", async () => {
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    Object.assign(salonRooms[CODE], { pro: true });
+    salonRooms[CODE].settings.specials = true;
+    const game = salonRooms[CODE].game;
+    game.currentRound = 2;
+    game.history.push({ answer: "y" });
+    const enCours = startNextRound(CODE, h.io);
+    const tiree = game.special;
+    expect(tiree).toBeTruthy();
+    await regie.handlers.salon_pause();
+    libere({ exclude: [], minStart: 15 });
+    await enCours;
+    await regie.handlers.salon_next_round();
+    await flush();
+    expect(game.special).toBe(tiree);
+    expect(manches().at(-1).payload.special).toBe(tiree);
+    vi.restoreAllMocks();
   });
 });

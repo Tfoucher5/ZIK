@@ -103,6 +103,9 @@ export function supportResume(code) {
 /** Manche en cours : on révèle la réponse. Réponse affichée : manche suivante. */
 export function supportSkip(code) {
   const { salon, io } = liveSalon(code);
+  // Manche tenue par une pause : rien à révéler, la reprise la relance
+  if (salon.game.held)
+    throw new Error("Manche en attente : reprends la partie.");
   if (salon.game.phase === "round") {
     revealRound(code, "Titre passé par le support ZIK", io);
     return "revealed";

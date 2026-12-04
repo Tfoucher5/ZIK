@@ -52,7 +52,7 @@ export function registerControl(socket, io) {
   // Révéler tout de suite, sans attendre la fin du chrono
   safe(socket, "salon_reveal", {}, () => {
     const salon = adminSalon(socket);
-    if (!salon || salon.game.phase !== "round") return;
+    if (!salon || salon.game.phase !== "round" || salon.game.held) return;
     if (!requirePro(socket, salon, "reveal")) return;
     revealRound(salon.code, "Réponse révélée", io);
   });
