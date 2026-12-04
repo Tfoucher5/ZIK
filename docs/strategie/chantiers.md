@@ -11,6 +11,12 @@ Ce qui est en cours et ce qui reste à faire, affiché dans le QG (bloc « Chant
 
 Un chantier fini passe en `fait`, puis est retiré à la release suivante.
 
+## Repenser le moteur de ZIK
+
+- **Statut** : en cours
+- **Équipe** : Technique
+- **Prochaine étape** : 04/12 : audit à froid et état de l'art rendus (`docs/architecture/2026-12-04-moteur-cible.md`), cible et étapes à valider par Théo (`a-trancher.md`) ; défaut critique des droits de régie traité à part en hotfix
+
 ## Pannes de soirée signalées (compte rendu du 23/11)
 
 - **Statut** : en cours
