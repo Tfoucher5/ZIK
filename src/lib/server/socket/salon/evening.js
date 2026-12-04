@@ -9,6 +9,8 @@ import {
 } from "./players.js";
 import { bool, num, optional, safe } from "../safe.js";
 import { emitSplit, phoneNight } from "./phoneView.js";
+import { bankNight } from "./departed.js";
+import { recordSalonGameEnd } from "./persist.js";
 
 // Entre deux parties : entracte (pour tous), podium final de la soirée (Pro)
 // et QR en grand (TV et régie seulement)
@@ -54,6 +56,16 @@ export function adjustNight(salon, player, diff, io) {
   if (phase !== "gameover" || launching(salon) || !salon.nightGames || !diff)
     return;
   player.night = Math.max(0, (player.night ?? 0) + diff);
+  broadcastNight(salon.code, io);
+}
+
+// Revanche lancée depuis le récap d'une manche : la partie coupée compte
+// comme une partie terminée, en base et dans le classement de la soirée.
+// Une revanche encore en lancement (aucune manche jouée) ne compte pas.
+export function closeCutGame(salon, io) {
+  if (salon.game.phase !== "summary" || !salon.game.history?.length) return;
+  recordSalonGameEnd(salon);
+  bankNight(salon);
   broadcastNight(salon.code, io);
 }
 
