@@ -48,6 +48,7 @@ export function quitQueue(p) {
   const s = p.socket;
   p.socket = null;
   p.waiting = false;
+  p.stopWatch?.();
   if (!s?.connected) return s?.disconnect();
   s.timeout(2000).emit("salon_queue_leave", {}, () => s.disconnect());
 }

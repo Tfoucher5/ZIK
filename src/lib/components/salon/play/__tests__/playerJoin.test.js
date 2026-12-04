@@ -88,7 +88,9 @@ describe("téléphone en file d'attente", () => {
   it("« Quitter la file » hors ligne : rien n'est envoyé, la connexion est coupée", () => {
     const socket = { connected: false, timeout: vi.fn(), disconnect: vi.fn() };
     const p = { waiting: true, socket };
+    p.stopWatch = vi.fn();
     quitQueue(p);
+    expect(p.stopWatch).toHaveBeenCalled();
     expect(socket.timeout).not.toHaveBeenCalled();
     expect(socket.disconnect).toHaveBeenCalled();
     expect(p.waiting).toBe(false);

@@ -43,7 +43,12 @@ export default [
   },
   // Le code serveur (clés, client admin) ne part jamais dans le navigateur
   {
-    files: ["**/*.svelte", "src/lib/client/**"],
+    files: [
+      "**/*.svelte",
+      "src/lib/client/**",
+      "src/lib/components/**",
+      "src/lib/shared/**",
+    ],
     rules: {
       "no-restricted-imports": [
         "error",

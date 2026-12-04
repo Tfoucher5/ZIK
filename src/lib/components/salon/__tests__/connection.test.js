@@ -139,6 +139,16 @@ describe("reconnexion immédiate au retour du réseau ou de l'écran", () => {
     expect(client.id).not.toBe(avant);
   });
 
+  it("cache arrière avec serveur injoignable : coupure signalée", async () => {
+    const etats = [];
+    watchConnection(client, (v) => etats.push(v), 50, win);
+    await new Promise((r) => server.close(r));
+    for (const s of server.sockets.sockets.values()) s.disconnect(true);
+    ecoute.pageshow({ persisted: true });
+    await vi.waitFor(() => expect(etats).toEqual([true]), { timeout: 1500 });
+    expect(client.active).toBe(true);
+  });
+
   it("après un départ voulu, jamais de reconnexion", async () => {
     await coupe();
     client.disconnect();

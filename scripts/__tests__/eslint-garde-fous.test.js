@@ -20,14 +20,18 @@ describe("frontière navigateur / serveur", () => {
     expect(await regles(svelte(imp), f)).toContain("no-restricted-imports");
   });
 
-  it.each(["../server/config.js", "../server/services/admin/x.js"])(
-    "%s refusé dans src/lib/client",
-    async (imp) => {
-      const code = `import x from "${imp}";\nx();\n`;
-      const r = await regles(code, "src/lib/client/faux.js");
-      expect(r).toContain("no-restricted-imports");
-    },
-  );
+  it.each([
+    ["../server/config.js", "src/lib/client/faux.js"],
+    ["../server/services/admin/x.js", "src/lib/client/faux.js"],
+    [
+      "../../../server/config.js",
+      "src/lib/components/salon/play/faux.svelte.js",
+    ],
+    ["../server/socket/salon/state.js", "src/lib/shared/faux.js"],
+  ])("%s refusé dans %s", async (imp, f) => {
+    const code = `import x from "${imp}";\nx();\n`;
+    expect(await regles(code, f)).toContain("no-restricted-imports");
+  });
 
   it("le partagé et le client restent permis", async () => {
     for (const imp of ["#lib/shared/fuzzy.js", "#lib/client/toast.svelte.js"]) {

@@ -49,8 +49,12 @@ export function watchConnection(
   // Page ressortie du cache arrière (retour sur l'onglet, iOS surtout) : la
   // connexion d'avant est morte même si le client la croit ouverte. On repart
   // de zéro, `connect` renvoie la demande de jonction et l'état revient.
+  // Serveur injoignable à ce moment : bandeau de coupure, écran gardé allumé.
   const restored = (e) => {
-    if (e.persisted && socket.active) socket.disconnect().connect();
+    if (!e.persisted || !socket.active) return;
+    socket.disconnect().connect();
+    lost();
+    awake.hold();
   };
   win?.addEventListener("offline", offline);
   win?.addEventListener("online", online);
