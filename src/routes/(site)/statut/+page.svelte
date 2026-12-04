@@ -32,6 +32,7 @@
 <svelte:head>
   <title>État des services - ZIK</title>
   <meta name="description" content="État en direct du site ZIK, des soirées, de la musique, des paiements et des mails, avec la disponibilité et les incidents des 30 derniers jours.">
+  <link rel="canonical" href="https://www.zik-music.fr/statut" />
 </svelte:head>
 
 <main class="stt">

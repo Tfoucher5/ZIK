@@ -58,7 +58,7 @@
 
   <article>
     <header class="bt-header">
-      <h1><span class="bt-kicker">Blind test</span>{theme.h1.replace(/^Blind test /i, '')}</h1>
+      <h1><span class="bt-kicker">Blind test</span> {theme.h1.replace(/^Blind test /i, '')}</h1>
       <div class="bt-ctas">
         <a class="bt-cta bt-cta-main" href={salonHref}>
           <b>Lancer en soirée</b>

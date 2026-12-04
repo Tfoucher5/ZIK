@@ -1,5 +1,6 @@
 <!-- En-tête des pages refaites : le bandeau de la TV ZIK (logo · rubriques · CODE ▢▢▢▢▢▢) -->
 <script>
+  import { getContext } from 'svelte';
   import { page } from '$app/state';
   import AccountMenu from '#lib/components/layout/AccountMenu.svelte';
   import CodeDialog from '#lib/components/layout/CodeDialog.svelte';
@@ -13,6 +14,7 @@
     ['/pro', 'ZIK Pro'],
   ];
 
+  const zik = getContext('zik');
   let rub;
 
   // band vit au-delà du bandeau : sans ça, le digicode se rouvrait au retour sur la page
@@ -39,8 +41,11 @@
 </header>
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-<nav id="tb-rub" class="rub" popover aria-label="Rubriques" bind:this={rub} onclick={(e) => e.target.closest('a') && rub.hidePopover()}>
+<nav id="tb-rub" class="rub" popover aria-label="Rubriques" bind:this={rub} onclick={(e) => e.target.closest('a, button') && rub.hidePopover()}>
   {#each LIENS as [href, txt] (href)}<a {href} aria-current={courant(href)}>{txt}</a>{/each}
+  {#if zik.authReady && !zik.user}
+    <button type="button" class="inscr" onclick={() => zik.openAuthModal('register', { ref: 'topband-menu' })}>S'inscrire</button>
+  {/if}
 </nav>
 
 <CodeDialog bind:open={band.code} />
@@ -92,7 +97,8 @@
     margin-right: auto;
   }
   .liens a,
-  .rub a {
+  .rub a,
+  .rub button {
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -219,12 +225,21 @@
     background: var(--surface);
     box-shadow: 0 40px 90px -30px #000;
   }
-  .rub a {
+  .rub a,
+  .rub button {
     display: flex;
+    width: 100%;
     min-height: 44px;
+    border: 0;
     border-radius: 8px;
+    background: none;
+    cursor: pointer;
   }
-  .rub a:hover {
+  .rub .inscr {
+    color: var(--accent);
+  }
+  .rub a:hover,
+  .rub button:hover {
     background: rgba(255, 255, 255, 0.06);
   }
   .barre {

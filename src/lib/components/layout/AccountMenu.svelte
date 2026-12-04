@@ -29,6 +29,7 @@
   </div>
 {:else}
   <button class="login" type="button" onclick={() => ctx.openAuthModal('login')}>Connexion</button>
+  <button class="login signup" type="button" onclick={() => ctx.openAuthModal('register', { ref: 'topband' })}>S'inscrire</button>
 {/if}
 
 <style>
@@ -61,6 +62,29 @@
   .login:hover,
   .av:hover {
     border-color: rgba(255, 255, 255, 0.5);
+  }
+  /* Sur mobile, « S'inscrire » passe dans le menu des rubriques. Dans la barre,
+     seulement quand les rubriques tiennent sur une ligne à côté */
+  .signup {
+    display: none;
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 700;
+  }
+  .signup:hover {
+    border-color: var(--accent);
+    box-shadow: 0 6px 28px rgb(var(--accent-rgb) / 0.5);
+  }
+  @media (min-width: 1024px) {
+    :global(.in:not(.avec-son)) > .signup {
+      display: inline-block;
+    }
+  }
+  @media (min-width: 1200px) {
+    .signup {
+      display: inline-block;
+    }
   }
   .av {
     display: grid;

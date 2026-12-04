@@ -10,7 +10,6 @@
         ['/soiree', 'Découvrir ZIK Soirée'],
         ['/salon', 'Créer une soirée'],
         ['/salon/play', 'Rejoindre une soirée'],
-        ['/blind-test/soiree', 'Soirée entre amis'],
         ['/blind-test/bar', 'Bar et restaurant'],
         ['/blind-test/camping', 'Camping'],
         ['/blind-test/entreprise', 'Team building'],

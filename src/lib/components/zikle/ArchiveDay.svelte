@@ -24,7 +24,7 @@
   <span class="za-n">#{day.dayNumber}</span>
   <span class="za-wave" aria-hidden="true">
     {#each waveformForDate(day.date, MINI_BARS) as h, b (b)}
-      <span style="--h: {h}; --b: {b}"></span>
+      <span style="--h:{h.toFixed(2)};--b:{b}"></span>
     {/each}
   </span>
   {#if done}

@@ -7,6 +7,7 @@ import {
 import { getAdminClient } from "#lib/server/config.js";
 import { isTrackableVisit, buildVisitRow } from "#lib/server/visitSource.js";
 import { dropOverriddenMeta } from "#lib/server/defaultMeta.js";
+import { permanentRedirect } from "#lib/server/redirects.js";
 import { version } from "$app/environment";
 
 const ADMIN_LOGIN = "/admin/connexion";
@@ -85,6 +86,13 @@ function logAdminAccess(event, routeId) {
 
 export async function handle({ event, resolve }) {
   const path = event.url.pathname;
+  const moved = permanentRedirect(path);
+  if (moved)
+    return new Response(null, {
+      status: 301,
+      headers: { location: moved + event.url.search },
+    });
+
   event.locals.adminId = readAdminToken(event.cookies.get(ADMIN_COOKIE));
   const isAdmin = !!event.locals.adminId;
 

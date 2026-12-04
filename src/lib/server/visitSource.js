@@ -40,7 +40,12 @@ const IGNORED_PREFIXES = [
 ];
 
 const BOT_RE =
-  /bot|crawl|spider|slurp|preview|fetch|monitor|lighthouse|headless|curl|wget/i;
+  /bot|crawl|spider|slurp|preview|fetch|monitor|lighthouse|headless|curl|wget|scan|inspect|externalhit|externalagent|chatgpt|claude|perplexity|googleother|ia_archiver|dataforseo|python|go-http|java\/|okhttp|axios|httpx|libwww|scrapy|phantom|zgrab|masscan|nuclei|whatsapp|embedly|iframely|pinterest|vkshare/i;
+
+// Sondes de failles : fichiers cachés (/.git, /.env), WordPress, outils
+// d'administration connus. Aucune page du site ne leur ressemble.
+const SCAN_RE =
+  /(^|\/)(\.|wp-)|^\/(wordpress|phpmyadmin|pma|cgi-bin|xmlrpc|vendor|actuator|server-status|boaform|hnap1|autodiscover|owa|ecp|telescope|_ignition|_profiler|config|backup)(\/|$)/i;
 
 function hostOf(referrer) {
   try {
@@ -91,6 +96,7 @@ export function isTrackableVisit({ method, pathname, userAgent, accept }) {
   if (method !== "GET") return false;
   if (IGNORED_PREFIXES.some((p) => pathname.startsWith(p))) return false;
   if (/\.[a-z0-9]{2,5}$/i.test(pathname)) return false;
+  if (SCAN_RE.test(pathname)) return false;
   if (!accept?.includes("text/html")) return false;
   if (!userAgent || BOT_RE.test(userAgent)) return false;
   return true;

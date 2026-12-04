@@ -26,7 +26,7 @@
         <h1 class="zikle-wall-title">Zikle #{data.dayNumber}</h1>
         <p class="zikle-wall-txt">Les jours passés sont réservés aux comptes. Le Zikle du jour reste libre.</p>
         <div class="zikle-wall-actions">
-          <button class="zikle-wall-btn" onclick={() => openAuthModal("login")}>Se connecter</button>
+          <button class="zikle-wall-btn" onclick={() => openAuthModal("login", { ref: "zikle-archive-jour" })}>Se connecter</button>
           <a class="zikle-wall-link" href="/zikle">Jouer le Zikle du jour</a>
         </div>
       </div>

@@ -220,13 +220,6 @@
   letter-spacing: 0.06em;
   color: var(--dim);
 }
-.footer-copy a {
-  color: var(--mid);
-  transition: color 0.15s;
-}
-.footer-copy a:hover {
-  color: rgb(var(--c-glass) / 0.55);
-}
 .footer-version-tag {
   font-family: "Barlow Condensed", sans-serif;
   font-weight: 700;

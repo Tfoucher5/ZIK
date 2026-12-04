@@ -19,7 +19,7 @@
   <div class="col-guest">
     <h1>Ta collection de cartes</h1>
     <p>Chaque titre trouvé en premier dans une partie à plusieurs te rapporte sa carte. Crée un compte pour commencer la tienne.</p>
-    <button type="button" onclick={() => _ctx.openAuthModal?.('register')}>Créer un compte</button>
+    <button type="button" onclick={() => _ctx.openAuthModal?.('register', { ref: 'collection' })}>Créer un compte</button>
     <a href="/cartes">Comment marchent les cartes</a>
   </div>
 {/if}
