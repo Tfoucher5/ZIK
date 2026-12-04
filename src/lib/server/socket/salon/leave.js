@@ -61,7 +61,7 @@ const ROOMS = ["", "screens:", "ctrl:", "players:"];
 
 // Le socket quitte son salon (déconnexion, ou un autre salon rejoint) : il
 // sort de toutes ses salles et son départ suit les règles d'une déconnexion
-export function leaveSalon(socket, io) {
+function leaveSalon(socket, io) {
   const { salonCode: code, salonRole: role, salonUsername: username } = socket;
   if (!code) return;
   for (const r of ROOMS) socket.leave(`salon:${r}${code}`);

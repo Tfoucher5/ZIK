@@ -44,7 +44,7 @@ export const UNIVERS = [
       [
         ["/blind-test/bar", "Bar"],
         ["/blind-test/camping", "Camping"],
-        ["/blind-test/soiree", "Anniversaire et soirée entre amis"],
+        ["/blind-test/anniversaire", "Anniversaire et soirée entre amis"],
         ["/blind-test/entreprise", "Entreprise"],
         [null, "Association"],
       ],

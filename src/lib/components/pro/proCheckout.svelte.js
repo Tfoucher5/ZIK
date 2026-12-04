@@ -189,7 +189,7 @@ export class ProCheckout {
     if (!this.zik.user) {
       this.intent = { plan, salon: null };
       saveIntent(localStorage, this.intent);
-      this.zik.openAuthModal("register", { next: "/pro" });
+      this.zik.openAuthModal("register", { next: "/pro", ref: "pro-tarifs" });
       return;
     }
     this.confirmPlan = plan;
@@ -198,6 +198,7 @@ export class ProCheckout {
   account = (view) => {
     const c = this.chosen;
     this.zik.openAuthModal(view, {
+      ref: "pro-regie",
       next: "/pro",
       note: `${c.name} · ${c.price} pour la soirée ${this.regie}`,
       onRegistered: (email) => (this.pendingEmail = email),

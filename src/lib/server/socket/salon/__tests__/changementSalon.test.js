@@ -132,6 +132,60 @@ describe("changer de salon", () => {
   });
 });
 
+describe("même salon, autre rôle", () => {
+  it.each([
+    ["salon_join_control", "salon_join_host"],
+    ["salon_join_host", "salon_join_control"],
+  ])("%s puis %s : la soirée reste ouverte", async (avant, apres) => {
+    const s = socket("hote");
+    await s.handlers[avant]({ code: CODE, key: CLE });
+    await s.handlers[apres]({ code: CODE, key: CLE });
+    expect(salonRooms[CODE]._hostDcTimer).toBeNull();
+    await vi.advanceTimersByTimeAsync(3 * 60 * 60 * 1000);
+    expect(salonRooms[CODE]).toBeDefined();
+  });
+});
+
+describe("refusé ailleurs, le joueur garde sa place", () => {
+  async function joueurDeCode() {
+    salonRooms[CODE].game.phase = "summary";
+    const s = socket("tel");
+    await s.handlers.salon_join_player({ code: CODE, username: "Ana" });
+    return s;
+  }
+  const garde = (s) => {
+    expect(dans(s, `salon:players:${CODE}`)).toBe(true);
+    expect(salonRooms[CODE].players.Ana._disconnected).toBe(false);
+    expect(s.salonCode).toBe(CODE);
+  };
+
+  it("banni de l'autre salon", async () => {
+    const s = await joueurDeCode();
+    salonRooms[AUTRE].banned.add("ana");
+    await s.handlers.salon_join_player({ code: AUTRE, username: "Ana" });
+    garde(s);
+  });
+
+  it("pseudo déjà pris dans l'autre salon", async () => {
+    const s = await joueurDeCode();
+    const b = socket("autre");
+    await b.handlers.salon_join_player({ code: AUTRE, username: "Ana" });
+    await s.handlers.salon_join_player({ code: AUTRE, username: "Ana" });
+    garde(s);
+  });
+
+  it.each([false, true])("autre salon complet (file : %s)", async (wait) => {
+    for (let i = 0; i < 12; i++) {
+      const b = socket(`j${i}`);
+      await b.handlers.salon_join_player({ code: AUTRE, username: `J${i}` });
+    }
+    const s = await joueurDeCode();
+    await s.handlers.salon_join_player({ code: AUTRE, username: "Ana", wait });
+    garde(s);
+    expect(salonRooms[AUTRE].players.Ana).toBeUndefined();
+  });
+});
+
 describe("écran sans la clé du salon", () => {
   function fauxEcran() {
     const s = socket("faux");

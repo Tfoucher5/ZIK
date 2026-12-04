@@ -54,7 +54,7 @@
 <svelte:head>
   <title>Archives Zikle - Rejoue les jours passés | ZIK</title>
   <meta name="description" content="Retrouve tous les Zikle passés : un extrait audio, six essais, un titre par jour. Rejoue les jours précédents avec ton compte ZIK." />
-  <meta name="robots" content="index, follow" />
+  <meta name="robots" content="noindex, follow" />
   <link rel="canonical" href="https://www.zik-music.fr/zikle/archives" />
   <meta property="og:title" content="Archives Zikle" />
   <meta property="og:description" content="Rejoue les Zikle des jours précédents." />
@@ -73,7 +73,7 @@
   {#if authReady && !user}
     <p class="za-notice">
       Les jours passés demandent un compte.
-      <button onclick={() => openAuthModal("login")}>Se connecter</button>
+      <button onclick={() => openAuthModal("login", { ref: "zikle-archives" })}>Se connecter</button>
     </p>
   {/if}
 

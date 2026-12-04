@@ -65,12 +65,12 @@ export function registerJoin(socket, io) {
       return socket.emit("salon_error", {
         message: "Cet écran est réservé à l'hôte du salon.",
       });
+    switchSalon(socket, io, code, "screen");
 
     if (salon._hostDcTimer) note(salon, "Hôte revenu (TV)");
     clearTimeout(salon._hostDcTimer);
     salon._hostDcTimer = null;
 
-    switchSalon(socket, io, code, "screen");
     socket.join(`salon:${code}`);
     socket.join(`salon:screens:${code}`);
     socket.salonCode = code;
@@ -117,12 +117,12 @@ export function registerJoin(socket, io) {
       return socket.emit("salon_error", {
         message: "Lien de régie invalide.",
       });
+    switchSalon(socket, io, code, "control");
 
     if (salon._hostDcTimer) note(salon, "Hôte revenu (régie)");
     clearTimeout(salon._hostDcTimer);
     salon._hostDcTimer = null;
     clearTimeout(salon._ctrlLeaveTimer);
-    switchSalon(socket, io, code, "control");
     socket.join(`salon:${code}`);
     socket.join(`salon:ctrl:${code}`);
     socket.salonCode = code;

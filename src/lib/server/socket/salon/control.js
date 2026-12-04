@@ -51,7 +51,7 @@ export function registerControl(socket, io) {
   // Révéler tout de suite, sans attendre la fin du chrono
   safe(socket, "salon_reveal", {}, () => {
     const salon = adminSalon(socket);
-    if (!salon || salon.game.phase !== "round") return;
+    if (!salon || salon.game.phase !== "round" || salon.game.held) return;
     if (!requirePro(socket, salon, "reveal")) return;
     revealRound(salon.code, "Réponse révélée", io);
   });
@@ -181,10 +181,11 @@ export function registerControl(socket, io) {
     async ({ videoId }) => {
       const salon = adminSalon(socket);
       if (!salon || socket.salonRole !== "screen") return;
-      const game = salon?.game;
+      const game = salon.game;
       if (
-        game?.phase !== "round" ||
+        game.phase !== "round" ||
         game.timerActive ||
+        game.held ||
         game.currentVideo?.id !== videoId
       )
         return;

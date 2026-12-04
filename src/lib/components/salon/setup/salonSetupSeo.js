@@ -70,7 +70,6 @@ export const STEPS = [
 ];
 
 export const OCCASIONS = [
-  ["soiree", "Soirée entre amis"],
   ["bar", "Bar et restaurant"],
   ["camping", "Camping"],
   ["entreprise", "Team building"],
