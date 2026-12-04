@@ -9,7 +9,7 @@
   <link rel="canonical" href="https://www.zik-music.fr/confidentialite">
 </svelte:head>
 
-<LegalPage title="Politique de confidentialité" updated="septembre 2026">
+<LegalPage title="Politique de confidentialité" updated="d&eacute;cembre 2026">
   <section>
     <h2>1. Responsable du traitement</h2>
     <p>Le responsable du traitement des donn&eacute;es personnelles collect&eacute;es sur <strong>www.zik-music.fr</strong> est Th&eacute;o Foucher.</p>
@@ -69,8 +69,9 @@
     <h2>6. Services tiers</h2>
     <p>ZIK int&egrave;gre les services tiers suivants, chacun soumis &agrave; sa propre politique de confidentialit&eacute;&nbsp;:</p>
     <ul>
-      <li><strong>YouTube IFrame API</strong> (Google LLC) &mdash; diffusion des extraits musicaux. En jouant, votre navigateur &eacute;tablit une connexion avec les serveurs de YouTube, qui peut d&eacute;poser ses propres cookies selon vos param&egrave;tres Google.</li>
-      <li><strong>Deezer API</strong> &mdash; import de playlists disponible pour tous les utilisateurs connect&eacute;s (nom de la piste et artiste uniquement, aucune donn&eacute;e de lecture partag&eacute;e)</li>
+      <li><strong>YouTube IFrame API</strong> (Google LLC) &mdash; lecture de la musique sur l&rsquo;&eacute;cran TV de ZIK Soir&eacute;e, et aper&ccedil;u des vid&eacute;os dans l&rsquo;&eacute;diteur de playlists. Le navigateur concern&eacute; &eacute;tablit une connexion avec les serveurs de YouTube, qui peut d&eacute;poser ses propres cookies selon vos param&egrave;tres Google.</li>
+      <li><strong>Deezer</strong> &mdash; extraits musicaux de 30&nbsp;secondes du jeu en ligne, de Zikle et du secours de ZIK Soir&eacute;e, pochettes et photos d&rsquo;artistes, import de playlists pour tous les utilisateurs connect&eacute;s (nom de la piste et artiste uniquement, aucune donn&eacute;e de lecture partag&eacute;e). Pour Zikle, l&rsquo;&eacute;diteur de playlists, le secours de ZIK Soir&eacute;e et les images, votre navigateur charge les fichiers directement depuis les serveurs de Deezer, qui re&ccedil;oivent alors votre adresse IP. Dans le jeu en ligne, l&rsquo;extrait passe par le serveur de ZIK.</li>
+      <li><strong>Apple (iTunes)</strong> &mdash; extraits de 30&nbsp;secondes en secours quand Deezer n&rsquo;a pas le titre, et pochettes. Les images, et les extraits de Zikle, de l&rsquo;&eacute;diteur de playlists et du secours de ZIK Soir&eacute;e, sont charg&eacute;s par votre navigateur depuis les serveurs d&rsquo;Apple, qui re&ccedil;oivent alors votre adresse IP.</li>
       <li><strong>Spotify Web API</strong> &mdash; import de playlists r&eacute;serv&eacute; &agrave; l&rsquo;&eacute;diteur du site en raison des restrictions du mode d&eacute;veloppeur Spotify (seuls les comptes explicitement autoris&eacute;s dans le tableau de bord Spotify Developer peuvent utiliser cette fonctionnalit&eacute;)</li>
       <li><strong>Stripe</strong> (Stripe Payments Europe Ltd) &mdash; paiement de ZIK Pro. Stripe re&ccedil;oit votre e-mail, vos informations de facturation et de paiement&nbsp;; ZIK n&rsquo;a jamais acc&egrave;s &agrave; votre num&eacute;ro de carte. Les factures sont conserv&eacute;es 10 ans (obligation comptable).</li>
       <li><strong>DiceBear</strong> &mdash; g&eacute;n&eacute;ration d&rsquo;avatars via URL (aucune donn&eacute;e personnelle envoy&eacute;e)</li>

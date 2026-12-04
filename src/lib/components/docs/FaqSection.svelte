@@ -83,7 +83,7 @@
       <summary>Puis-je jouer avec mes propres chansons ?</summary>
       <div class="faq-body">
         <p>
-          Pas directement depuis vos fichiers locaux. En revanche, vous pouvez importer une playlist depuis Deezer contenant vos titres favoris. ZIK utilisera ses propres extraits audio (via YouTube) pour ces titres. Si un titre n'est pas trouvé, il ne sera pas inclus dans la partie.
+          Pas directement depuis vos fichiers locaux. En revanche, vous pouvez importer une playlist depuis Deezer contenant vos titres favoris. Dans le jeu en ligne, ZIK fait entendre des extraits de 30 secondes fournis par Deezer (ou par iTunes en secours) ; en ZIK Soirée, la TV passe la musique par le lecteur YouTube officiel. Si un titre n'est pas trouvé, il ne sera pas inclus dans la partie.
         </p>
       </div>
     </details>
