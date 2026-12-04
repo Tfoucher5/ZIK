@@ -30,7 +30,7 @@
 
   <h3 id="choisir-version">Choisir la version d'un titre</h3>
   <p>
-    Le bouton <strong>▶</strong> d'un titre de votre playlist fait écouter la vidéo YouTube qui sera jouée en partie. Si ce n'est pas la bonne, « Changer de version » propose d'autres résultats, ou collez directement un lien YouTube. Pour une version spéciale (live, remix, 8-bit...), collez son lien YouTube dans la barre d'ajout et précisez-la dans le titre.
+    Le bouton <strong>▶</strong> d'un titre de votre playlist fait écouter la vidéo YouTube qui sera jouée en ZIK Soirée. Si ce n'est pas la bonne, « Changer de version » propose d'autres résultats, ou collez directement un lien YouTube. Pour une version spéciale (live, remix, 8-bit...), collez son lien YouTube dans la barre d'ajout et précisez-la dans le titre.
   </p>
   <p>
     Une version vérifiée vaut pour toutes les playlists : si elle est fausse, signalez-la depuis ce même panneau.

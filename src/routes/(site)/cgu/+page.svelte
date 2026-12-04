@@ -9,7 +9,7 @@
   <link rel="canonical" href="https://www.zik-music.fr/cgu">
 </svelte:head>
 
-<LegalPage title="Conditions Générales d'Utilisation" updated="juillet 2026">
+<LegalPage title="Conditions Générales d'Utilisation" updated="d&eacute;cembre 2026">
   <section>
     <h2>1. Pr&eacute;sentation du service</h2>
     <p>ZIK est une application web de blind test musical multijoueur, accessible gratuitement &agrave; l&rsquo;adresse <strong>www.zik-music.fr</strong>. Le service permet aux utilisateurs de participer &agrave; des parties de blind test en temps r&eacute;el, de cr&eacute;er des playlists personnalis&eacute;es, d&rsquo;organiser des sessions en Mode Salon (Kahoot-like) et de se mesurer &agrave; d&rsquo;autres joueurs via un classement ELO.</p>
@@ -33,7 +33,9 @@
 
   <section>
     <h2>3. Contenu et droits</h2>
-    <p>ZIK utilise l&rsquo;<strong>API YouTube IFrame</strong> pour diffuser des extraits musicaux &agrave; des fins de divertissement. Les droits sur les &oelig;uvres musicales appartiennent &agrave; leurs auteurs, compositeurs et ayants droit respectifs. ZIK ne revendique aucun droit sur ces contenus et ne proc&egrave;de &agrave; aucun stockage des fichiers audio.</p>
+    <p>Dans le jeu en ligne (parties classiques, QCM) et dans Zikle, ZIK fait entendre des extraits musicaux de 30&nbsp;secondes fournis par <strong>Deezer</strong>, et &agrave; d&eacute;faut par <strong>iTunes (Apple)</strong>. En ZIK Soir&eacute;e, la musique passe sur l&rsquo;&eacute;cran TV par le <strong>lecteur YouTube officiel</strong>, avec l&rsquo;extrait Deezer en secours.</p>
+    <p>Les droits sur les &oelig;uvres musicales et leurs enregistrements appartiennent &agrave; leurs auteurs, compositeurs, interpr&egrave;tes, producteurs et ayants droit respectifs. ZIK ne revendique aucun droit sur ces contenus, ne stocke aucun fichier audio et n&rsquo;est affili&eacute; &agrave; aucun artiste ni label.</p>
+    <p>Le jeu en ligne est r&eacute;serv&eacute; &agrave; un usage priv&eacute;. Toute diffusion au public (bar, restaurant, camping, entreprise, association, salle lou&eacute;e, &eacute;v&eacute;nement) se fait sous la responsabilit&eacute; de son organisateur, qui obtient les autorisations et paie les droits dus, notamment &agrave; la SACEM et &agrave; la SPRE (voir l&rsquo;article&nbsp;10 des <a href="/cgv">CGV</a>).</p>
     <p>L&rsquo;import de playlists est possible via l&rsquo;API <strong>Deezer</strong> (disponible pour tout utilisateur connect&eacute;) et via l&rsquo;API <strong>Spotify</strong> (r&eacute;serv&eacute; &agrave; l&rsquo;&eacute;diteur du site, en raison des restrictions du mode d&eacute;veloppeur Spotify). Les donn&eacute;es de ces playlists (noms de titres, artistes) sont utilis&eacute;es uniquement dans le cadre du jeu.</p>
     <p>Il est interdit de t&eacute;l&eacute;charger, reproduire ou distribuer les extraits musicaux diffus&eacute;s par le service en dehors de son contexte de jeu.</p>
   </section>
@@ -61,7 +63,7 @@
   <section>
     <h2>5. Limitation de responsabilit&eacute;</h2>
     <p>ZIK est fourni &laquo;&thinsp;tel quel&thinsp;&raquo;, sans garantie de disponibilit&eacute; permanente. L&rsquo;&eacute;diteur ne peut &ecirc;tre tenu responsable des interruptions de service, pertes de donn&eacute;es, ou dommages li&eacute;s &agrave; l&rsquo;utilisation de l&rsquo;application.</p>
-    <p>ZIK ne saurait &ecirc;tre tenu responsable des contenus propos&eacute;s par des services tiers (YouTube, Deezer) ni des interruptions de leurs API. La disponibilit&eacute; de certaines fonctionnalit&eacute;s d&eacute;pend de ces services ext&eacute;rieurs.</p>
+    <p>ZIK ne saurait &ecirc;tre tenu responsable des contenus propos&eacute;s par des services tiers (YouTube, Deezer, Apple) ni des interruptions de leurs API. La disponibilit&eacute; de certaines fonctionnalit&eacute;s d&eacute;pend de ces services ext&eacute;rieurs.</p>
     <p>Les parties en Mode Salon &eacute;tant &eacute;ph&eacute;m&egrave;res et non sauvegard&eacute;es, aucune compensation ne pourra &ecirc;tre demand&eacute;e en cas de perte de partie due &agrave; un probl&egrave;me de connexion.</p>
   </section>
 

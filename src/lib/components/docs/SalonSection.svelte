@@ -99,6 +99,10 @@
     Le salon est <strong>éphémère</strong> : il se ferme si plus aucun écran TV ni régie n'est ouvert pendant 10 minutes en pleine partie, ou 2 heures entre deux parties et pendant une pause. Pensez à noter les résultats finaux si vous souhaitez les conserver.
   </DocTip>
 
+  <DocTip label="Déclarer votre soirée à la SACEM :">
+    Dans un bar, un camping, une entreprise ou une association, c'est l'organisateur qui déclare la musique diffusée et paie les droits : SACEM, plus la SPRE. Pour un bar, le barème des animations commence vers 550 € HT par an pour 6 soirées (un peu moins en déclarant à l'avance), SPRE en plus ; la SACEM donne le montant exact selon votre cas. <a href="https://entreprendre.service-public.gouv.fr/vosdroits/F3094" target="_blank" rel="noopener noreferrer">Les démarches sur service-public.fr</a>
+  </DocTip>
+
   <DocTip label="Astuce soirée :">
     Utilisez le mode QCM avec des manches de 20 secondes pour un rythme dynamique. Activez l'avance automatique avec 5 secondes de révélation pour garder le public en haleine. Projetez l'écran hôte sur un grand écran et laissez chaque joueur utiliser son propre smartphone.
   </DocTip>

@@ -23,6 +23,12 @@
       texte: `${PRIX_SOIREE} une fois, 24 h de ZIK Pro, et c'est tout.`,
       icon: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     },
+    {
+      titre: 'Déclarez votre soirée à la SACEM',
+      texte: "Dans un bar, un camping ou une entreprise, c'est l'organisateur qui déclare la musique diffusée et paie les droits : SACEM, plus la SPRE. Pour un bar, le barème des animations commence vers 550 € HT par an pour 6 soirées (un peu moins en déclarant à l'avance), SPRE en plus ; la SACEM donne le montant exact selon votre cas.",
+      icon: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+      lien: { href: 'https://entreprendre.service-public.gouv.fr/vosdroits/F3094', texte: 'Les démarches sur service-public.fr' },
+    },
   ];
 </script>
 
@@ -41,6 +47,7 @@
           <div>
             <h3>{it.titre}</h3>
             <p>{it.texte}</p>
+            {#if it.lien}<p><a href={it.lien.href} target="_blank" rel="noopener noreferrer">{it.lien.texte}</a></p>{/if}
           </div>
         </div>
       {/each}
@@ -93,6 +100,9 @@
     margin-top: 4px;
     color: var(--muted);
     font-size: 15px;
+  }
+  .item a {
+    color: var(--text);
   }
   @media (min-width: 900px) {
     .in {

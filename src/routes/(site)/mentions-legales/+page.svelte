@@ -9,7 +9,7 @@
   <link rel="canonical" href="https://www.zik-music.fr/mentions-legales">
 </svelte:head>
 
-<LegalPage title="Mentions Légales" updated="octobre 2026">
+<LegalPage title="Mentions Légales" updated="d&eacute;cembre 2026">
   <section>
     <h2>1. &Eacute;diteur du site</h2>
     <p>Le site <strong>www.zik-music.fr</strong> est &eacute;dit&eacute; par&nbsp;:</p>
@@ -44,8 +44,9 @@
   <section>
     <h2>3. Propri&eacute;t&eacute; intellectuelle</h2>
     <p>Le code source, le design, les textes et les &eacute;l&eacute;ments graphiques de <strong>ZIK</strong> (hors contenus tiers) sont la propri&eacute;t&eacute; exclusive de Th&eacute;o Foucher. Toute reproduction, distribution ou utilisation sans autorisation pr&eacute;alable est interdite.</p>
-    <p>Les extraits musicaux diffus&eacute;s dans l&rsquo;application sont fournis via l&rsquo;<strong>API YouTube</strong>. Les droits sur les &oelig;uvres musicales appartiennent &agrave; leurs auteurs, compositeurs et ayants droit respectifs. ZIK ne revendique aucun droit sur ces contenus.</p>
-    <p>L&rsquo;import de playlists est possible via l&rsquo;API <strong>Deezer</strong> (disponible pour tous les utilisateurs connect&eacute;s) et via l&rsquo;API <strong>Spotify</strong> (r&eacute;serv&eacute; &agrave; l&rsquo;&eacute;diteur du site en raison des restrictions du mode d&eacute;veloppeur Spotify). Ces logos et marques sont la propri&eacute;t&eacute; de leurs soci&eacute;t&eacute;s respectives.</p>
+    <p>Les extraits musicaux du jeu en ligne et de Zikle sont des extraits de 30&nbsp;secondes fournis par <strong>Deezer</strong>, et &agrave; d&eacute;faut par <strong>iTunes (Apple)</strong>. En ZIK Soir&eacute;e, la musique est lue par le <strong>lecteur YouTube officiel</strong>, avec l&rsquo;extrait Deezer en secours. Les pochettes et photos d&rsquo;artistes proviennent de Deezer et d&rsquo;Apple.</p>
+    <p>Les droits sur les &oelig;uvres musicales, leurs enregistrements et ces visuels appartiennent &agrave; leurs auteurs, compositeurs, interpr&egrave;tes, producteurs, photographes et ayants droit respectifs. ZIK ne revendique aucun droit sur ces contenus et n&rsquo;est affili&eacute; &agrave; aucun artiste ni label&nbsp;: les noms d&rsquo;artistes et de titres servent uniquement &agrave; d&eacute;signer les &oelig;uvres.</p>
+    <p>L&rsquo;import de playlists est possible via l&rsquo;API <strong>Deezer</strong> (disponible pour tous les utilisateurs connect&eacute;s) et via l&rsquo;API <strong>Spotify</strong> (r&eacute;serv&eacute; &agrave; l&rsquo;&eacute;diteur du site en raison des restrictions du mode d&eacute;veloppeur Spotify). YouTube, Deezer, Apple, iTunes et Spotify sont des marques de leurs soci&eacute;t&eacute;s respectives.</p>
   </section>
 
   <section>
