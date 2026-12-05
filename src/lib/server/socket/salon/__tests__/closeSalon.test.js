@@ -112,7 +112,10 @@ describe("« Fermer la soirée »", () => {
     expect(salonRooms[CODE]).toBeDefined();
     vi.advanceTimersByTime(61 * 60_000);
     expect(salonRooms[CODE]).toBeUndefined();
-    expect(fermetures(h)[0].payload.message).toBe("L'hôte a quitté le salon.");
+    // TV tombée : simple message, pas d'écran « Soirée terminée »
+    expect(fermetures(h)[0].payload).toEqual({
+      message: "L'hôte a quitté le salon.",
+    });
     // La partie laissée en plan est close avec ses scores
     expect(db.updates).toMatchObject([{ table: "games", id: "g7" }]);
   });

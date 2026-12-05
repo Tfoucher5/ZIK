@@ -83,3 +83,36 @@ export function endedLine({ finalRanking, night, myTeam }) {
 /** Lien de l'invitation : le code du salon d'origine, jamais relié à un compte. */
 export const inviteHref = (code) =>
   `/salon?ref=invite&depuis=${encodeURIComponent(code ?? "")}`;
+
+/** Événement de mesure quand la carte d'invitation s'affiche. */
+export const inviteSeen = (big) => [
+  "invitation_vue",
+  { ecran: big ? "fin_soiree" : "fin_partie" },
+];
+
+/**
+ * « M'envoyer le lien pour plus tard » : partage du téléphone, sinon copie.
+ * Rend le petit texte à afficher sous le bouton (vide après un partage).
+ */
+export async function shareLater(url, nav) {
+  if (nav.share) {
+    try {
+      await nav.share({ title: "Organiser un blind test avec ZIK", url });
+    } catch {
+      /* partage annulé */
+    }
+    return "";
+  }
+  try {
+    await nav.clipboard.writeText(url);
+    return "Lien copié";
+  } catch {
+    return "Copie impossible : note zik-music.fr";
+  }
+}
+
+/** Quitter l'écran « Soirée terminée » pour le formulaire. */
+export function leaveEnded(p) {
+  p.ended = false;
+  p.joinError = "";
+}

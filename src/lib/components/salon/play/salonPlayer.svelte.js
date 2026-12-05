@@ -2,6 +2,7 @@ import { watchConnection } from "../connection.js";
 import { io } from "socket.io-client";
 import { listenPlayer } from "./playerEvents.js";
 import { forgetResume, leaveResume, readResume } from "./resume.js";
+import { podium } from "./endView.js";
 
 // État du téléphone d'un joueur du mode Salon et connexion à la partie.
 export class SalonPlayer {

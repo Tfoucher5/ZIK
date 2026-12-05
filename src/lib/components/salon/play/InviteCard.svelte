@@ -3,32 +3,18 @@
   import { onMount } from 'svelte';
   import { mesure } from '#lib/client/mesure.js';
   import { FREE_MAX_PLAYERS } from '#lib/data/proPlans.js';
-  import { inviteHref } from './endView.js';
+  import { inviteHref, inviteSeen, shareLater } from './endView.js';
 
   let { code, big = false } = $props();
 
   const href = $derived(inviteHref(code));
-  let copied = $state(false);
+  let status = $state('');
 
-  onMount(() => mesure('invitation_vue', { ecran: big ? 'fin_soiree' : 'fin_partie' }));
+  onMount(() => mesure(...inviteSeen(big)));
 
   // Partage du téléphone (messages, notes), sans demander d'e-mail
   async function later() {
-    const url = new URL(href, location.origin).href;
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: 'Organiser un blind test avec ZIK', url });
-      } catch {
-        /* partage annulé */
-      }
-      return;
-    }
-    try {
-      await navigator.clipboard.writeText(url);
-      copied = true;
-    } catch {
-      /* presse-papiers refusé */
-    }
+    status = await shareLater(new URL(href, location.origin).href, navigator);
   }
 </script>
 
@@ -42,7 +28,8 @@
   {/if}
   <a class="go" {href} data-mesure={big ? 'organiser_fin_soiree' : 'organiser_fin_partie'}>Organiser ma soirée</a>
   {#if big}
-    <button type="button" class="later" onclick={later}>{copied ? 'Lien copié' : "M'envoyer le lien pour plus tard"}</button>
+    <button type="button" class="later" onclick={later}>M'envoyer le lien pour plus tard</button>
+    <p class="statut" aria-live="polite">{status}</p>
   {/if}
 </section>
 
@@ -89,6 +76,12 @@
     background: var(--accent);
     box-shadow: none;
     color: #000;
+  }
+  .statut:empty {
+    display: none;
+  }
+  .statut {
+    text-align: center;
   }
   .later {
     justify-self: center;

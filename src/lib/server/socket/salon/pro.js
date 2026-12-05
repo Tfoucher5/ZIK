@@ -12,7 +12,13 @@ export function grantPro(salon, io) {
   if (salon.pro) return false;
   salon.pro = true;
   note(salon, "Salon passé en ZIK Pro");
-  if (io) staff(salon.code, io).emit("salon_pro", { pro: true });
+  if (io) {
+    staff(salon.code, io).emit("salon_pro", { pro: true });
+    // Soirée devenue Pro : plus d'invitation à organiser sur les téléphones
+    io.to(`salon:players:${salon.code}`).emit("salon_invite", {
+      invite: false,
+    });
+  }
   // Plus de limite : les joueurs en file d'attente entrent
   admitWaiting(salon, io);
   saveSnapshot(salon);

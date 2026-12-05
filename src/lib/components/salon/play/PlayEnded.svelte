@@ -2,16 +2,11 @@
   /** Téléphone quand l'hôte a fermé la soirée : merci, sa place, l'invitation devant. */
   import PlayTop from './PlayTop.svelte';
   import InviteCard from './InviteCard.svelte';
-  import { endedLine } from './endView.js';
+  import { endedLine, leaveEnded } from './endView.js';
 
   let { p } = $props();
 
   const line = $derived(endedLine(p));
-
-  function other() {
-    p.ended = false;
-    p.joinError = '';
-  }
 </script>
 
 <main class="sp">
@@ -23,7 +18,7 @@
       {#if line}<p class="ligne">{line}</p>{/if}
     </section>
     {#if p.invite}<InviteCard code={p.code} big />{/if}
-    <button type="button" class="autre" onclick={other}>Rejoindre une autre soirée</button>
+    <button type="button" class="autre" onclick={() => leaveEnded(p)}>Rejoindre une autre soirée</button>
   </div>
 </main>
 

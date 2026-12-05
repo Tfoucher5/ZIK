@@ -121,7 +121,9 @@ describe("reprendre sa place sans son jeton", () => {
       socketId: "t2",
       score: 300,
     });
+    // Place reprise ailleurs : pas d'écran « Soirée terminée »
     expect(ana.recu.at(-1).event).toBe("salon_closed");
+    expect(ana.recu.at(-1).payload.ended).toBeUndefined();
     const ancien = await telephone("t3", "Ana", token);
     expect(dernier(ancien).event).toBe("salon_name_taken");
   });
@@ -186,6 +188,7 @@ describe("reprendre sa place sans son jeton", () => {
     const vieux = await telephone("t1b", "Ana", null, "jwt");
     const neuf = await telephone("t2", "Ana", null, "jwt");
     expect(vieux.recu.at(-1).event).toBe("salon_closed");
+    expect(vieux.recu.at(-1).payload.ended).toBeUndefined();
     expect(neuf.recu.some((e) => e.event === "salon_joined")).toBe(true);
     expect(salonRooms[CODE].players.Ana.socketId).toBe("t2");
   });
