@@ -34,6 +34,7 @@ export const ADMIN_SPACES = [
     question: "Qu'est-ce qui est cassé en soirée ?",
     pages: [
       ["/admin/reparer", "Signalements"],
+      ["/admin/reparer/son", "Choisir le son"],
       ["/admin/reparer/videos", "Vidéos à la chaîne"],
     ],
   },
