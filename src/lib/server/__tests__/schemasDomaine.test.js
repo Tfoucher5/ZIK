@@ -58,6 +58,7 @@ const SCHEMA_OF = {
   answer_types: "catalog",
   track_stats: "catalog",
   track_issues: "catalog",
+  sound_candidates: "catalog",
 };
 // Fonctions de lien (computed relationships), chacune dans son schéma de départ
 const LINKS = new Set([
@@ -85,6 +86,7 @@ const LINK_NAMES = new Set([...LINKS].map((l) => l.split(".")[1]));
 const RPC_SCHEMA = {
   admin_track_page: "catalog",
   admin_track_counts: "catalog",
+  sound_prep_queue: "catalog",
   card_settle: "cards",
   cards_leaderboard: "cards",
   cards_leaderboard_my_rank: "cards",

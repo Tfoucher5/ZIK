@@ -17,6 +17,7 @@ import {
   fillDeezerIds,
   remaining as deezerIdsLeft,
 } from "#lib/server/services/music/deezerIds.js";
+import { prepareSounds } from "#lib/server/services/music/soundPrep.js";
 import { broadcastNotification } from "#lib/server/services/notify/notifications.js";
 import { ADMIN_ALERTS } from "#lib/server/services/admin/alerts.js";
 import {
@@ -133,6 +134,19 @@ export const actions = adminActions({
     } catch (e) {
       console.error("[deezer_ids]", e.message);
       return fail(500, { deezerIdsError: "Lot interrompu, réessaie." });
+    }
+  },
+
+  soundPrep: async ({ locals }) => {
+    try {
+      const result = await prepareSounds({ force: true });
+      await logAdminAction(locals.adminId, "sound_prep", null, "site", result);
+      return { soundPrep: result };
+    } catch (e) {
+      console.error("[son]", e.message);
+      return fail(500, {
+        soundPrepError: "Préparation interrompue, réessaie.",
+      });
     }
   },
 
