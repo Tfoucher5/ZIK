@@ -1,7 +1,7 @@
 // @ts-check
 // Heure et hasard du moteur de la soirée : un test de modèle ou le rejeu
-// d'une soirée les remplace pour refaire la même partie (restent à y faire
-// passer makeChoices et pickStart, hors de salon/). Les identifiants
+// d'une soirée les remplace pour refaire la même partie ; makeChoices et
+// pickStart, hors de salon/, reçoivent random en paramètre. Les identifiants
 // (jetons, codes de journal) n'en font pas partie : ils restent tirés par
 // crypto.
 export const clock = {

@@ -154,6 +154,7 @@ export async function knownVideo(track, roundDuration) {
         durationSec: 0,
         roundDuration,
         minStart,
+        rnd: random,
       }),
     };
   }
@@ -165,6 +166,7 @@ export async function knownVideo(track, roundDuration) {
         durationSec: track.cachedVideo.duration,
         roundDuration,
         minStart,
+        rnd: random,
       }),
     };
   }
