@@ -87,6 +87,8 @@ const RPC_SCHEMA = {
   admin_track_page: "catalog",
   admin_track_counts: "catalog",
   sound_prep_queue: "catalog",
+  sound_desk: "catalog",
+  sound_desk_counts: "catalog",
   card_settle: "cards",
   cards_leaderboard: "cards",
   cards_leaderboard_my_rank: "cards",
