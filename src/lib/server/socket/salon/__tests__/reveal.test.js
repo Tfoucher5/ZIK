@@ -36,6 +36,8 @@ describe("révélation : ce que la TV montre en fin de manche", () => {
     );
     countRound(s);
     expect(revealFacts(s)).toEqual({
+      mode: "free",
+      special: null,
       players: 5,
       found: 4,
       parts: { both: 2, title: 1, artist: 1 },
@@ -105,13 +107,21 @@ describe("révélation : ce que la TV montre en fin de manche", () => {
         choices: ["a", "b", "c", "d"],
         correctChoiceIndex: 1,
         firstFinder: "Sam",
+        special: "double",
       },
     );
     countRound(s);
     const r = revealFacts(s);
     expect(r).toMatchObject({
       found: 2,
-      votes: [0, 2, 1, 0],
+      mode: "multiple",
+      special: "double",
+      votes: [
+        { label: "a", n: 0 },
+        { label: "b", n: 2 },
+        { label: "c", n: 1 },
+        { label: "d", n: 0 },
+      ],
       fastest: { username: "Sam", s: 3.1 },
     });
     expect(r.parts).toBeUndefined();

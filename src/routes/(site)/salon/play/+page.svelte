@@ -1,6 +1,7 @@
 <script>
   import { teamColor } from '#lib/data/salonOptions.js';
   import { onMount, onDestroy, untrack } from 'svelte';
+  import { nameHue as hue } from '#lib/shared/utils.js';
   import JoinForm from '#lib/components/salon/play/JoinForm.svelte';
   import RoundPlay from '#lib/components/salon/play/RoundPlay.svelte';
   import SummaryView from '#lib/components/salon/play/SummaryView.svelte';
@@ -26,11 +27,6 @@
   p.usernameInput = pseudo;
   p.joining = !!pseudo;
 
-  function hue(name) {
-    let h = 0;
-    for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 360;
-    return h;
-  }
 
   const codeKnown = /^[A-Z0-9]{6}$/.test(code);
   const lobby = $derived(p.phase === 'lobby' || p.phase === 'starting');

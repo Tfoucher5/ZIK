@@ -1,5 +1,5 @@
 import { playSound, SOUNDS } from "./sounds.js";
-import { SPECIAL_INTRO_MS } from "../../../data/salonOptions.js";
+import { FLASH_S, SPECIAL_INTRO_MS } from "../../../data/salonOptions.js";
 import { countdown, listenCountdowns } from "../countdown.js";
 import { forgetSalon } from "../../../client/salonClient.js";
 
@@ -181,7 +181,7 @@ export function listenHost(h, socket) {
       if (h.phase !== "round" || h.round !== round) return;
       h.flashCut = true;
       h.hostCenter?.pauseVideo();
-    }, 5000);
+    }, FLASH_S * 1000);
   });
   socket.on("salon_timer_update", ({ max, endsAt, now }) => {
     chrono.start(endsAt, now);
