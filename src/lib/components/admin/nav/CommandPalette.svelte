@@ -1,22 +1,42 @@
 <script>
+  import { page } from '$app/state';
   import SearchPanel from './SearchPanel.svelte';
 
   /** Fenêtre Chercher, ouverte par Ctrl+K (ou ⌘K) de partout dans l'admin. */
   let { palette, open = $bindable(false) } = $props();
 
+  let before = null;
+
   function close() {
     open = false;
   }
 
-  function shortcut(e) {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+  // Le focus revient là où il était avant l'ouverture (lu avant que le champ le prenne)
+  $effect.pre(() => {
+    if (open) before = document.activeElement;
+    else if (before) {
+      before.focus?.();
+      before = null;
+    }
+  });
+
+  function keydown(e) {
+    if (open && e.key === 'Escape') {
       e.preventDefault();
-      open = !open;
+      close();
+      return;
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key?.toLowerCase() === 'k') {
+      e.preventDefault();
+      // Sur la page Chercher, son propre champ suffit
+      const field = page.url.pathname === '/admin/plus' && document.querySelector('.adm-main input[type=search]');
+      if (field) field.focus();
+      else open = !open;
     }
   }
 </script>
 
-<svelte:window onkeydown={shortcut} />
+<svelte:window onkeydown={keydown} />
 
 {#if open}
   <div class="cp-back" role="presentation" onclick={(e) => e.target === e.currentTarget && close()}>

@@ -52,7 +52,7 @@
       {@render marks(s.id)}
     </a>
   {/each}
-  <a href="/admin/plus" class="adm-tab" class:on={current === 'chercher' || !current} aria-current={current === 'chercher' ? 'page' : undefined}>
+  <a href="/admin/plus" class="adm-tab" class:on={!ADMIN_MOBILE.includes(current)} aria-current={current === 'chercher' ? 'page' : undefined}>
     <SpaceIcon name="chercher" />
     <span>Chercher</span>
   </a>

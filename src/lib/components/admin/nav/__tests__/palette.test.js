@@ -23,13 +23,24 @@ describe("Chercher : groupes", () => {
     expect(g[1].items[0]).toMatchObject({
       label: "Tchikita · JuL",
       sub: "2016",
-      href: "/admin/tracks?q=Tchikita",
+      href: "/admin/tracks?q=Tchikita&open=1",
     });
     expect(g[2].items[0]).toMatchObject({
       sub: "12 titres · officielle",
       href: "/admin/playlists/p%201",
     });
     expect(g[4].items[0].href).toBe("/admin/coeur");
+  });
+
+  it("titres homonymes : une adresse chacun", () => {
+    const g = paletteGroups("hello", {
+      tracks: [
+        { id: 7, title: "Hello", artist: "Adele" },
+        { id: 8, title: "Hello", artist: "Martin Solveig" },
+      ],
+    });
+    const hrefs = g[0].items.map((i) => i.href);
+    expect(new Set(hrefs).size).toBe(2);
   });
 
   it("sans réponse du serveur : seulement les pages, groupes vides retirés", () => {
@@ -105,9 +116,13 @@ describe("Chercher : état", () => {
     p.type("jul");
     await vi.advanceTimersByTimeAsync(200);
     expect(p.failed).toBe(true);
-    p.type("pnl");
+    expect(p.remote).toBeNull();
+    expect(p.loading).toBe(false);
+    p.retry();
+    expect(p.loading).toBe(true);
     await vi.advanceTimersByTimeAsync(200);
     expect(p.failed).toBe(false);
+    expect(p.loading).toBe(false);
   });
 
   it("flèches qui bouclent, choix mémorisé dans les dernières fiches", () => {

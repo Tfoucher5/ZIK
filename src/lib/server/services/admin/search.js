@@ -30,10 +30,12 @@ async function lists(sb) {
 async function index(now) {
   if (!cache || now - cache.at > TTL_MS)
     cache = { at: now, find: lists(getAdminClient()) };
+  const mine = cache;
   try {
-    return await cache.find;
+    return await mine.find;
   } catch (e) {
-    cache = null;
+    // Une lecture ratée n'efface pas une lecture plus récente
+    if (cache === mine) cache = null;
     throw e;
   }
 }

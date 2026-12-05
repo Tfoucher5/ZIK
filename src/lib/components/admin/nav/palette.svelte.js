@@ -8,6 +8,7 @@ export class Palette {
   query = $state("");
   remote = $state(null);
   failed = $state(false);
+  loading = $state(false);
   active = $state(0);
   recent = $state([]);
   #seq = 0;
@@ -35,8 +36,10 @@ export class Palette {
     const seq = ++this.#seq;
     if (!q.trim()) {
       this.remote = null;
+      this.loading = false;
       return;
     }
+    this.loading = true;
     this.#timer = setTimeout(() => this.#load(q, seq), WAIT_MS);
   }
 
@@ -51,8 +54,16 @@ export class Palette {
       this.remote = data;
       this.failed = false;
     } catch {
-      if (seq === this.#seq) this.failed = true;
+      if (seq !== this.#seq) return;
+      // Jamais de résultats d'une recherche d'avant sous la nouvelle saisie
+      this.remote = null;
+      this.failed = true;
     }
+    this.loading = false;
+  }
+
+  retry() {
+    this.type(this.query);
   }
 
   move(step) {
@@ -78,6 +89,7 @@ export class Palette {
     this.query = "";
     this.remote = null;
     this.failed = false;
+    this.loading = false;
     this.active = 0;
   }
 }
