@@ -115,6 +115,7 @@ describe("mode buzzer", () => {
     expect(salon.game.firstFinder).toBe("Bob");
     // Révélation : le buzz raté d'Ana avant, et le temps du buzz gagnant
     expect(salon.game.lastRoundEnd.reveal).toMatchObject({
+      mode: "buzzer",
       fastest: { username: "Bob" },
       buzzMisses: [],
     });

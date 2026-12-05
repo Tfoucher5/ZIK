@@ -254,6 +254,11 @@ button.sx-choice:active:not(:disabled) {
   outline-offset: 3px;
   animation: sx-pop 0.4s ease;
 }
+@media (prefers-reduced-motion: reduce) {
+  .sx-choice.reveal-correct {
+    animation: none;
+  }
+}
 @keyframes sx-pop {
   50% {
     transform: scale(1.04);

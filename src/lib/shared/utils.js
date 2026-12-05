@@ -29,3 +29,10 @@ export function seededShuffle(arr, seed) {
   }
   return out;
 }
+
+/** Teinte stable (0-359) tirée d'un nom : avatar, pochette générée. */
+export function nameHue(name) {
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 360;
+  return h;
+}

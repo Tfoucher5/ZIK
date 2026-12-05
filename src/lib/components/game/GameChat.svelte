@@ -1,5 +1,6 @@
 <script>
   import { onMount, tick } from 'svelte';
+  import { nameHue as hue } from '#lib/shared/utils.js';
 
   // Chat de la room. Sur ordinateur, la fenêtre se déplace et se redimensionne
   let { messages, username, onSend, onClose } = $props();
@@ -85,11 +86,6 @@
     savePrefs();
   }
 
-  function hue(name) {
-    let h = 0;
-    for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 360;
-    return h;
-  }
   function time(ts) {
     const d = new Date(ts);
     return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;

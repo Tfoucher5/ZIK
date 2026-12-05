@@ -54,17 +54,19 @@ export function revealFacts(salon) {
     : players.filter((p) => p.foundTitle || p.foundArtist).length;
   const mode = salon.settings.answerMode ?? "free";
   const facts = {
+    mode,
+    special: g.special ?? null,
     players: players.length,
     found: some,
     fastest: fastest(salon, players),
     streak: streak(players),
   };
   if (qcm(salon)) {
-    facts.votes = (g.choices ?? []).map(
-      (_, i) =>
-        players.filter((p) => p._fullFoundCounted && p._choiceIndex === i)
-          .length,
-    );
+    facts.votes = (g.choices ?? []).map((label, i) => ({
+      label,
+      n: players.filter((p) => p._fullFoundCounted && p._choiceIndex === i)
+        .length,
+    }));
   } else {
     facts.parts = {
       both: players.filter((p) => p.foundTitle && p.foundArtist).length,
