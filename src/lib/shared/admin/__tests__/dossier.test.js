@@ -94,6 +94,8 @@ describe("dossier d'un appel", () => {
     seq = 0;
     const facts = dossierFacts([ev(-20, "manche", { manche: 1 })], call());
     expect(facts.map((f) => f.tone)).toEqual(["good", "good", "good"]);
+    // Aucune reconnexion du tout : pas de « 0 le reste du journal »
+    expect(facts[1].text).toBe("Aucune reconnexion autour de l'appel.");
   });
 
   it("erreurs serveur et panne de musique ressortent", () => {
@@ -259,7 +261,7 @@ describe("fil autour de l'appel", () => {
       tone: "warn",
     });
     expect(lines[8]).toMatchObject({
-      who: "Régie",
+      who: "Organisateur",
       what: "appelle un admin",
       tone: "appel",
     });

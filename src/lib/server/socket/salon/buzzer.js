@@ -54,6 +54,7 @@ export function registerBuzzer(socket, io) {
       player.foundTitle = true;
       player._fullFoundCounted = true;
       game.firstFinder = username;
+      game.firstFinderS = at;
       if (player.socketId)
         io.to(player.socketId).emit("salon_feedback", {
           type: "success_title",
@@ -69,6 +70,7 @@ export function registerBuzzer(socket, io) {
 
     if (player) {
       player._buzzLocked = true;
+      player._buzzMissAt = Date.now();
       if (player.socketId)
         io.to(player.socketId).emit("salon_feedback", {
           type: "miss",

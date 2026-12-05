@@ -36,6 +36,7 @@ export function departPlayer(salon, username) {
     // Manche coupée par un redémarrage : ses points sont annulés pour tous
     scoreBeforeRound: inGame ? p.scoreBeforeRound : 0,
     stats: p.stats,
+    streak: p.streak ?? 0,
     night: p.night,
     inGame,
     left: true,
@@ -57,6 +58,7 @@ export function restoreDeparted(salon, player, token) {
     // Manche coupée par un redémarrage après son retour : ses points sautent aussi
     player.scoreBeforeRound = back.scoreBeforeRound ?? back.score;
     player.stats = back.stats;
+    player.streak = back.streak ?? 0;
     Object.assign(player, roundState(back));
   }
 }

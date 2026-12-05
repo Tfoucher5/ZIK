@@ -80,8 +80,12 @@ export function registerAnswers(socket, io) {
     // Check if fully found now
     if (playerFullyFound(player, track) && !player._fullFoundCounted) {
       player._fullFoundCounted = true;
-      if (!salon.game.firstFinder) salon.game.firstFinder = username;
+      if (!salon.game.firstFinder) {
+        salon.game.firstFinder = username;
+        salon.game.firstFinderS = timeTaken;
+      }
     }
+    if (close) player._closeAt ??= Date.now();
 
     // Notify host on every hit with full found state
     if (hit) {

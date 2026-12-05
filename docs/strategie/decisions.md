@@ -2,6 +2,10 @@
 
 Décisions du board (`/board`) et de Théo, la plus récente en haut. Chaque entrée garde son critère d'arrêt pour qu'on sache quand revenir dessus.
 
+## 05/12/2026 — Vague 2 : maquettes validées, révélation et boucle tranchées
+
+**Décision de Théo** : maquettes moteur (avec le dossier d'appel), admin et révélation sans clip validées. Quand personne n'a trouvé, la TV montre le **pseudo seul** du joueur le plus proche, jamais ce qu'il a tapé. Boucle joueur → organisateur : rien sur la TV d'une soirée gratuite, l'invitation passe seulement par les téléphones. Texte de /confidentialite sur le journal des soirées validé. Critère d'arrêt : un joueur gêné d'être nommé « le plus proche » ; un organisateur qui veut l'invitation sur sa TV.
+
 ## 04/12/2026 — Réponses de Théo aux actions du 4 décembre
 
 **Décision de Théo** (page de réponses https://claude.ai/artifact/1GBQvS7eX4ojwCuDasLFqt, plan https://claude.ai/artifact/2pBqpy2ary8JVh676NaA1i) :

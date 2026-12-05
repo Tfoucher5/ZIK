@@ -103,7 +103,7 @@ function networkFact(events, at) {
     return {
       tag: "réseau",
       tone: "good",
-      text: `Aucune reconnexion autour de l'appel (${rest} le reste du journal).`,
+      text: `Aucune reconnexion autour de l'appel${rest ? ` (${rest} le reste du journal)` : ""}.`,
     };
   const from = clock(near[0].t);
   const to = clock(near.at(-1).t);

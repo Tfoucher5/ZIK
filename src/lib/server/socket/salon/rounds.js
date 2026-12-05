@@ -8,6 +8,7 @@ import { saveSnapshot } from "./snapshot.js";
 import { noteMediaMiss } from "../../services/health/mediaMisses.js";
 import { scoreQcmRound } from "./answers.js";
 import { drawSpecial } from "./specials.js";
+import { countRound, revealFacts } from "./reveal.js";
 import { SPECIAL_INTRO_MS } from "../../../data/salonOptions.js";
 import { OUTAGE_AFTER, holdForVideos, clearOutage } from "./outage.js";
 import { currentTrackInfo, mediaOf } from "./tracks.js";
@@ -101,14 +102,7 @@ export function endRound(code, reason, io) {
 
   if (salon.settings.answerMode === "multiple") scoreQcmRound(salon, io);
 
-  for (const p of gamePlayers(salon)) {
-    const ok =
-      salon.settings.answerMode === "multiple"
-        ? p._fullFoundCounted && p._choiceIndex === game.correctChoiceIndex
-        : p._fullFoundCounted;
-    if (ok) p.stats.found++;
-    if (p.username === game.firstFinder) p.stats.first++;
-  }
+  countRound(salon);
 
   const scores = gamePlayers(salon)
     .map((p) => ({
@@ -133,6 +127,7 @@ export function endRound(code, reason, io) {
       salon.settings.answerMode === "multiple"
         ? game.correctChoiceIndex
         : undefined,
+    reveal: revealFacts(salon),
   };
 
   const entry = { answer, cover: track.cover };
@@ -173,6 +168,7 @@ export async function startNextRound(code, io) {
 
   game.currentRound++;
   game.firstFinder = null;
+  game.firstFinderS = null;
   game.buzzer = null;
   game.special = drawSpecial(salon);
   resetRoundFlags(salon);

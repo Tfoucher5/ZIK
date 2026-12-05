@@ -73,6 +73,8 @@ export function salonEnManche() {
       history: [{ answer: "A - Titre 0", cover: null }],
       paused: false,
       dbGameId: "g1",
+      firstFinder: "Ana",
+      firstFinderS: 2.4,
     },
   };
   const ana = addPlayer(salon, "Ana", "s1");
@@ -81,6 +83,9 @@ export function salonEnManche() {
     score: 450,
     scoreBeforeRound: 300,
     night: 900,
+    streak: 3,
+    _closeAt: 5,
+    _buzzMissAt: 6,
   });
   ana._dcTimer = setTimeout(() => {}, 1e6);
   addPlayer(salon, "Bob", "s2").score = 100;
@@ -88,6 +93,7 @@ export function salonEnManche() {
   Object.assign(addPlayer(salon, "Zoe", "s3"), {
     score: 80,
     scoreBeforeRound: 50,
+    streak: 2,
   });
   departPlayer(salon, "Zoe");
   return salon;

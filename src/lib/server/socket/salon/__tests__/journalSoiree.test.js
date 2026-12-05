@@ -106,4 +106,16 @@ describe("journal d'une soirée", () => {
     expect(revu._journalClosed).toBeUndefined();
     expect(revu.support).toEqual(salon.support);
   });
+
+  it("révélation : série, temps du plus rapide et départs survivent, pas les marques de manche", () => {
+    const salon = salonEnManche();
+    const revu = revive(salon);
+    nettoie(salon);
+    expect(revu.game).toMatchObject({ firstFinder: "Ana", firstFinderS: 2.4 });
+    expect(revu.players.Ana.streak).toBe(3);
+    expect(revu.players.Ana._closeAt).toBeUndefined();
+    expect(revu.players.Ana._buzzMissAt).toBeUndefined();
+    // Zoe partie : sa série l'attend avec ses points
+    expect(Object.values(revu.departed)[0].streak).toBe(2);
+  });
 });
