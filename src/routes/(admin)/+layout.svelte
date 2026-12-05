@@ -5,6 +5,9 @@
   import { page } from '$app/state';
   import { createClient } from '@supabase/supabase-js';
   import AdminNav from '#lib/components/admin/AdminNav.svelte';
+  import SpaceTabs from '#lib/components/admin/nav/SpaceTabs.svelte';
+  import CommandPalette from '#lib/components/admin/nav/CommandPalette.svelte';
+  import { Palette } from '#lib/components/admin/nav/palette.svelte.js';
   import Mesure from '#lib/components/layout/Mesure.svelte';
 
   let { data, children } = $props();
@@ -13,6 +16,9 @@
   let adminToken = $state('');
   let alerts = $state(null);
   let authSub = null;
+  let searching = $state(false);
+  const palette = new Palette();
+  setContext('adminPalette', palette);
 
   setContext('adminToken', { get token() { return adminToken; } });
   setContext('adminAlerts', { get value() { return alerts; }, refresh: () => loadAlerts() });
@@ -99,9 +105,11 @@
   <p class="adm-wait">Connexion à l'admin…</p>
 {:else if !isLogin}
 <div class="adm-root">
-  <AdminNav {alerts} />
+  <AdminNav {alerts} onSearch={() => (searching = true)} />
+  <CommandPalette {palette} bind:open={searching} />
 
   <main class="adm-main">
+    <SpaceTabs />
     {@render children()}
   </main>
 </div>
@@ -150,7 +158,7 @@
     min-width: 0;
   }
   /* Écrans pas encore refaits : ils n'ont pas leur propre en-tête */
-  .adm-main > :global(:first-child:not(.adm-page)) { margin-top: 24px; }
+  .adm-main > :global(:first-child:not(.adm-page):not(.adm-subnav)) { margin-top: 24px; }
 
   @media (min-width: 900px) {
     .adm-root {

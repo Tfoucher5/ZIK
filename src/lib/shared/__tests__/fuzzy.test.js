@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { fuzzyFilter } from "../fuzzy.js";
+import { fuzzyFilter, rankedSearch } from "../fuzzy.js";
 
 const items = [
   { artist: "Tiakola", title: "Meuda" },
@@ -35,5 +35,29 @@ describe("fuzzyFilter", () => {
   });
   it("ne renvoie rien sans correspondance", () => {
     expect(artists("zzz")).toEqual([]);
+  });
+});
+
+describe("rankedSearch (Ctrl+K de l'admin)", () => {
+  const list = [
+    { artist: "PNL", title: "Au DD" },
+    { artist: "JuL", title: "Bande organisée" },
+    { artist: "JuL", title: "Tchikita" },
+    { artist: "Tiakola", title: "Meuda" },
+    { artist: "Aya Nakamura", title: "Djadja" },
+  ];
+  const find = rankedSearch(list, ["artist", "title"]);
+  const titles = (q, n) => find(q, n).map((t) => t.title);
+
+  it("fautes et mots dans le désordre : le bon titre en tête", () => {
+    expect(titles("jul tchikita")[0]).toBe("Tchikita");
+    expect(titles("tchikitta jull")[0]).toBe("Tchikita");
+    expect(titles("djdja")[0]).toBe("Djadja");
+  });
+  it("un bout de mot, une limite, une recherche vide", () => {
+    expect(titles("kola")).toEqual(["Meuda"]);
+    expect(titles("jul", 1)).toHaveLength(1);
+    expect(titles("  ")).toEqual([]);
+    expect(titles("zzzz")).toEqual([]);
   });
 });
