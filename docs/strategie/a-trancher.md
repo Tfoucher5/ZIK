@@ -15,14 +15,6 @@ Les questions qui attendent Théo, affichées dans le QG (`/qg`, bouton « À tr
 
 Une décision tranchée est retirée d'ici et notée dans `decisions.md`. La plus urgente en haut.
 
-## yt-dlp marche encore en prod pour les clips : on le sort quand même ?
-
-- **Chantier** : Vague 2, lot 7
-- **Depuis** : 05/12
-- **Question** : la note « yt-dlp bloqué à 100 % » est périmée : 16 726 clips trouvés en 30 jours en prod, le dernier le 05/12. Le son passe déjà par Deezer ; yt-dlp ne sert plus qu'à trouver les clips (la nuit, et la recherche de l'admin). Le sortir quand même ?
-- **Options** : (a) garder yt-dlp pour les clips seulement, rien ne change en soirée ; (b) le sortir : plus de nouveau clip, les titres ajoutés n'ont que l'extrait Deezer (96 % des titres en ont un), les 19 381 clips trouvés restent
-- **Recommandation** : (a)
-
 ## /admin/coeur : à côté de /admin/salons ou à sa place ?
 
 - **Chantier** : Vague 2, lot 2b (question 2 de la fiche moteur)
