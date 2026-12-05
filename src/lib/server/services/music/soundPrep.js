@@ -15,6 +15,9 @@ const EVERY_MS = 60 * 1000;
 const PAUSE_MS = 30 * 60 * 1000;
 const PLAYING = ["round", "summary"];
 const QUOTA = 4;
+// Refus de la requête elle-même (paramètres, aucune donnée) : aucun candidat.
+// Tout autre code (quota, service occupé) arrête le lot, le titre est repris
+const BAD_QUERY = [500, 501, 600, 800];
 
 // Le module est chargé deux fois (server.js et le bundle) : drapeau partagé
 const lock = (globalThis.__zik_soundPrep ??= { busy: false });
@@ -49,9 +52,10 @@ export async function candidatesOf(track) {
   } catch (e) {
     throw new DeezerDown(e?.message ?? String(e));
   }
-  if (res?.error?.code === QUOTA) throw new DeezerDown("Deezer quota");
-  // Autre refus de Deezer (requête jugée invalide) : aucun candidat, le titre
-  // est marqué pour ne pas bloquer la file
+  if (res?.error && !BAD_QUERY.includes(res.error.code))
+    throw new DeezerDown(
+      res.error.code === QUOTA ? "Deezer quota" : `Deezer ${res.error.code}`,
+    );
   const seen = new Set();
   return (res?.error ? [] : (res?.data ?? []))
     .filter((r) => /^[0-9]{1,20}$/.test(String(r.id)))
@@ -78,10 +82,14 @@ export async function candidatesOf(track) {
 // en route ne laisse jamais le titre sans rien.
 async function save(track, candidates) {
   if (candidates.length) {
+    const prepared_at = new Date().toISOString();
     const { error } = await getAdminClient()
       .schema("catalog")
       .from("sound_candidates")
-      .upsert(candidates, { onConflict: "track_id,deezer_id" });
+      .upsert(
+        candidates.map((c) => ({ ...c, prepared_at })),
+        { onConflict: "track_id,deezer_id" },
+      );
     if (error) throw new Error(error.message);
   }
   let stale = getAdminClient()

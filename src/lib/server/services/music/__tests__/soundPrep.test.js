@@ -118,6 +118,14 @@ describe("candidats du son (Deezer seul)", () => {
     m.fetch.mockResolvedValue({ error: { code: 800 } });
     expect(await candidatesOf(track)).toEqual([]);
   });
+
+  it("Deezer occupé (700) : lot arrêté, rien effacé ni marqué", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    m.fetch.mockResolvedValue({ error: { code: 700 } });
+    const r = await prepareSounds({ force: true });
+    expect(r.stopped).toBe("deezer");
+    expect(m.ops.map((o) => o[0])).toEqual(["rpc"]);
+  });
 });
 
 describe("préparation de nuit", () => {
@@ -164,6 +172,7 @@ describe("préparation de nuit", () => {
       ["not", "deezer_id", "in", "(1,5)"],
     ]);
     expect(m.ops[3][3].sound_prepared_at).toBeTruthy();
+    expect(m.ops[1][2][0].prepared_at).toBeTruthy();
   });
 
   it("aucun résultat : anciens retirés, titre marqué", async () => {

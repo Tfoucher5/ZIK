@@ -64,6 +64,15 @@ describe("score de confiance d'un extrait", () => {
         cand("Queens", "Bohemian Rhapsody"),
       ],
       [{ artist: "Soprano", title: "Cosmo" }, cand("Sopranos", "Cosmo")],
+      [
+        { artist: "Pink Floyd", title: "Another Brick in the Wall, Pt. 2" },
+        cand("Pink Floyd", "Another Brick in the Wall, Pt. 1"),
+      ],
+      [
+        { artist: "Michel Sardou", title: "Les Lacs du Connemara" },
+        cand("Michel Sardou", "Les Lacs du Connemara 2"),
+      ],
+      [{ artist: "Oasis", title: "Song" }, cand("Oasis", "Song - Sped Up")],
       [{ artist: "PNL", title: "Au DD" }, cand("Piano Tribute", "Au DD")],
     ];
     for (const [t, c] of cas) expect(score(t, c)).toBeLessThan(SURE);
@@ -133,6 +142,37 @@ describe("score de confiance d'un extrait", () => {
     );
     expect(r.score).toBeLessThan(60);
     expect(r.reasons).toContain("pas d'extrait");
+  });
+
+  it("version qui reprend un mot de notre titre ou cache autre chose", () => {
+    expect(
+      score(
+        { artist: "Oasis", title: "Live Forever" },
+        cand("Oasis", "Live Forever", { version: "(Live)" }),
+      ),
+    ).toBeLessThan(SURE);
+    for (const v of ["(Mono; Remastered 2009)", "(Demo; Remastered 2010)"])
+      expect(
+        score(
+          { artist: "The Beatles", title: "Help!" },
+          cand("The Beatles", "Help!", { version: v }),
+        ),
+      ).toBeLessThan(SURE);
+    expect(
+      score(
+        { artist: "X", title: "Credit Card" },
+        cand("X", "Credit Card", { version: "(Edit)" }),
+      ),
+    ).toBeLessThan(SURE);
+    expect(
+      score({ artist: "X", title: "Song" }, cand("X", "Song (Undefeated)")),
+    ).toBeLessThan(SURE);
+  });
+
+  it("artiste vide : 0 pour l'artiste", () => {
+    const r = soundScore({ artist: "", title: "Song" }, cand(null, "Song"));
+    expect(r.score).toBeLessThan(60);
+    expect(r.reasons).toContain("artiste proche à 0 %");
   });
 
   it("champs absents ou hostiles : 0, pas d'exception", () => {
