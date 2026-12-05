@@ -13,6 +13,7 @@ import {
   broadcastScores,
   playerFullyFound,
   staff,
+  playerOf,
 } from "./players.js";
 import { checkEveryoneDone } from "./rounds.js";
 import { gamePlayers } from "./departed.js";
@@ -23,7 +24,7 @@ export function registerAnswers(socket, io) {
   // Le joueur choisit son équipe avant la partie, pas en cours de route
   safe(socket, "salon_pick_team", { team: int(0, 99) }, ({ team }) => {
     const salon = salonRooms[socket.salonCode];
-    const player = salon?.players[socket.salonUsername];
+    const player = playerOf(socket);
     if (!player || !salon.settings.teams?.some((t) => t.id === team)) return;
     if (salon.game.phase !== "lobby" && salon.game.phase !== "gameover") return;
     player.team = team;
@@ -44,7 +45,7 @@ export function registerAnswers(socket, io) {
     )
       return;
 
-    const player = salon.players[username];
+    const player = playerOf(socket);
     if (!player || player._fullFoundCounted) return;
     if (Date.now() - player._lastGuessAt < 300) return;
     player._lastGuessAt = Date.now();
@@ -124,7 +125,7 @@ export function registerAnswers(socket, io) {
       )
         return ack(null);
 
-      const player = salon.players[username];
+      const player = playerOf(socket);
       if (!player) return ack(null);
       // Renvoi après un accusé perdu : la première réponse reste
       if (player._fullFoundCounted) return ack(player._choiceIndex ?? null);

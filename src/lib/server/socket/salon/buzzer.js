@@ -1,6 +1,6 @@
 import { salonRooms } from "../../state.js";
 import { calcQcmPoints } from "../scoring.js";
-import { adminSalon, broadcastScores } from "./players.js";
+import { adminSalon, broadcastScores, playerOf } from "./players.js";
 import { endRound } from "./rounds.js";
 import { departed } from "./departed.js";
 import { roundMult } from "./specials.js";
@@ -13,7 +13,7 @@ export function registerBuzzer(socket, io) {
   safe(socket, "salon_buzz", {}, () => {
     const salon = salonRooms[socket.salonCode];
     const game = salon?.game;
-    const player = salon?.players[socket.salonUsername];
+    const player = playerOf(socket);
     if (!player || salon.settings.answerMode !== "buzzer") return;
     if (game.phase !== "round" || !game.timerActive || game.paused) return;
     if (game.buzzer || player._buzzLocked) return;

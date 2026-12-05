@@ -10,52 +10,57 @@
 // en vrai le son de la TV après un rechargement sans geste.
 export const PROTOCOL = 1;
 
-// Écrans → serveur, chacun traité par un handler safe()
-export const COMMANDS = Object.freeze([
+// Écrans → serveur, chacun traité par un handler safe(), avec qui a le droit
+// de l'envoyer : « public » avant d'avoir une place, « player » un téléphone
+// joueur du salon, « admin » la TV ou la régie (clé de régie, adminSalon).
+// roles.test.js envoie chaque commande depuis un rôle qui n'y a pas droit et
+// vérifie que le salon n'a pas bougé.
+export const ROLES = Object.freeze({
   // arrivée
-  "salon_join_host",
-  "salon_join_control",
-  "salon_join_player",
-  "salon_reclaim_request",
-  "salon_reclaim_answer",
-  "salon_queue_leave",
+  salon_join_host: "public",
+  salon_join_control: "public",
+  salon_join_player: "public",
+  salon_reclaim_request: "public",
+  salon_reclaim_answer: "admin",
+  salon_queue_leave: "public",
   // partie
-  "salon_start",
-  "salon_music_ready",
-  "salon_video_failed",
-  "salon_submit_guess",
-  "salon_submit_choice",
-  "salon_buzz",
-  "salon_buzz_judge",
-  "salon_reveal",
-  "salon_next_round",
-  "salon_pause",
-  "salon_resume",
-  "salon_end_game",
-  "salon_restart",
-  "salon_encore",
-  "salon_intermission",
-  "salon_finale",
-  "salon_adjust_score",
+  salon_start: "admin",
+  salon_music_ready: "admin",
+  salon_video_failed: "admin",
+  salon_submit_guess: "player",
+  salon_submit_choice: "player",
+  salon_buzz: "player",
+  salon_buzz_judge: "admin",
+  salon_reveal: "admin",
+  salon_next_round: "admin",
+  salon_pause: "admin",
+  salon_resume: "admin",
+  salon_end_game: "admin",
+  salon_restart: "admin",
+  salon_encore: "player",
+  salon_intermission: "admin",
+  salon_finale: "admin",
+  salon_adjust_score: "admin",
   // réglages et régie
-  "salon_update_settings",
-  "salon_pick_team",
-  "salon_set_player_team",
-  "salon_rename_team",
-  "salon_kick",
-  "salon_volume",
-  "salon_tv_volume",
-  "salon_tv_sound",
-  "salon_qr_big",
-  "salon_report_video",
+  salon_update_settings: "admin",
+  salon_pick_team: "player",
+  salon_set_player_team: "admin",
+  salon_rename_team: "admin",
+  salon_kick: "admin",
+  salon_volume: "admin",
+  salon_tv_volume: "admin",
+  salon_tv_sound: "admin",
+  salon_qr_big: "admin",
+  salon_report_video: "admin",
   // fin de soirée
-  "salon_close",
-  "salon_evening_close",
-  "salon_reset_night",
+  salon_close: "admin",
+  salon_evening_close: "admin",
+  salon_reset_night: "admin",
   // aide
-  "salon_support_call",
-  "salon_support_send",
-]);
+  salon_support_call: "admin",
+  salon_support_send: "admin",
+});
+export const COMMANDS = Object.freeze(Object.keys(ROLES));
 
 // Serveur → écrans
 export const EVENTS = Object.freeze([

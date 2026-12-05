@@ -209,6 +209,15 @@ export function adminSalon(socket) {
   return salonRooms[socket.salonCode] ?? null;
 }
 
+// Joueur du téléphone qui envoie : jamais la TV ni la régie (pas de pseudo),
+// jamais un ancien appareil dont la place a été reprise
+export function playerOf(socket) {
+  if (socket.salonRole !== "player") return null;
+  const salon = salonRooms[socket.salonCode];
+  const player = salon?.players[socket.salonUsername];
+  return player && player.socketId === socket.id ? player : null;
+}
+
 export function resetStats(salon) {
   for (const p of Object.values(salon.players)) {
     p.score = 0;
