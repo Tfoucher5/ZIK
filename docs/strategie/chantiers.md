@@ -15,7 +15,7 @@ Un chantier fini passe en `fait`, puis est retiré à la release suivante.
 
 - **Statut** : en cours
 - **Équipe** : Technique
-- **Prochaine étape** : 7 lots, une PR chacun vers develop : (1) journal de salon et dossier d'appel, fusionné (#641) ; (2) Admin › Appels (#642) et /admin/coeur (#643) fusionnés ; (3) révélation sans clip fusionnée (#644, #645) ; (4) boucle joueur vers organisateur (rien sur la TV) : invitation sur les téléphones fusionnée (#646), arrivée et playlists partagées fusionnées (#647) ; (5) admin : 5a navigation en 9 espaces et Ctrl+K fusionné (#648, correctif #649), 5b Catalogue › Titres fusionné (#650), 5c poste du son : 5c-1 candidats préparés la nuit par Deezer seul (décision du 05/12) fusionné (#651), 5c-2 l'écran du poste fusionné (#652) ; (6) moteur étapes 2 et 3 : 2a contrat des messages en PR ; (7) sortie de yt-dlp
+- **Prochaine étape** : 7 lots, une PR chacun vers develop : (1) journal de salon et dossier d'appel, fusionné (#641) ; (2) Admin › Appels (#642) et /admin/coeur (#643) fusionnés ; (3) révélation sans clip fusionnée (#644, #645) ; (4) boucle joueur vers organisateur (rien sur la TV) : invitation sur les téléphones fusionnée (#646), arrivée et playlists partagées fusionnées (#647) ; (5) admin : 5a navigation en 9 espaces et Ctrl+K fusionné (#648, correctif #649), 5b Catalogue › Titres fusionné (#650), 5c poste du son : 5c-1 candidats préparés la nuit par Deezer seul (décision du 05/12) fusionné (#651), 5c-2 l'écran du poste fusionné (#652) ; (6) moteur étapes 2 et 3 : 2a contrat des messages fusionné (#653), 2b rechargement sûr des écrans périmés en PR ; (7) sortie de yt-dlp
 
 ## Vague 1 (validée par Théo le 04/12)
 
