@@ -71,7 +71,7 @@ describe("« Fermer la soirée »", () => {
         // File d'attente comprise : ces téléphones ne sont pas dans salon:<code>
         cibles: [`salon:${CODE}`, `salon:wait:${CODE}`],
         event: "salon_closed",
-        payload: { message: "L'hôte a fermé la soirée." },
+        payload: { message: "L'hôte a fermé la soirée.", ended: true },
       },
     ]);
   });

@@ -15,6 +15,15 @@ Les questions qui attendent Théo, affichées dans le QG (`/qg`, bouton « À tr
 
 Une décision tranchée est retirée d'ici et notée dans `decisions.md`. La plus urgente en haut.
 
+## Invitation « Organiser ma soirée » sur les téléphones d'une soirée Pro
+
+- **Chantier** : Vague 2, lot 4 (boucle joueur → organisateur)
+- **Depuis** : 05/12
+- **Question** : dans une soirée Pro, les téléphones des joueurs montrent-ils la carte « Organiser ma soirée » en fin de partie et en fin de soirée ?
+- **Options** : (a) coupée par défaut, un réglage du lieu pourra l'allumer plus tard ; (b) activée par défaut, le lieu la coupe dans ses réglages (migration)
+- **Recommandation** : (a), fait ainsi dans le lot 4a : le lieu paie pour sa soirée, pas pour notre promo, et ça sort sans migration
+- **Lien** : /mnt/project-files/vague2/boucle/maquette.html
+
 ## /admin/coeur : à côté de /admin/salons ou à sa place ?
 
 - **Chantier** : Vague 2, lot 2b (question 2 de la fiche moteur)

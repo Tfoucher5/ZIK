@@ -22,6 +22,8 @@ export const EVENTS = {
   soiree_relancee: { props: { parties: "n" } },
   // Soirée, joueur
   qr_scanne: { client: true },
+  // Carte « Organiser ma soirée » vue sur le téléphone (fin de partie, fin de soirée)
+  invitation_vue: { client: true, props: { ecran: "mot" } },
   qr_rejoint: { client: true, props: { ms: "ms" } },
   joueur_entre: { props: { retard: "oui", compte: "oui" } },
   reconnexion: {},

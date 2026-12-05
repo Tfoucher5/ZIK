@@ -46,8 +46,11 @@ export function cleanupNow(code, io, message = "L'hôte a quitté le salon.") {
   clearTimeout(salon.game.breakTimer);
   clearTimeout(salon.game.musicReadyTimer);
   clearTimeout(salon.game.outageTimer);
+  // ended : la soirée est finie (pas une place reprise ailleurs), le
+  // téléphone montre l'écran de fin
   io?.to([`salon:${code}`, `salon:wait:${code}`]).emit("salon_closed", {
     message,
+    ended: true,
   });
   delete salonRooms[code];
   closeJournal(salon);

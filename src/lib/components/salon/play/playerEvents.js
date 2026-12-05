@@ -76,7 +76,9 @@ export function listenPlayer(p, socket, c, u) {
   });
 
   // Soirée fermée : retour au formulaire avec le message, plus de reprise
-  socket.on("salon_closed", ({ message }) => {
+  // Fermée par l'hôte alors qu'on jouait : écran « Soirée terminée »
+  socket.on("salon_closed", ({ message, ended }) => {
+    p.ended = !!ended && p.joined;
     p.leave();
     p.waiting = false;
     p.restarting = false;

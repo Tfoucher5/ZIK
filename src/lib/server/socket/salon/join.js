@@ -11,16 +11,11 @@ import {
   standings,
 } from "./players.js";
 import { nameTaken } from "./departed.js";
-import { reconnectView } from "./phoneView.js";
+import { phoneSettings, reconnectView } from "./phoneView.js";
 import { track } from "../../services/analytics/track.js";
 import { restoreSalon, resumeAfterRestart } from "./snapshot.js";
 import { currentTrackInfo, resumeMedia } from "./tracks.js";
-import {
-  announceNextVideo,
-  prepareSession,
-  roundsTotal,
-  settingsView,
-} from "./session.js";
+import { announceNextVideo, prepareSession, settingsView } from "./session.js";
 import { supportView } from "./support.js";
 import { eveningView } from "./evening.js";
 import { note } from "./journal.js";
@@ -283,12 +278,7 @@ export function joinPlayer(
   socket.emit("salon_joined", {
     username,
     token: player.token,
-    settings: {
-      answerMode: salon.settings.answerMode,
-      maxRounds: salon.settings.maxRounds,
-      title: salon.settings.title,
-      rounds: roundsTotal(salon),
-    },
+    settings: phoneSettings(salon),
     team: player.team,
     ...phoneLists(salon, username),
   });

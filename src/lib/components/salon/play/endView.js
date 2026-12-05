@@ -1,6 +1,13 @@
 import { ord } from "./podiumStory.js";
 
 const MEDALS = ["or", "ar", "br"];
+
+// Les trois premiers, plus soi-même si on n'y est pas
+export function podium(ranking) {
+  if (!ranking) return [];
+  const { top, me } = ranking;
+  return me && me.rank > 3 ? [...top, me] : top;
+}
 // Insécables : « 1 520 pts » ne se coupe jamais en fin de ligne
 const NBSP = String.fromCharCode(160);
 export const nb = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
@@ -61,3 +68,18 @@ function nightPlace(night, myTeam) {
     count: night.teams ? null : night.ranking.count,
   };
 }
+
+/** Écran « Soirée terminée » : la place au cumul, sinon celle de la dernière partie. */
+export function endedLine({ finalRanking, night, myTeam }) {
+  const n = nightPlace(night, myTeam);
+  if (n)
+    return `${n.games} parties ce soir · ${n.team ? "ton équipe est" : "tu es"} à la ${n.place}`;
+  const me = finalRanking?.me;
+  if (me?.rank)
+    return `Dernière partie : ${ord(me.rank)} sur ${finalRanking.count}`;
+  return null;
+}
+
+/** Lien de l'invitation : le code du salon d'origine, jamais relié à un compte. */
+export const inviteHref = (code) =>
+  `/salon?ref=invite&depuis=${encodeURIComponent(code ?? "")}`;
