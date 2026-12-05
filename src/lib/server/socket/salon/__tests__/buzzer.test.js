@@ -77,7 +77,13 @@ function telephone(code, u) {
   return recus;
 }
 
-const joueur = (u) => sock({ salonCode: CODE, salonUsername: u });
+const joueur = (u) =>
+  sock({
+    id: `s-${u}`,
+    salonCode: CODE,
+    salonRole: "player",
+    salonUsername: u,
+  });
 const regie = () => sock({ salonCode: CODE, salonAdmin: CODE });
 
 describe("mode buzzer", () => {

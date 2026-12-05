@@ -3,7 +3,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
-import { COMMANDS, EVENTS, PROTOCOL } from "../salon.js";
+import { COMMANDS, EVENTS, PROTOCOL, ROLES } from "../salon.js";
 
 // Lecture du code tel qu'il est écrit : un message hors du contrat, sans
 // handler, jamais envoyé ou jamais écouté casse la CI au lieu de la soirée.
@@ -69,6 +69,22 @@ const clientNames = all(client, /["'`](salon_\w+)["'`]/g);
 const serverNames = all(socketCode, /["'`](salon_\w+)["'`]/g);
 
 describe("contrat de ZIK Soirée", () => {
+  it("chaque commande a un rôle connu", () => {
+    const inconnus = Object.entries(ROLES).filter(
+      ([, r]) => !["public", "player", "admin"].includes(r),
+    );
+    expect(inconnus).toEqual([]);
+    // Une commande « public » échappe à roles.test.js : la liste est figée
+    const publiques = COMMANDS.filter((c) => ROLES[c] === "public");
+    expect(publiques.sort()).toEqual([
+      "salon_join_control",
+      "salon_join_host",
+      "salon_join_player",
+      "salon_queue_leave",
+      "salon_reclaim_request",
+    ]);
+  });
+
   it("pas de doublon dans le contrat", () => {
     expect(new Set(COMMANDS).size).toBe(COMMANDS.length);
     expect(new Set(EVENTS).size).toBe(EVENTS.length);

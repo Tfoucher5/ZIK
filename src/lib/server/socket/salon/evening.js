@@ -4,6 +4,7 @@ import {
   broadcastNight,
   broadcastRoster,
   nightView,
+  playerOf,
   requirePro,
   staff,
 } from "./players.js";
@@ -135,10 +136,9 @@ export function registerEvening(socket, io) {
 
   // « Une autre ! » au podium : compté pour la TV et la régie, ne lance rien
   safe(socket, "salon_encore", { on: bool() }, ({ on }) => {
-    if (socket.salonRole !== "player") return;
     const salon = salonRooms[socket.salonCode];
-    const p = salon?.players[socket.salonUsername];
-    if (!p || p.socketId !== socket.id) return;
+    const p = playerOf(socket);
+    if (!p) return;
     if (salon.game.phase !== "gameover" || launching(salon)) return;
     if (!!p.encore === on) return;
     p.encore = on;
