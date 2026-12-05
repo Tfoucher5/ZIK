@@ -1,3 +1,4 @@
+// @ts-check
 // Équipes du mode salon. Le score d'une équipe est la moyenne de ses membres :
 // une équipe de six ne bat pas une équipe de deux juste parce qu'elle est plus
 // nombreuse (soirées de camping, bars : les tables n'ont jamais la même taille).

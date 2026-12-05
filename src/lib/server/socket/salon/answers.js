@@ -1,3 +1,4 @@
+// @ts-check
 import { calcSpeedBonus } from "../../services/music/playlist.js";
 import { cleanString } from "../../services/music/trackText.js";
 import { salonRooms } from "../../state.js";

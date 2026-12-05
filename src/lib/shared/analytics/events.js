@@ -1,3 +1,4 @@
+// @ts-check
 import { normalizePath } from "./paths.js";
 
 // Mesure d'audience anonyme : seuls ces événements sont enregistrés. Mesurer

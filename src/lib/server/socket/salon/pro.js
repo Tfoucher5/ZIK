@@ -1,3 +1,4 @@
+// @ts-check
 import { salonRooms, getIO } from "../../state.js";
 import { isPro } from "../../services/pro.js";
 import { note } from "./journal.js";

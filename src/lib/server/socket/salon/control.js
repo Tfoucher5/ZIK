@@ -1,3 +1,4 @@
+// @ts-check
 import { reportTrackIssue } from "../../services/music/trackIssues.js";
 import { recordSalonGameStart } from "./persist.js";
 import {

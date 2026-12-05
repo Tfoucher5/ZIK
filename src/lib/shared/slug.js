@@ -1,3 +1,4 @@
+// @ts-check
 // « Bigflo & Oli » → « bigflo-et-oli »
 export function slugify(name) {
   return name

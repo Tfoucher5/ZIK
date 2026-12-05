@@ -1,3 +1,4 @@
+// @ts-check
 // Textes tirés d'un dossier d'appel : brouillon de réponse au client (relu et
 // envoyé par l'admin lui-même) et commande /incident.
 

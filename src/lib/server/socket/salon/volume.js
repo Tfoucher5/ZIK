@@ -1,3 +1,4 @@
+// @ts-check
 import { adminSalon, requirePro } from "./players.js";
 import { bool, num, safe } from "../safe.js";
 

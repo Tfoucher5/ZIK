@@ -1,3 +1,4 @@
+// @ts-check
 // Son d'un titre pour ZIK Soirée, comme le salon le trouve : signalé d'abord,
 // puis extrait Deezer, puis vidéo (épinglée ou mémorisée), sinon rien.
 export function soundOf(t) {

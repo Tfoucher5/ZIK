@@ -1,3 +1,4 @@
+// @ts-check
 // Shared client/server utilities
 
 const UUID_RE =

@@ -1,3 +1,4 @@
+// @ts-check
 export const avatarOf = (p) =>
   p?.avatar_url ||
   `https://api.dicebear.com/7.x/bottts-neutral/svg?seed=${encodeURIComponent(p?.username ?? "")}`;

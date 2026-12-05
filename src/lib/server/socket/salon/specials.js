@@ -1,3 +1,4 @@
+// @ts-check
 import { SPECIALS } from "../../../data/salonOptions.js";
 
 const KINDS = Object.keys(SPECIALS);

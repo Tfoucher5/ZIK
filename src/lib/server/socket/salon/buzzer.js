@@ -1,3 +1,4 @@
+// @ts-check
 import { salonRooms } from "../../state.js";
 import { calcQcmPoints } from "../scoring.js";
 import { adminSalon, broadcastScores, playerOf } from "./players.js";

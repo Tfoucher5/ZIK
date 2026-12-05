@@ -1,3 +1,4 @@
+// @ts-check
 // Une ligne du fil autour de l'appel : qui, quoi, et le filtre où elle range.
 
 const WHO = { screen: "TV", control: "Régie", player: "Joueur" };

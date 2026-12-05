@@ -1,3 +1,4 @@
+// @ts-check
 import { randomUUID } from "node:crypto";
 import { enqueueJournal } from "../../services/journal/buffer.js";
 import { closeCallsOf } from "../../services/journal/calls.js";

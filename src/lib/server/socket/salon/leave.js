@@ -1,3 +1,4 @@
+// @ts-check
 import { salonRooms } from "../../state.js";
 import { broadcastRoster, broadcastScreens } from "./players.js";
 import { checkEveryoneDone } from "./rounds.js";

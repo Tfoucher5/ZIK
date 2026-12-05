@@ -1,3 +1,4 @@
+// @ts-check
 import { gamePlayers } from "./departed.js";
 
 // Ce que la TV montre à la révélation, calculé à la fin de la manche, jamais

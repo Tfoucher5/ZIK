@@ -1,3 +1,4 @@
+// @ts-check
 // Textes de /admin/coeur, calculés depuis l'état d'un salon (salonHeart)
 
 /** Durée courte : « 0:06 », « 2:10 », « 1 h 05 ». */

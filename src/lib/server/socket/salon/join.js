@@ -1,3 +1,4 @@
+// @ts-check
 import { verifyToken } from "../../middleware/auth.js";
 import { getSalonNotice, salonRooms } from "../../state.js";
 import {

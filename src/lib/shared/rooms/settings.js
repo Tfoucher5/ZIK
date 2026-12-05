@@ -1,3 +1,4 @@
+// @ts-check
 import { MIN_ROUNDS, MIN_TRACKS } from "../../components/card/rules.js";
 
 export const ROUNDS_MIN = 3;

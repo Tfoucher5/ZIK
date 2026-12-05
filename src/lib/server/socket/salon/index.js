@@ -1,3 +1,4 @@
+// @ts-check
 import { setIO } from "../../state.js";
 import { registerSupport } from "./support.js";
 import { registerJoin } from "./join.js";

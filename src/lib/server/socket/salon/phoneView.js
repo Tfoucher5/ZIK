@@ -1,3 +1,4 @@
+// @ts-check
 // À 2 000 joueurs, la liste complète pèse 100 Ko : envoyée à chaque téléphone
 // jusqu'à une fois par seconde, elle saturait le serveur (compression) ou les
 // téléphones (décodage). Un téléphone n'affiche que le podium, sa place,
@@ -126,6 +127,7 @@ export function phoneSettings(salon) {
 
 // Reprise après une coupure : de quoi rétablir l'écran du téléphone
 export function reconnectView(salon, player) {
+  /** @type {Record<string, unknown>} */
   const data = {
     username: player.username,
     token: player.token,

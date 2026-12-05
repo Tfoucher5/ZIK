@@ -1,3 +1,4 @@
+// @ts-check
 import { salonRooms } from "../../state.js";
 import { note } from "./journal.js";
 import { buildSessionPlaylist } from "./tracks.js";

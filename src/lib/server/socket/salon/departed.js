@@ -1,3 +1,4 @@
+// @ts-check
 // Joueurs partis (déconnectés plus longtemps que le délai de grâce) : ils
 // restent comptés dans la partie en cours et dans la soirée, rangés par jeton
 // dans salon.departed, et retrouvent leurs points s'ils reviennent.
