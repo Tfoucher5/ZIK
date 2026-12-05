@@ -8,6 +8,7 @@ import { knownVideo } from "./tracks.js";
 import { staff } from "./players.js";
 import { sources } from "../../services/music/sources.js";
 import { deezerIdOf } from "../../../shared/playlist/deezerId.js";
+import { now } from "./clock.js";
 
 // Ce que la TV joue pour un titre. Le 30/10, YouTube ne répondait plus et les
 // parties s'arrêtaient : le serveur n'appelle plus YouTube en partie, et sans
@@ -48,7 +49,7 @@ async function fetchPreview(track) {
 export async function previewUrl(track) {
   if (!sources().deezer) return null;
   const hit = previews.get(track);
-  if (hit && hit.exp > Date.now() && (!hit.url || validPreviewUrl(hit.url)))
+  if (hit && hit.exp > now() && (!hit.url || validPreviewUrl(hit.url)))
     return hit.url;
   let timer;
   const url = await Promise.race([
@@ -63,7 +64,7 @@ export async function previewUrl(track) {
   clearTimeout(timer);
   previews.set(track, {
     url,
-    exp: Date.now() + (url ? PREVIEW_TTL_MS : NO_PREVIEW_TTL_MS),
+    exp: now() + (url ? PREVIEW_TTL_MS : NO_PREVIEW_TTL_MS),
   });
   return url;
 }

@@ -8,6 +8,7 @@ import { safe } from "../safe.js";
 import { note, record } from "./journal.js";
 import { dropReclaimOf } from "./reclaim.js";
 import { admitWaiting, leaveQueue, quitQueue } from "./queue.js";
+import { now } from "./clock.js";
 
 // Large : un PC de bar qui se met en veille ou un onglet rechargé ne doit pas
 // fermer la soirée
@@ -29,7 +30,7 @@ export function scheduleDeparture(
 ) {
   const player = salon.players[username];
   player._disconnected = true;
-  player._offlineAt ??= Date.now();
+  player._offlineAt ??= now();
   player.socketId = null;
   clearTimeout(player._dcTimer);
   player._dcTimer = setTimeout(() => {

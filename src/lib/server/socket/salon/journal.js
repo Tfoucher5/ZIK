@@ -2,6 +2,7 @@
 import { randomUUID } from "node:crypto";
 import { enqueueJournal } from "../../services/journal/buffer.js";
 import { closeCallsOf } from "../../services/journal/calls.js";
+import { now, isoNow } from "./clock.js";
 
 // Ce qui se passe dans un salon. En base (salon.events, par lots) : chaque
 // événement numéroté, pour le dossier d'un appel et le rejeu ; journalId et
@@ -44,7 +45,7 @@ function push(salon, type, data, text = null) {
     salon_id: salon.journalId,
     salon_code: salon.code,
     seq: salon.journalSeq,
-    at: new Date().toISOString(),
+    at: isoNow(),
     type,
     text: text ? String(text).slice(0, 600) : null,
     data,
@@ -59,7 +60,7 @@ function push(salon, type, data, text = null) {
 export function record(salon, type, data = {}, text = null) {
   if (!salon) return;
   try {
-    if (allowed(salon, Date.now())) push(salon, type, data, text);
+    if (allowed(salon, now())) push(salon, type, data, text);
   } catch (e) {
     console.error("[journal]", e?.message ?? e);
   }
@@ -68,7 +69,7 @@ export function record(salon, type, data = {}, text = null) {
 export function note(salon, text) {
   record(salon, "note", {}, text);
   const j = (salon._journal ??= []);
-  j.unshift({ at: Date.now(), text });
+  j.unshift({ at: now(), text });
   if (j.length > MAX) j.length = MAX;
 }
 

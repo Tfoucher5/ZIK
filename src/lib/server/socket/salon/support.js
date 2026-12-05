@@ -6,6 +6,7 @@ import { adminSalon } from "./players.js";
 import { record } from "./journal.js";
 import { randomUUID } from "node:crypto";
 import { markCallAnswered, openCall } from "../../services/journal/calls.js";
+import { now } from "./clock.js";
 
 // Chat en direct entre l'organisateur d'un salon (régie ou écran TV) et
 // l'admin. Chaque appel ouvre un dossier (salon.calls) et tout l'échange va
@@ -60,14 +61,14 @@ function broadcast(salon) {
 
 function push(salon, from, text) {
   const s = thread(salon);
-  s.messages.push({ id: ++s.seq, from, text, at: Date.now() });
+  s.messages.push({ id: ++s.seq, from, text, at: now() });
   record(salon, "aide_message", { from }, text);
   if (s.messages.length > SUPPORT_MAX_MESSAGES)
     s.messages.splice(0, s.messages.length - SUPPORT_MAX_MESSAGES);
 }
 
 function newCall(salon, s, message) {
-  s.requestedAt = Date.now();
+  s.requestedAt = now();
   s.callId = randomUUID();
   record(salon, "appel", { callId: s.callId });
   // Admin déjà dans le chat : l'appel a sa réponse
@@ -137,7 +138,7 @@ export function closeSupport(code) {
   const s = salon.support;
   if (!s?.open) throw new Error("Aucune demande en cours sur ce salon.");
   s.open = false;
-  s.closedAt = Date.now();
+  s.closedAt = now();
   record(salon, "aide_fermee");
   broadcast(salon);
 }

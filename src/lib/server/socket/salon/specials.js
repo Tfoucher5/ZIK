@@ -1,5 +1,6 @@
 // @ts-check
 import { SPECIALS } from "../../../data/salonOptions.js";
+import { random } from "./clock.js";
 
 const KINDS = Object.keys(SPECIALS);
 
@@ -9,9 +10,7 @@ export function drawSpecial(salon) {
   const game = salon.game;
   if (!salon.pro || !salon.settings.specials) return null;
   if (game.currentRound < 2 || game.special) return null;
-  return Math.random() < 0.25
-    ? KINDS[Math.floor(Math.random() * KINDS.length)]
-    : null;
+  return random() < 0.25 ? KINDS[Math.floor(random() * KINDS.length)] : null;
 }
 
 export const roundMult = (game) => (game.special === "double" ? 2 : 1);

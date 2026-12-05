@@ -5,6 +5,7 @@ import { noteEvent } from "../../services/health/opsEvents.js";
 import { scheduleDeparture } from "./leave.js";
 import { nextRound, scheduleCleanup } from "./timers.js";
 import { refreshPro } from "./pro.js";
+import { now as nowMs } from "./clock.js";
 
 // Instantané d'un salon dans Postgres (salon.snapshots) : écrit à chaque
 // changement de phase, de joueurs ou de réglages et sur SIGTERM, relu quand un
@@ -181,7 +182,7 @@ const { closing, pending } = salonSnapshots;
 export function saveSnapshot(salon) {
   if (salonSnapshots.stopping || salon._closed) return Promise.resolve(null);
   const tracks = salon.game.fullPlaylist;
-  const now = Date.now();
+  const now = nowMs();
   if (
     salon._savedPlaylist !== tracks ||
     now - salon._playlistAt >= PLAYLIST_REFRESH_MS
@@ -261,7 +262,7 @@ export function purgeSnapshots() {
 // Deux écrans qui arrivent ensemble attendent la même lecture.
 export async function restoreSalon(code, io, socket) {
   const misses = (socket._restoreMisses ??= []);
-  const now = Date.now();
+  const now = nowMs();
   while (misses.length && now - misses[0] > MISS_WINDOW_MS) misses.shift();
   // « throttled » : on n'a pas regardé, ce n'est pas un salon fermé
   if (misses.length >= MAX_MISSES) return "throttled";

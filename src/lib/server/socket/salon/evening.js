@@ -14,6 +14,7 @@ import { emitSplit, phoneNight } from "./phoneView.js";
 import { bankNight } from "./departed.js";
 import { recordSalonGameEnd } from "./persist.js";
 import { PROTOCOL } from "../../../shared/protocol/salon.js";
+import { now } from "./clock.js";
 
 // Entre deux parties : entracte (pour tous), podium final de la soirée (Pro)
 // et QR en grand (TV et régie seulement)
@@ -104,7 +105,7 @@ export function registerEvening(socket, io) {
       if (!salon || !idle(salon)) return;
       const m = Math.round(Number(minutes));
       salon.intermission = {
-        until: m >= 1 && m <= 120 ? Date.now() + m * 60000 : null,
+        until: m >= 1 && m <= 120 ? now() + m * 60000 : null,
       };
       salon.finale = false;
       emitEvening(salon, io);
