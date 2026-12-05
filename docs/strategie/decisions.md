@@ -2,9 +2,13 @@
 
 Décisions du board (`/board`) et de Théo, la plus récente en haut. Chaque entrée garde son critère d'arrêt pour qu'on sache quand revenir dessus.
 
+## 05/12/2026 — yt-dlp gardé pour les clips
+
+**Décision de Théo** : yt-dlp reste en prod, seulement pour trouver les clips (recherche de la nuit et recherche de l'admin). Le son reste Deezer. Il trouvait encore 16 726 clips en 30 jours au 05/12 ; la note « bloqué à 100 % » était périmée. Le lot 7 (sortie de yt-dlp) est abandonné. Critère d'arrêt : YouTube le bloque pour de bon (plus de clip trouvé pendant une semaine).
+
 ## 05/12/2026 — Bac du disquaire : candidats du son préparés par Deezer seul
 
-**Décision de Théo** : la préparation de nuit des candidats du son (admin, poste « Choisir le son ») tourne sur le serveur, la nuit et hors soirée, avec Deezer seul. Plus aucun candidat YouTube préparé : yt-dlp sort de la prod (lot 7). Critère d'arrêt : trop de titres sans extrait Deezer pour remplir une soirée.
+**Décision de Théo** : la préparation de nuit des candidats du son (admin, poste « Choisir le son ») tourne sur le serveur, la nuit et hors soirée, avec Deezer seul. Plus aucun candidat YouTube préparé (yt-dlp reste pour les clips, voir plus haut). Critère d'arrêt : trop de titres sans extrait Deezer pour remplir une soirée.
 
 ## 05/12/2026 — Soirée Pro : pas d'invitation à organiser sur les téléphones
 
