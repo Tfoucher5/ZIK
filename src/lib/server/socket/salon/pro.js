@@ -13,7 +13,7 @@ export function grantPro(salon, io) {
   if (salon.pro) return false;
   salon.pro = true;
   // Soirée Pro : ses playlists ne se reprennent plus
-  if (salon.settings?.sharePlaylists) {
+  if (salon.settings) {
     salon.settings.sharePlaylists = false;
     syncShared(salon);
   }

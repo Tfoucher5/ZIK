@@ -17,10 +17,10 @@ vi.mock("../../../config.js", () => ({
           if (k === "maybeSingle") return async () => m.single;
           if (k === "then")
             return (ok, ko) => {
-              if (m.fail)
-                return Promise.reject(new Error("panne")).then(ok, ko);
               const r =
-                table === "custom_playlists" ? m.publics : { error: null };
+                table === "custom_playlists"
+                  ? m.publics
+                  : { error: m.fail ? { message: "panne" } : null };
               return Promise.resolve(r).then(ok, ko);
             };
           return (...a) => {
@@ -148,18 +148,37 @@ describe("tenue de la ligne partagée", () => {
     }
   });
 
-  it("jamais plus de 50 playlists, et une panne ne casse pas la soirée", async () => {
+  it("jamais plus de 50 playlists", async () => {
     const ids = Array.from({ length: 80 }, (_, i) => `p${i}`);
     await syncShared(
       salon({ settings: { sharePlaylists: true, playlistIds: ids } }),
     );
     const up = m.calls.find(([k]) => k === "upsert");
     expect(up[1].playlist_ids).toHaveLength(50);
+  });
+
+  it("base en erreur : journalisée, la soirée continue", async () => {
     m.fail = true;
     const err = vi.spyOn(console, "error").mockImplementation(() => {});
-    await expect(syncShared(salon())).resolves.toBeUndefined();
-    expect(err).toHaveBeenCalled();
+    await syncShared(salon());
+    await syncShared(salon({ pro: true }));
+    expect(err.mock.calls.map((c) => c[0])).toEqual([
+      "[salon] partage des playlists (écriture):",
+      "[salon] partage des playlists (purge):",
+      "[salon] partage des playlists (retrait):",
+    ]);
     err.mockRestore();
+  });
+
+  it("Oui puis Non rapprochés : écritures dans l'ordre, ligne retirée à la fin", async () => {
+    const s = salon();
+    const a = syncShared(s, NOW);
+    s.settings.sharePlaylists = false;
+    await Promise.all([a, syncShared(s, NOW)]);
+    const ordre = m.calls.filter(([k]) => k === "upsert" || k === "eq");
+    // Chaque écriture lit le dernier choix : la première aussi retire
+    expect(ordre.map(([k]) => k)).toEqual(["eq", "eq"]);
+    expect(m.calls.some(([k]) => k === "upsert")).toBe(false);
   });
 });
 

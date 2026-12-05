@@ -4,8 +4,8 @@ import { salonRooms } from "../../state.js";
 // Arrivée « Après ta partie » (/salon?depuis=<code>) : les playlists publiques
 // que l'hôte d'une soirée gratuite laisse reprendre, sinon rien. Jamais le nom
 // de l'hôte ni du lieu : seulement des identifiants de playlists.
-// salon.shared_playlists garde le dernier choix de l'hôte 24 h après la
-// fermeture de la soirée.
+// salon.shared_playlists garde le dernier choix de l'hôte, lu pendant 24 h
+// après son dernier changement (la soirée peut être fermée entre-temps).
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const CODE = /^[A-Z0-9]{6}$/;
@@ -18,25 +18,37 @@ function offered(salon) {
   return [].concat(salon.settings.playlistIds ?? []).slice(0, MAX);
 }
 
-/** Tient la ligne du salon à jour : écrite si l'hôte partage, retirée sinon. */
-export async function syncShared(salon, now = Date.now()) {
+async function write(salon, now) {
   const ids = offered(salon);
-  try {
-    if (!ids.length) {
-      await table().delete().eq("salon_code", salon.code);
-      return;
-    }
-    await table().upsert({
-      salon_code: salon.code,
-      playlist_ids: ids,
-      updated_at: new Date(now).toISOString(),
-    });
-    await table()
-      .delete()
-      .lt("updated_at", new Date(now - DAY_MS).toISOString());
-  } catch (e) {
-    console.error("[salon] partage des playlists:", e.message);
+  const fail = (what, error) =>
+    error &&
+    console.error(`[salon] partage des playlists (${what}):`, error.message);
+  if (!ids.length) {
+    const { error } = await table().delete().eq("salon_code", salon.code);
+    return fail("retrait", error);
   }
+  const up = await table().upsert({
+    salon_code: salon.code,
+    playlist_ids: ids,
+    updated_at: new Date(now).toISOString(),
+  });
+  fail("écriture", up.error);
+  const old = await table()
+    .delete()
+    .lt("updated_at", new Date(now - DAY_MS).toISOString());
+  fail("purge", old.error);
+}
+
+/**
+ * Tient la ligne du salon à jour : écrite si l'hôte partage, retirée sinon.
+ * Les écritures d'un même salon passent l'une après l'autre, chacune avec le
+ * dernier choix de l'hôte : un Oui puis Non rapproché finit bien retiré.
+ */
+export function syncShared(salon, now = Date.now()) {
+  salon._shareSync = (salon._shareSync ?? Promise.resolve())
+    .then(() => write(salon, now))
+    .catch((e) => console.error("[salon] partage des playlists:", e.message));
+  return salon._shareSync;
 }
 
 async function publicOnly(ids) {
