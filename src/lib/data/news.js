@@ -5,6 +5,20 @@
 
 export const NEWS = [
   {
+    date: "2026-12-05",
+    version: "3.37.0",
+    tag: "Amélioration",
+    title: "Des écrans qui restent allumés toute la soirée",
+    summary:
+      "ZIK Soirée : la TV, la régie et les téléphones ne se mettent plus en veille pendant la soirée.",
+    items: [
+      "La TV, la régie et les téléphones des joueurs restent allumés tant qu'ils sont dans la soirée, même sans toucher l'écran.",
+      "Sur iPhone, revenir sur la page de la soirée après être passé ailleurs remet le joueur à sa place, avec son score.",
+      "Une pause demandée pendant la recherche de la musique tient vraiment : la manche attend la reprise.",
+      "« Revanche » lancée depuis le récap d'une partie interrompue compte bien cette partie dans le classement de la soirée.",
+    ],
+  },
+  {
     date: "2026-11-24",
     version: "3.35.0",
     tag: "Nouveauté",
