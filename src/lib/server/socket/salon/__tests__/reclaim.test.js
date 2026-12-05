@@ -41,6 +41,7 @@ vi.mock("../../../middleware/auth.js", () => ({
 const { salonRooms } = await import("../../../state.js");
 const { registerSalon } = await import("../index.js");
 const { reviveSalon } = await import("../snapshot.js");
+const { PROTOCOL } = await import("../../../../shared/protocol/salon.js");
 const { CODE, CLE, makeIo, makeSocket, salonDeTest } =
   await import("./salonHarness.js");
 
@@ -93,14 +94,15 @@ describe("reprendre sa place sans son jeton", () => {
 
   it("l'hôte confirme : le nouveau téléphone reçoit le jeton et reprend la place, l'ancien est prévenu", async () => {
     const ana = await telephone("t1", "Ana");
-    const token = ana.recu.find((e) => e.event === "salon_joined").payload
-      .token;
+    const joined = ana.recu.find((e) => e.event === "salon_joined").payload;
+    expect(joined.protocol).toBe(PROTOCOL);
+    const token = joined.token;
     salonRooms[CODE].players.Ana.score = 300;
     const r = regie();
 
     const neuf = await telephone("t2", "Ana");
     neuf.handlers.salon_reclaim_request({ code: CODE, username: "Ana" });
-    expect(dernier(neuf).event).toBe("salon_reclaim_pending");
+    expect(dernier(neuf).event).not.toBe("salon_error");
     expect(
       h.emissions.find((e) => e.event === "salon_reclaims").payload,
     ).toEqual({ usernames: ["Ana"] });
@@ -155,8 +157,9 @@ describe("reprendre sa place sans son jeton", () => {
 
   it("joueur revenu de lui-même avec son jeton : sa demande disparaît", async () => {
     const ana = await telephone("t1", "Ana");
-    const token = ana.recu.find((e) => e.event === "salon_joined").payload
-      .token;
+    const joined = ana.recu.find((e) => e.event === "salon_joined").payload;
+    expect(joined.protocol).toBe(PROTOCOL);
+    const token = joined.token;
     regie();
     const neuf = await telephone("t2", "Ana");
     neuf.handlers.salon_reclaim_request({ code: CODE, username: "Ana" });

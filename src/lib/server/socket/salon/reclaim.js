@@ -76,7 +76,6 @@ export function registerReclaim(socket, io) {
       (salon._reclaims ??= {})[username] = socket.id;
       socket.reclaimFor = { code, username };
       note(salon, `${username} demande à reprendre sa place`);
-      socket.emit("salon_reclaim_pending", { username });
       sendPending(salon, io);
     },
   );
