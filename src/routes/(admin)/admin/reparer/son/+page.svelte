@@ -1,7 +1,7 @@
 <script>
   import PageHeader from '#lib/components/admin/PageHeader.svelte';
   import SoundDesk from '#lib/components/admin/son/SoundDesk.svelte';
-  import { DESK_FILES } from '#lib/shared/admin/soundDesk.js';
+  import { DESK_FILES, DESK_PAGE } from '#lib/shared/admin/soundDesk.js';
 
   let { data } = $props();
   const fmt = (n) => Number(n ?? 0).toLocaleString('fr-FR');
@@ -15,10 +15,10 @@
     {/each}
   </nav>
   {#if data.error}
-    <p class="a-err" role="alert">Chargement impossible. Réessaie.</p>
+    <p class="a-err" role="alert">Chargement impossible. <a class="a-btn" href="?f={data.file}" data-sveltekit-reload>Réessayer</a></p>
   {:else}
-    {#key data.file}
-      <SoundDesk tracks={data.tracks} />
+    {#key data.tracks}
+      <SoundDesk tracks={data.tracks} more={DESK_PAGE} />
     {/key}
   {/if}
 </div>

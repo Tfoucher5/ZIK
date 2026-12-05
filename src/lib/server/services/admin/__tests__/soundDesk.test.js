@@ -1,7 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-// Client simulé : chaque requête est notée (table, opération, filtres, valeur)
-// et rend la réponse prévue pour « table:opération ».
 const m = vi.hoisted(() => ({
   log: [],
   res: {},
@@ -10,46 +8,16 @@ const m = vi.hoisted(() => ({
   audit: vi.fn(),
 }));
 
-vi.mock("../../../config.js", () => {
-  const query = (table) => {
-    const q = { table, op: "select", filters: [], value: null };
-    const answer = () => {
-      m.log.push(q);
-      const r = m.res[`${table}:${q.op}`];
-      return typeof r === "function"
-        ? r(q)
-        : (r ?? { data: null, error: null });
-    };
-    for (const f of ["eq", "neq", "in"])
-      q[f] = (...a) => (q.filters.push([f, ...a]), q);
-    q.select = () => q;
-    q.update = (v) => ((q.op = "update"), (q.value = v), q);
-    q.maybeSingle = async () => answer();
-    q.then = (ok, ko) => Promise.resolve(answer()).then(ok, ko);
-    return q;
-  };
-  return {
-    getAdminClient: () => ({
-      schema: () => ({
-        from: query,
-        rpc: (name, args) => {
-          m.rpc.push([name, args]);
-          const r = m.res[`rpc:${name}`] ?? { data: [], error: null };
-          return name === "sound_desk_counts"
-            ? { maybeSingle: async () => r }
-            : Promise.resolve(r);
-        },
-      }),
-    }),
-  };
-});
+vi.mock("../../../config.js", async () =>
+  (await import("./fakeSoundDb.js")).fakeSoundDb(m),
+);
 vi.mock("../../../middleware/auth.js", () => ({ logAdminAction: m.audit }));
 vi.mock("../../music/deezer.js", () => ({
   fetchDeezerTrackPreview: m.preview,
   parseExpFromUrl: (u) => Number(/exp=(\d+)/.exec(u)?.[1]) || null,
 }));
 
-const { deskPage, chooseSound, skipSound, undoSound, freshPreview } =
+const { deskPage, chooseSound, skipSound, freshPreview } =
   await import("../soundDesk.js");
 
 const T = "00000000-0000-4000-8000-000000000001";
@@ -67,7 +35,11 @@ const before = {
 };
 const ops = () => m.log.map((q) => `${q.table}:${q.op}`);
 
+// Dix minutes entre deux tests : le cache des liens d'extrait est vidé
+let clock = Date.parse("2026-12-05T20:00:00Z");
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime((clock += 10 * 60 * 1000));
   m.log = [];
   m.rpc = [];
   m.res = {
@@ -116,6 +88,18 @@ describe("files du poste", () => {
     expect(m.preview).not.toHaveBeenCalled();
     expect(await freshPreview("42")).toMatch(/42\.mp3/);
   });
+
+  it("extrait gardé 5 min, absence 30 s : un appel Deezer", async () => {
+    await freshPreview("42");
+    await freshPreview("42");
+    m.preview.mockResolvedValue(null);
+    expect(await freshPreview("43")).toBeNull();
+    expect(await freshPreview("43")).toBeNull();
+    expect(m.preview).toHaveBeenCalledTimes(2);
+    vi.setSystemTime((clock += 31_000));
+    await freshPreview("43");
+    expect(m.preview).toHaveBeenCalledTimes(3);
+  });
 });
 
 describe("valider un candidat", () => {
@@ -139,8 +123,9 @@ describe("valider un candidat", () => {
     expect(m.log[4].filters).toContainEqual(["in", "kind", ["video", "audio"]]);
     expect(r).toMatchObject({ title: "Tchikita", dropVideo: false });
     expect(r.undo).toMatchObject({ trackId: T, issueIds: [7] });
-    expect(r.undo.before).not.toHaveProperty("title");
-    expect(r.undo.before.youtube_id).toBe("yt1");
+    expect(Object.keys(r.undo.before)).toEqual(Object.keys(patch));
+    expect(r.undo.after).toEqual(patch);
+    expect(r.undo.before.deezer_id).toBeNull();
     expect(m.audit).toHaveBeenCalledWith("adm", "sound_choose", T, "track", {
       deezer_id: "42",
       dropVideo: false,
@@ -158,7 +143,9 @@ describe("valider un candidat", () => {
       youtube_id: null,
       video_cache_id: null,
       video_refused_id: "yt1",
+      video_cache_duration: null,
     });
+    expect(r.undo.before.youtube_id).toBe("yt1");
   });
 
   it("entrées hostiles : refusées sans requête", async () => {
@@ -229,71 +216,5 @@ describe("ignorer", () => {
   it("erreur sur les signalements : remontée", async () => {
     m.res["track_issues:update"] = { data: null, error: { message: "panne" } };
     await expect(skipSound("adm", { trackId: T })).rejects.toThrow("panne");
-  });
-});
-
-describe("annuler", () => {
-  const snap = { ...before };
-  delete snap.title;
-
-  it("remet les champs et rouvre les signalements", async () => {
-    m.res["track_issues:update"] = { data: null, error: null };
-    expect(
-      await undoSound("adm", { trackId: T, before: snap, issueIds: [7, 8] }),
-    ).toEqual({ ok: true });
-    expect(m.log[0].value).toEqual(snap);
-    expect(m.log[1].value).toEqual({ status: "open", resolved_at: null });
-    expect(m.log[1].filters).toEqual([
-      ["eq", "id", 7],
-      ["eq", "track_id", T],
-      ["neq", "status", "open"],
-    ]);
-    expect(m.audit).toHaveBeenCalledWith("adm", "sound_undo", T, "track", {
-      reopened: 2,
-    });
-  });
-
-  it("champ en trop ignoré : seuls les champs du son sont remis", async () => {
-    await undoSound("adm", {
-      trackId: T,
-      before: { ...snap, title: "x", role: "admin" },
-    });
-    expect(m.log[0].value).toEqual(snap);
-  });
-
-  it("signalement du même type déjà rouvert : sans erreur", async () => {
-    m.res["track_issues:update"] = { data: null, error: { code: "23505" } };
-    expect(
-      await undoSound("adm", { trackId: T, before: snap, issueIds: [7] }),
-    ).toEqual({ ok: true });
-    expect(m.audit.mock.calls[0][4]).toEqual({ reopened: 0 });
-  });
-
-  it("autre erreur : remontée", async () => {
-    m.res["track_issues:update"] = {
-      data: null,
-      error: { code: "XX", message: "panne" },
-    };
-    await expect(
-      undoSound("adm", { trackId: T, before: snap, issueIds: [7] }),
-    ).rejects.toThrow("panne");
-  });
-
-  it("entrées hostiles : refusées sans requête", async () => {
-    for (const body of [
-      { trackId: T },
-      { trackId: T, before: null },
-      { trackId: T, before: { ...snap, youtube_id: 5 } },
-      { trackId: T, before: { ...snap, youtube_id: "x".repeat(2001) } },
-      { trackId: T, before: snap, issueIds: "7" },
-      { trackId: T, before: snap, issueIds: [-1] },
-      { trackId: T, before: snap, issueIds: ["7"] },
-      { trackId: T, before: snap, issueIds: Array(21).fill(1) },
-      { trackId: "x", before: snap },
-    ])
-      expect(await undoSound("adm", body)).toEqual({
-        error: "Annulation impossible.",
-      });
-    expect(m.log).toEqual([]);
   });
 });

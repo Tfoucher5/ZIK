@@ -3,33 +3,19 @@
   import { Desk } from './desk.svelte.js';
   import CandidateRow from './CandidateRow.svelte';
   import DeskKeys from './DeskKeys.svelte';
+  import { deskKey } from './deskKeys.js';
+  import { invalidateAll } from '$app/navigation';
   import { currentSound, issueText } from '#lib/shared/admin/soundDesk.js';
 
   /** Poste « Choisir le son » sur une file : un titre à la fois, au clavier. */
-  let { tracks } = $props();
+  let { tracks, more = 50 } = $props();
   // svelte-ignore state_referenced_locally
   const desk = new Desk(tracks);
   const t = $derived(desk.current);
   const pct = $derived(desk.total ? Math.round((100 * desk.done) / desk.total) : 0);
 
-  const typing = (el) => el?.closest?.('input, textarea, select, [contenteditable="true"]');
-
   function onkey(e) {
-    if (typing(e.target) || e.altKey || e.metaKey) return;
-    if (e.ctrlKey) {
-      if (e.key.toLowerCase() === 'z') { e.preventDefault(); desk.undo(); }
-      return;
-    }
-    const k = e.key.toLowerCase();
-    if (/^[1-6]$/.test(k)) desk.select(Number(k) - 1);
-    else if (k === ' ') desk.toggle();
-    else if (k === 'enter' && e.target?.tagName !== 'BUTTON') desk.choose();
-    else if (k === 's') desk.skip();
-    else if (k === 'i') desk.ignore();
-    else if (k === 'arrowdown') desk.move(1);
-    else if (k === 'arrowup') desk.move(-1);
-    else return;
-    e.preventDefault();
+    if (deskKey(e, desk)) e.preventDefault();
   }
 
   onMount(() => {
@@ -50,8 +36,13 @@
     <div class="work">
       {#if !t}
         <div class="a-card empty">
-          <p class="big">Tout est fait dans cette file.</p>
-          <a class="a-btn" href="/admin/tracks?f=nosound">Voir les titres sans son</a>
+          {#if desk.total >= more}
+            <p class="big">{desk.done} titres traités.</p>
+            <button class="a-btn primary" type="button" onclick={() => invalidateAll()}>Charger la suite</button>
+          {:else}
+            <p class="big">Tout est fait dans cette file.</p>
+            <a class="a-btn" href="/admin/tracks?f=nosound">Voir les titres sans son</a>
+          {/if}
         </div>
       {:else}
         <header class="a-card head">
@@ -67,7 +58,7 @@
         </header>
 
         {#if desk.error}<p class="a-err" role="alert">{desk.error}</p>{/if}
-        {#if desk.audioErr}<p class="a-err" role="alert">{desk.audioErr} <button class="a-btn small" type="button" onclick={() => desk.move(1)}>Candidat suivant</button></p>{/if}
+        {#if desk.audioErr}<p class="a-err" role="alert">{desk.audioErr} <button class="a-btn" type="button" onclick={() => desk.move(1)}>Candidat suivant</button></p>{/if}
 
         {#if desk.candidates.length}
           <div class="list">
@@ -78,7 +69,7 @@
         {:else}
           <div class="a-card empty">
             <p>Rien trouvé sur Deezer pour « {t.title} » de {t.artist}.</p>
-            <p class="a-muted small">Ignore-le pour l'instant : il sera cherché à nouveau dans 30 jours.</p>
+            <p class="a-muted">Ignore-le pour l'instant : il sera cherché à nouveau à la prochaine préparation, dans 30 jours au plus.</p>
           </div>
         {/if}
       {/if}

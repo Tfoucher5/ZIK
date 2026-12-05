@@ -1,5 +1,7 @@
 // Textes du poste « Choisir le son », partagés par l'écran et ses tests
 
+export const DESK_PAGE = 50;
+
 export const DESK_FILES = [
   ["reported", "Signalés"],
   ["nosound", "Pas de son"],
@@ -28,5 +30,5 @@ export function issueText(issues) {
   if (!issues?.length) return "";
   const n = issues.reduce((s, i) => s + (i.count ?? 1), 0);
   const note = issues.find((i) => i.note)?.note;
-  return `Signalé ×${n} en soirée${note ? ` : « ${note} »` : ""}.`;
+  return `Signalé ×${n}${note ? ` : « ${note} »` : ""}.`;
 }

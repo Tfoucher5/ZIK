@@ -4,7 +4,7 @@
     <dt><kbd>1</kbd>…<kbd>6</kbd></dt><dd>choisir et écouter</dd>
     <dt><kbd>Espace</kbd></dt><dd>écouter depuis 0:00, arrêter</dd>
     <dt><kbd>↵</kbd></dt><dd>valider et suivant</dd>
-    <dt><kbd>S</kbd> <kbd>I</kbd></dt><dd>passer, ignorer 30 jours</dd>
+    <dt><kbd>S</kbd> <kbd>I</kbd></dt><dd>passer, ignorer jusqu'à la prochaine recherche</dd>
     <dt><kbd>Ctrl</kbd> <kbd>Z</kbd></dt><dd>annuler le dernier</dd>
   </dl>
 </section>

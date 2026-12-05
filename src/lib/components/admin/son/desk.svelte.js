@@ -2,15 +2,19 @@
 // les choix de la session (annulables). L'extrait part toujours de 0.
 
 const URL_TTL_MS = 5 * 60 * 1000;
+const NO_URL_TTL_MS = 30 * 1000;
+const LOST = "Connexion perdue.";
 
 async function call(body) {
   const r = await fetch("/api/admin/son", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
+  }).catch(() => {
+    throw new Error(LOST);
   });
   const d = await r.json().catch(() => ({}));
-  if (!r.ok || d.error) throw new Error(d.error || "Connexion perdue.");
+  if (!r.ok || d.error) throw new Error(d.error || LOST);
   return d;
 }
 
@@ -26,6 +30,7 @@ export class Desk {
   total = 0;
   #urls = Object.create(null);
   #audio = null;
+  #playing = 0;
 
   constructor(tracks, { makeAudio = (url) => new Audio(url) } = {}) {
     this.queue = tracks.map((t) => ({ ...t }));
@@ -39,11 +44,12 @@ export class Desk {
 
   async url(deezerId) {
     const hit = this.#urls[deezerId];
-    if (hit && hit.at > Date.now() - URL_TTL_MS) return hit.url;
+    if (hit && hit.until > Date.now()) return hit.url;
     const r = await fetch(`/api/admin/son?id=${encodeURIComponent(deezerId)}`);
     const d = await r.json().catch(() => ({}));
     const url = r.ok ? (d.url ?? null) : null;
-    if (url) this.#urls[deezerId] = { url, at: Date.now() };
+    const ttl = url ? URL_TTL_MS : NO_URL_TTL_MS;
+    this.#urls[deezerId] = { url, until: Date.now() + ttl };
     return url;
   }
 
@@ -56,6 +62,7 @@ export class Desk {
   }
 
   stop() {
+    this.#playing++;
     this.#audio?.pause();
     this.#audio = null;
     this.playing = false;
@@ -64,10 +71,12 @@ export class Desk {
   async play() {
     const c = this.candidate;
     this.stop();
+    const turn = this.#playing;
     this.audioErr = "";
     if (!c) return;
     const url = await this.url(c.deezer_id).catch(() => null);
-    if (c !== this.candidate) return;
+    // Une autre écoute a été demandée pendant l'attente du lien
+    if (turn !== this.#playing) return;
     if (!url) {
       this.audioErr = "Deezer ne donne plus l'extrait de ce candidat.";
       return;
@@ -93,7 +102,10 @@ export class Desk {
 
   move(step) {
     const n = this.candidates.length;
-    if (n) this.selected = (this.selected + step + n) % n;
+    if (!n) return;
+    this.stop();
+    this.audioErr = "";
+    this.selected = (this.selected + step + n) % n;
   }
 
   #reset() {
@@ -106,6 +118,7 @@ export class Desk {
 
   /** Passer : le titre va en fin de file, rien n'est enregistré. */
   skip() {
+    if (this.busy) return;
     if (this.queue.length > 1) this.queue.push(this.queue.shift());
     this.#reset();
   }
@@ -119,7 +132,7 @@ export class Desk {
       const r = await call({ ...body, trackId: track.id });
       this.session.unshift({ track, text: text(r), undo: r.undo });
       this.done++;
-      this.queue.shift();
+      this.queue = this.queue.filter((t) => t !== track);
       this.#reset();
     } catch (e) {
       this.error = `« ${track.title} » n'est pas enregistré : ${e.message}`;

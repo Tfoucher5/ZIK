@@ -33,7 +33,7 @@ describe("textes du poste du son", () => {
         { count: 2, note: null },
         { count: 1, note: "pas la bonne chanson" },
       ]),
-    ).toBe("Signalé ×3 en soirée : « pas la bonne chanson ».");
-    expect(issueText([{ count: 1 }])).toBe("Signalé ×1 en soirée.");
+    ).toBe("Signalé ×3 : « pas la bonne chanson ».");
+    expect(issueText([{ count: 1 }])).toBe("Signalé ×1.");
   });
 });

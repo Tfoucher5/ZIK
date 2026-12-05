@@ -186,6 +186,47 @@ describe("poste du son", () => {
     expect(posts).toEqual([]);
   });
 
+  it("deux écoutes avant l'arrivée du lien : un seul son", async () => {
+    const d = desk();
+    const a = d.select(0);
+    const b = d.select(0);
+    await Promise.all([a, b]);
+    expect(audios).toHaveLength(1);
+  });
+
+  it("extrait mort gardé 30 s : une seule demande", async () => {
+    const d = desk([track("a", [cand("dead")])]);
+    await d.play();
+    await d.play();
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+
+  it("changer de candidat efface le message d'extrait mort", async () => {
+    const d = desk([track("a", [cand("dead"), cand("2")])]);
+    await d.play();
+    d.move(1);
+    expect(d.audioErr).toBe("");
+  });
+
+  it("réseau coupé : message en français", async () => {
+    fetch.mockImplementation(() =>
+      Promise.reject(new TypeError("Failed to fetch")),
+    );
+    const d = desk();
+    await d.choose();
+    expect(d.error).toBe(
+      "« Titre a » n'est pas enregistré : Connexion perdue.",
+    );
+  });
+
+  it("passer pendant un enregistrement : sans effet, aucun titre perdu", async () => {
+    const d = desk();
+    const saving = d.choose();
+    d.skip();
+    await saving;
+    expect(d.queue.map((t) => t.id)).toEqual(["b", "c"]);
+  });
+
   it("précharge le premier extrait des deux prochains titres", async () => {
     const d = desk();
     d.prefetch();
