@@ -2,6 +2,7 @@ import { getAdminClient } from "../../config.js";
 import { getMaintenance } from "../../maintenance.js";
 import { openSupportCount } from "../../socket/salon/support.js";
 import { estEcranSalon } from "../health/clientCrash.js";
+import { unansweredCount } from "../journal/dossiers.js";
 
 const DAY = 24 * 3600_000;
 
@@ -32,7 +33,7 @@ export async function getTodo() {
   const head = { count: "exact", head: true };
   const weekAgo = new Date(Date.now() - 7 * DAY).toISOString();
 
-  const [pastDue, issues, reports, replies, limit, maintenance] =
+  const [pastDue, issues, reports, replies, limit, maintenance, missed] =
     await Promise.all([
       count(
         sb
@@ -72,6 +73,7 @@ export async function getTodo() {
         .gte("started_at", weekAgo)
         .then(({ data }) => (data ?? []).reduce((n, g) => n + g.limit_hits, 0)),
       getMaintenance(),
+      unansweredCount().catch(() => 0),
     ]);
 
   const jour = (globalThis.__zik_errorLog ?? []).filter(
@@ -90,6 +92,14 @@ export async function getTodo() {
       label: `${calls} salon${calls > 1 ? "s appellent" : " appelle"} un admin`,
       action: "Répondre",
       href: "/admin/salons",
+    },
+    missed && {
+      key: "missed_calls",
+      tone: "bad",
+      n: missed,
+      label: `${missed} appel${missed > 1 ? "s" : ""} de salon sans réponse`,
+      action: "Enquêter",
+      href: "/admin/appels",
     },
     maintenance?.enabled && {
       key: "maintenance",

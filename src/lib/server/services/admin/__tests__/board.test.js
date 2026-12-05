@@ -61,6 +61,7 @@ describe("à faire", () => {
       track_issues: 1,
       reports: 3,
       prospect_replies: 1,
+      calls: 2,
     };
     for (const [t, count] of Object.entries(counts))
       rows[t] = () => ({ count });
@@ -77,6 +78,7 @@ describe("à faire", () => {
     expect(issues).toBe(1);
     expect(items.map((i) => i.key)).toEqual([
       "calls",
+      "missed_calls",
       "maintenance",
       "past_due",
       "replies",
@@ -88,6 +90,11 @@ describe("à faire", () => {
     ]);
     const label = Object.fromEntries(items.map((i) => [i.key, i.label]));
     expect(label.calls).toBe("1 salon appelle un admin");
+    expect(label.missed_calls).toBe("2 appels de salon sans réponse");
+    const missed = m.db.of("calls")[0];
+    expect(missed.schema).toBe("salon");
+    expect(missed.has("eq", "status", "a_traiter")).toBe(true);
+    expect(missed.has("is", "answered_at", null)).toBe(true);
     expect(label.past_due).toBe("2 abonnés Pro en échec de paiement");
     expect(label.replies).toBe("1 prospect intéressé attend ta réponse");
     expect(label.errors).toBe("1 erreur serveur depuis 24 h");

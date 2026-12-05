@@ -1,0 +1,51 @@
+<script>
+  import { clock } from '#lib/shared/admin/stats-utils.js';
+  import { FEED_FILTERS, feedLine, inFilter } from '#lib/shared/admin/dossierFeed.js';
+
+  /** Fil autour de l'appel, filtrable, et export du dossier pour un test. */
+  let { events, callSeq, exportHref } = $props();
+
+  let filter = $state('tout');
+  const lines = $derived(events.map((e) => ({ e, l: feedLine(e) })));
+  const shown = $derived(lines.filter(({ l }) => inFilter(l, filter)));
+</script>
+
+<section class="a-card">
+  <div class="head">
+    <h3 class="a-h2">Fil autour de l'appel</h3>
+    <div class="a-chips" role="group" aria-label="Filtre du fil">
+      {#each FEED_FILTERS as [k, label] (k)}
+        <button class="a-chip" aria-pressed={filter === k} onclick={() => (filter = k)}>{label}</button>
+      {/each}
+    </div>
+  </div>
+  {#if shown.length}
+    <ol>
+      {#each shown as { e, l } (e.seq)}
+        <li class:call={e.seq === callSeq} class={l.tone}>
+          <span class="t">{clock(e.t, true)}</span><span class="n">{e.seq}</span>
+          <span class="w">{#if l.who}<b>{l.who}</b>{' '}{/if}<span class="v">{l.what}</span></span>
+        </li>
+      {/each}
+    </ol>
+  {:else}
+    <p class="a-muted">Rien dans ce filtre.</p>
+  {/if}
+  <div class="a-btns">
+    <a class="a-btn" href={exportHref} download>Exporter pour un test</a>
+  </div>
+</section>
+
+<style>
+  .head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .head h3 { margin: 0; }
+  ol { list-style: none; margin: 10px 0 14px; padding: 0; max-height: 480px; overflow-y: auto; }
+  li { display: grid; grid-template-columns: auto auto 1fr; gap: 10px; padding: 7px 6px; border-bottom: 1px solid var(--a-line); font-size: 0.9rem; }
+  .t, .n { font-family: ui-monospace, monospace; color: var(--a-dim); font-size: 0.8rem; }
+  .w { overflow-wrap: anywhere; }
+  b { color: var(--a-fg); }
+  .warn .v { color: var(--a-warn); }
+  .bad .v { color: var(--a-bad); }
+  .good .v, .info .v { color: var(--a-cyan); }
+  li.call { border: 1px solid var(--a-accent); border-radius: 8px; background: var(--a-accent-soft); }
+</style>
