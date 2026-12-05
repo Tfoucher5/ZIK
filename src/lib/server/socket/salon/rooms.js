@@ -13,6 +13,7 @@ import { saveSnapshot } from "./snapshot.js";
 import { armNext, scheduleCleanup } from "./timers.js";
 import { track } from "../../services/analytics/track.js";
 import { syncShared } from "../../services/rooms/sharedPlaylists.js";
+import { now, random } from "./clock.js";
 
 const TROP_COURTES =
   "Ces playlists sont introuvables ou trop courtes : il faut au moins 3 titres au total.";
@@ -23,7 +24,7 @@ function generateCode() {
   do {
     code = Array.from(
       { length: 6 },
-      () => chars[Math.floor(Math.random() * chars.length)],
+      () => chars[Math.floor(random() * chars.length)],
     ).join("");
   } while (salonRooms[code]);
   return code;
@@ -78,7 +79,7 @@ export async function createSalonRoom({
     pro,
     hostUserId,
     origin,
-    createdAt: Date.now(),
+    createdAt: now(),
     _hostDcTimer: null,
     _cleanupTimer: null,
     settings: { ...s, playlistIds },

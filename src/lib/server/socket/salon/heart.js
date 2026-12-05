@@ -1,6 +1,7 @@
 // @ts-check
 import { salonRooms, salonJournal, healthProbes } from "../../state.js";
 import { salonLiveState } from "./admin.js";
+import { now as nowMs } from "./clock.js";
 
 // /admin/coeur : ce qui se passe dans un salon, là, maintenant. Lecture seule,
 // jamais le titre ni la réponse en cours (la page peut circuler en capture).
@@ -75,7 +76,7 @@ const TITLE_NOTE = /^(Titre injouable passé) :.*$/s;
 const safeText = (r) =>
   r.type === "note" && r.text ? r.text.replace(TITLE_NOTE, "$1") : r.text;
 
-export function salonHeart(code, now = Date.now()) {
+export function salonHeart(code, now = nowMs()) {
   const live = code && salonLiveState(code);
   if (!live) return null;
   const salon = salonRooms[code];

@@ -12,6 +12,7 @@ import {
   getVideoSettings,
   pickStart,
 } from "../../services/music/trackIssues.js";
+import { now, random, isoNow } from "./clock.js";
 
 const SETTINGS_WAIT_MS = 2000;
 
@@ -82,7 +83,7 @@ export function forgetVideo(track) {
       video_cache_duration: null,
       video_cache_at: null,
       video_refused_id: refused,
-      video_search_at: new Date().toISOString(),
+      video_search_at: isoNow(),
     })
     .eq("id", track.id)
     .then(
@@ -95,7 +96,7 @@ export function forgetVideo(track) {
 
 function shuffle(arr) {
   for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(random() * (i + 1));
     [arr[i], arr[j]] = [arr[j], arr[i]];
   }
   return arr;
@@ -188,7 +189,7 @@ export function resumeMedia(game) {
   if (game.phase !== "round" || !v?.id || game.videoOutage) return null;
   if (game.special === "flash" && game.timerActive) return null;
   if (v.audio) return { audioUrl: v.id };
-  const left = game.paused ? game.remainingMs : game.endsAt - Date.now();
+  const left = game.paused ? game.remainingMs : game.endsAt - now();
   const played =
     game.timerActive && Number.isFinite(left)
       ? Math.max(0, (game.timerMax ?? 0) * 1000 - left)

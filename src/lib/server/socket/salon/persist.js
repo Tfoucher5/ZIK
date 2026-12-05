@@ -3,6 +3,7 @@ import { getAdminClient } from "../../config.js";
 import { gamePlayers } from "./departed.js";
 import { roundsTotal } from "./session.js";
 import { track } from "../../services/analytics/track.js";
+import { isoNow } from "./clock.js";
 
 // Une partie salon n'a pas de ligne game_players : les invités n'ont pas de
 // compte et le salon ne doit pas compter dans les classements. La partie, son
@@ -71,7 +72,7 @@ export function recordSalonGameEnd(salon) {
     .schema("play")
     .from("games")
     .update({
-      ended_at: new Date().toISOString(),
+      ended_at: isoNow(),
       player_count: gamePlayers(salon).length,
       limit_hits: limitHits,
       rounds_played: salon.game.history.length,

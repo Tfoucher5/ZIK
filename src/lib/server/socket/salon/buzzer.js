@@ -7,6 +7,7 @@ import { departed } from "./departed.js";
 import { roundMult } from "./specials.js";
 import { clearPause, pauseGame, resumeGame } from "./timers.js";
 import { bool, safe } from "../safe.js";
+import { now } from "./clock.js";
 
 // Mode buzzer (ZIK Pro) : le premier qui buzze coupe la musique, répond à
 // voix haute, et l'animateur valide ou non depuis la régie
@@ -21,7 +22,7 @@ export function registerBuzzer(socket, io) {
 
     game.buzzer = {
       username: player.username,
-      at: (Date.now() - game.startTime) / 1000,
+      at: (now() - game.startTime) / 1000,
     };
     io.to(`salon:${salon.code}`).emit("salon_buzzed", {
       username: player.username,
@@ -71,7 +72,7 @@ export function registerBuzzer(socket, io) {
 
     if (player) {
       player._buzzLocked = true;
-      player._buzzMissAt = Date.now();
+      player._buzzMissAt = now();
       if (player.socketId)
         io.to(player.socketId).emit("salon_feedback", {
           type: "miss",

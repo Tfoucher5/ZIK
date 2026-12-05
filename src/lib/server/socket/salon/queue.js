@@ -6,13 +6,14 @@ import { salonRooms } from "../../state.js";
 import { note } from "./journal.js";
 import { joinPlayer } from "./join.js";
 import { PLAYER_RECONNECT_GRACE } from "./leave.js";
+import { now } from "./clock.js";
 
 // File des joueurs refusés par la limite gratuite (salon.waiting) : ils entrent
 // dans l'ordre d'arrivée dès qu'une place se libère. En attendant, ils ne sont
 // dans aucune salle du salon et ne reçoivent rien de la partie.
 const MAX_WAITING = 200;
 // shortcut: une entrée relue d'un instantané (sans leftAt) est comptée absente depuis le démarrage du process, à revoir si les redémarrages durent plus que le délai de grâce
-const BOOT = Date.now();
+const BOOT = now();
 
 export const isFull = (salon) =>
   !salon.pro && Object.keys(salon.players).length >= FREE_MAX_PLAYERS;
@@ -23,8 +24,7 @@ const socketOf = (io, w) => w.socketId && io.sockets.sockets.get(w.socketId);
 function purge(salon, io) {
   salon.waiting = salon.waiting.filter(
     (w) =>
-      socketOf(io, w) ||
-      Date.now() - (w.leftAt ?? BOOT) <= PLAYER_RECONNECT_GRACE,
+      socketOf(io, w) || now() - (w.leftAt ?? BOOT) <= PLAYER_RECONNECT_GRACE,
   );
 }
 
@@ -124,7 +124,7 @@ export function leaveQueue(socket, io) {
   const salon = salonRooms[socket.salonWait];
   const w = salon?.waiting?.find((w) => w.socketId === socket.id);
   if (!w) return;
-  Object.assign(w, { socketId: null, leftAt: Date.now() });
+  Object.assign(w, { socketId: null, leftAt: now() });
   announceQueue(salon, io);
 }
 
