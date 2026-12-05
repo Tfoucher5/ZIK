@@ -2,6 +2,9 @@
 // Une exception non attrapée dans un handler fait tomber le process, donc
 // toutes les soirées en cours.
 
+import { salonRooms } from "../state.js";
+import { record } from "./salon/journal.js";
+
 const MAX_STRING = 500;
 
 export const str =
@@ -58,6 +61,7 @@ export function safe(socket, name, schema, fn) {
       await fn(data, reply);
     } catch (err) {
       console.error(`[socket] ${name}`, err?.stack ?? err);
+      record(salonRooms[socket.salonCode], "erreur", { handler: name });
       if (!replied) reply({ ok: false, code: "server_error" });
     }
   });

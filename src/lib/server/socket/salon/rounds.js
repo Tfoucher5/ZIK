@@ -26,7 +26,7 @@ import {
   standings,
 } from "./players.js";
 import { emitGameOver, emitRoundEnd } from "./phoneView.js";
-import { note } from "./journal.js";
+import { note, record, recordGameOver, recordRoundEnd } from "./journal.js";
 import { armNext, clearPause, scheduleCleanup, startTimer } from "./timers.js";
 
 export function checkEveryoneDone(code, io) {
@@ -72,6 +72,7 @@ export function finishGame(code, io) {
       ...(p.left && { left: true }),
     }))
     .sort((a, b) => b.score - a.score);
+  recordGameOver(salon, scores);
   emitGameOver(io, code, {
     scores,
     teams: standings(salon),
@@ -146,6 +147,7 @@ export function endRound(code, reason, io) {
     game.currentVideo,
   );
   game.lastRoundEnd = roundSummary;
+  recordRoundEnd(salon, reason, scores);
   emitRoundEnd(io, code, roundSummary, salon.players, game.history);
   scheduleCleanup(code);
   saveSnapshot(salon);
@@ -204,6 +206,7 @@ export async function startNextRound(code, io) {
       audio: !!audio,
     };
     game.phase = "round";
+    record(salon, "manche", { manche: game.currentRound, audio: !!audio });
     saveSnapshot(salon);
     clearInterval(game.interval);
     game.interval = null;

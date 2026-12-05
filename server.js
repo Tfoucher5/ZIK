@@ -28,6 +28,10 @@ import {
   healthz,
 } from "./src/lib/server/services/health/monitor.js";
 import {
+  startJournal,
+  flushJournal,
+} from "./src/lib/server/services/journal/buffer.js";
+import {
   startAnalytics,
   flush as flushAnalytics,
 } from "./src/lib/server/services/analytics/buffer.js";
@@ -87,6 +91,7 @@ setInterval(dailyCardsMaintenance, 24 * 60 * 60 * 1000);
 startPushSchedule();
 startHealthMonitor();
 startAnalytics();
+startJournal();
 startVideoResolver();
 
 // Déploiement : Railway envoie SIGTERM à l'ancien conteneur une fois le nouveau
@@ -97,9 +102,9 @@ process.once("SIGTERM", async () => {
   for (const code of Object.keys(salonRooms))
     io.to(`salon:${code}`).emit("salon_server_restart");
   await Promise.all([freezeAndSaveAll(), saveAllPlayers()]);
-  // Les soirées d'abord ; la mesure n'a qu'une seconde de plus
+  // Les soirées d'abord ; journal et mesure n'ont qu'une seconde de plus
   await Promise.race([
-    flushAnalytics(),
+    Promise.all([flushJournal({ final: true }), flushAnalytics()]),
     new Promise((r) => setTimeout(r, 1000)),
   ]);
   process.exit(0);

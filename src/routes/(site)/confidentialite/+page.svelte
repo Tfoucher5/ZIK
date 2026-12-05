@@ -29,7 +29,7 @@
       <li>Pr&eacute;f&eacute;rence de confidentialit&eacute; du profil (public ou priv&eacute;)</li>
     </ul>
     <p>En mode invit&eacute;, aucune donn&eacute;e personnelle n&rsquo;est enregistr&eacute;e de fa&ccedil;on permanente en base de donn&eacute;es. Seul un pseudo temporaire est utilis&eacute; le temps de la session de jeu.</p>
-    <p>En Mode Salon, les pseudos des joueurs sont &eacute;ph&eacute;m&egrave;res et ne sont jamais persist&eacute;s en base de donn&eacute;es.</p>
+    <p>En ZIK Soir&eacute;e, le serveur tient un journal de chaque soir&eacute;e pour aider l&rsquo;organisateur en cas de probl&egrave;me&nbsp;: arriv&eacute;es et d&eacute;parts des &eacute;crans et des t&eacute;l&eacute;phones avec le pseudo du joueur, manches, podium, pauses, pannes, et messages &eacute;chang&eacute;s avec notre assistance. Il ne contient ni adresse e-mail, ni adresse IP, ni les r&eacute;ponses tap&eacute;es par les joueurs.</p>
   </section>
 
   <section>
@@ -42,6 +42,7 @@
       <li>Sauvegarder vos playlists et rooms personnalis&eacute;es</li>
       <li>Afficher les statistiques de jeu sur votre profil</li>
       <li>Faire fonctionner les fonctionnalit&eacute;s sociales&nbsp;: abonnements, amis, invitations &agrave; jouer et notifications associ&eacute;es</li>
+      <li>Aider les organisateurs de ZIK Soir&eacute;e pendant et apr&egrave;s leur soir&eacute;e (journal de soir&eacute;e, appels &agrave; l&rsquo;assistance)</li>
       <li>Produire des statistiques anonymes de fr&eacute;quentation pour am&eacute;liorer le site (voir la section 5bis)</li>
     </ul>
     <p>Vos donn&eacute;es ne sont <strong>jamais vendues</strong> &agrave; des tiers, ni utilis&eacute;es &agrave; des fins publicitaires.</p>
@@ -123,6 +124,7 @@
   <section>
     <h2>8. Conservation des donn&eacute;es</h2>
     <p>Les donn&eacute;es de compte sont conserv&eacute;es tant que le compte est actif. En cas de suppression de compte, toutes les donn&eacute;es personnelles associ&eacute;es sont effac&eacute;es imm&eacute;diatement. Les donn&eacute;es anonymis&eacute;es (statistiques agr&eacute;g&eacute;es sans identifiant) peuvent &ecirc;tre conserv&eacute;es &agrave; des fins statistiques.</p>
+    <p>Journal des soir&eacute;es&nbsp;: 30 jours, ou 90 jours pour la partie d&rsquo;une soir&eacute;e o&ugrave; l&rsquo;organisateur a appel&eacute; notre assistance (de l&rsquo;heure qui pr&eacute;c&egrave;de l&rsquo;appel &agrave; la fin de la soir&eacute;e).</p>
     <p>Mesure d&rsquo;audience anonyme&nbsp;: d&eacute;tail des &eacute;v&eacute;nements 90 jours, totaux par jour 25 mois, identifiant de mesure 13 mois au plus (section 5bis).</p>
   </section>
 

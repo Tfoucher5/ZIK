@@ -15,8 +15,11 @@ vi.mock("../rounds.js", () => ({
   },
 }));
 
-const { salonRooms } = await import("../../../state.js");
-const { startTimer, pauseGame, resumeGame, timerClock } =
+const closeCallsOf = vi.fn();
+vi.mock("../../../services/journal/calls.js", () => ({ closeCallsOf }));
+
+const { salonRooms, salonJournal } = await import("../../../state.js");
+const { startTimer, pauseGame, resumeGame, timerClock, cleanupNow } =
   await import("../timers.js");
 
 const CODE = "CHRONO";
@@ -83,6 +86,28 @@ describe("chrono par heure de fin", () => {
     expect(game().phase).toBe("round");
     vi.advanceTimersByTime(1000);
     expect(game().phase).toBe("summary");
+  });
+
+  it("pause et reprise passent au journal du salon", () => {
+    salonJournal.queue.length = 0;
+    startTimer(CODE, io);
+    pauseGame(CODE, io);
+    resumeGame(CODE, io);
+    expect(salonJournal.queue.map((r) => [r.type, r.data])).toEqual([
+      ["pause", { phase: "round" }],
+      ["reprise", { phase: "round" }],
+    ]);
+  });
+
+  it("salon fermé : le journal le note et clôt la fenêtre de ses dossiers", () => {
+    salonJournal.queue.length = 0;
+    const salon = salonRooms[CODE];
+    salon.support = { callId: "c1" };
+    salon.players = {};
+    cleanupNow(CODE, io);
+    expect(salonJournal.queue.at(-1).type).toBe("salon_ferme");
+    expect(closeCallsOf).toHaveBeenCalledWith(salon.journalId);
+    salonRooms[CODE] = salon;
   });
 
   it("hors manche, aucune heure de fin n'est donnée", () => {
