@@ -11,6 +11,7 @@
   import PlayEvening from '#lib/components/salon/play/PlayEvening.svelte';
   import PlayGameOver from '#lib/components/salon/play/PlayGameOver.svelte';
   import PlayQueue from '#lib/components/salon/play/PlayQueue.svelte';
+  import PlayEnded from '#lib/components/salon/play/PlayEnded.svelte';
   import NoticeBanner from '#lib/components/ui/NoticeBanner.svelte';
   import BigCountdown from '#lib/components/salon/BigCountdown.svelte';
   import { SalonPlayer } from '#lib/components/salon/play/salonPlayer.svelte.js';
@@ -59,6 +60,8 @@
 
 {#if p.waiting}
   <main class="sp"><div class="sp-body"><PlayQueue {p} /></div></main>
+{:else if p.ended}
+  <PlayEnded {p} />
 {:else if !p.joined}
   <a class="salon-back salon-play-backlink" href="/">← Accueil ZIK</a>
   <JoinForm

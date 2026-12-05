@@ -34,7 +34,12 @@ export function scheduleCleanup(code) {
   }, SALON_CLEANUP_DELAY);
 }
 
-export function cleanupNow(code, io, message = "L'hôte a quitté le salon.") {
+export function cleanupNow(
+  code,
+  io,
+  message = "L'hôte a quitté le salon.",
+  ended = false,
+) {
   const salon = salonRooms[code];
   if (!salon) return;
   // Partie en cours : ses scores restent comptés
@@ -46,8 +51,11 @@ export function cleanupNow(code, io, message = "L'hôte a quitté le salon.") {
   clearTimeout(salon.game.breakTimer);
   clearTimeout(salon.game.musicReadyTimer);
   clearTimeout(salon.game.outageTimer);
+  // ended : l'hôte a fermé la soirée lui-même, le téléphone montre l'écran
+  // de fin ; une TV tombée garde le simple message
   io?.to([`salon:${code}`, `salon:wait:${code}`]).emit("salon_closed", {
     message,
+    ...(ended && { ended: true }),
   });
   delete salonRooms[code];
   closeJournal(salon);

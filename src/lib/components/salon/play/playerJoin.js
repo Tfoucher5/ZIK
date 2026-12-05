@@ -69,6 +69,8 @@ function onJoined(p, data, c, u) {
   p.answerMode = data.settings?.answerMode || "free";
   p.total = data.settings?.rounds ?? (data.settings?.maxRounds || 10);
   p.title = data.settings?.title ?? null;
+  p.invite = !!data.settings?.invite;
+  p.ended = false;
   p.joining = false;
   p.error = "";
   p.token = data.token;

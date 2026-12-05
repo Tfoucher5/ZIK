@@ -49,7 +49,7 @@ describe("révélation TV : rendu sans exception", () => {
   });
 
   it("révélation du lot précédent (votes en nombres, sans mode)", () => {
-    const { mode: _m, ...old } = roundEnd().reveal;
+    const old = { ...roundEnd().reveal, mode: undefined };
     expect(() =>
       tv(roundEnd({ reveal: { ...old, votes: [1, 2] } })),
     ).not.toThrow();

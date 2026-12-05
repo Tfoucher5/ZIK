@@ -173,7 +173,7 @@ describe("révélation : cas limites", () => {
   });
 
   it("données incomplètes : mode absent, QCM sans votes → simple compteur", () => {
-    const { mode: _m, ...noMode } = base;
+    const noMode = { ...base, mode: undefined };
     expect(revealSide(noMode).kind).toBe("count");
     expect(revealSide({ ...base, mode: "multiple", votes: [] }).kind).toBe(
       "count",

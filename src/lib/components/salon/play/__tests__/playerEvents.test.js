@@ -13,6 +13,32 @@ describe("téléphone : soirée fermée par l'hôte", () => {
     expect(p.leave).toHaveBeenCalled();
     expect(p.restarting).toBe(false);
     expect(p.joinError).toBe("L'hôte a fermé la soirée.");
+    expect(p.ended).toBe(false);
+  });
+
+  it("soirée finie pendant qu'on jouait : écran « Soirée terminée »", () => {
+    const handlers = {};
+    const socket = { on: (evt, fn) => (handlers[evt] = fn) };
+    const p = { joined: true, leave: vi.fn() };
+    listenPlayer(p, socket, "ABCDEF", "Ana");
+    handlers.salon_closed({
+      message: "L'hôte a fermé la soirée.",
+      ended: true,
+    });
+    expect(p.ended).toBe(true);
+  });
+
+  it("encore en file d'attente : retour au formulaire, pas d'écran de fin", () => {
+    const handlers = {};
+    const socket = { on: (evt, fn) => (handlers[evt] = fn) };
+    const p = { joined: false, waiting: true, leave: vi.fn() };
+    listenPlayer(p, socket, "ABCDEF", "Ana");
+    handlers.salon_closed({
+      message: "L'hôte a fermé la soirée.",
+      ended: true,
+    });
+    expect(p.ended).toBe(false);
+    expect(p.waiting).toBe(false);
   });
 });
 

@@ -41,7 +41,13 @@ describe("reprise d'un téléphone : réglages", () => {
       maxRounds: 5,
       rounds: 2,
       title: "Quiz du jeudi",
+      invite: true,
     });
+  });
+
+  it("soirée Pro : jamais d'invitation à organiser sur les téléphones", () => {
+    const s = { ...salon(null), pro: true };
+    expect(reconnectView(s, s.players.Bob).settings.invite).toBe(false);
   });
 });
 
