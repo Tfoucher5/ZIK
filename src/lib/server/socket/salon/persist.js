@@ -1,6 +1,7 @@
 import { getAdminClient } from "../../config.js";
 import { gamePlayers } from "./departed.js";
 import { roundsTotal } from "./session.js";
+import { track } from "../../services/analytics/track.js";
 
 // Une partie salon n'a pas de ligne game_players : les invités n'ont pas de
 // compte et le salon ne doit pas compter dans les classements. La partie, son
@@ -8,6 +9,7 @@ import { roundsTotal } from "./session.js";
 
 export async function recordSalonGameStart(salon) {
   salon.game.dbGameId = null;
+  if (salon.nightGames) track("soiree_relancee", { parties: salon.nightGames });
   try {
     const { data } = await getAdminClient()
       .schema("play")
@@ -55,6 +57,11 @@ function recordSalonPlayers(gameId, salon) {
 export function recordSalonGameEnd(salon) {
   const id = salon.game.dbGameId;
   if (!id) return;
+  // Salon fermé en pleine partie : abandonnée
+  track(
+    salon.game.phase === "gameover" ? "partie_finie" : "partie_abandonnee",
+    { joueurs: gamePlayers(salon).length, manches: salon.game.history.length },
+  );
   salon.game.dbGameId = null;
   recordSalonPlayers(id, salon);
   const limitHits = salon.limitHits ?? 0;

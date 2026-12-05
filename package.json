@@ -1,6 +1,6 @@
 {
   "name": "zik-music.fr",
-  "version": "3.36.2",
+  "version": "3.37.0",
   "description": "Blind Test Multijoueur",
   "type": "module",
   "engines": {
@@ -17,16 +17,17 @@
     "preview": "vite preview",
     "lint": "eslint . && prettier --check .",
     "test": "vitest run",
+    "knip": "knip",
     "e2e": "playwright test"
   },
   "dependencies": {
     "@resvg/resvg-js": "^2.6.2",
     "@supabase/supabase-js": "^2.118.0",
-    "@sveltejs/adapter-node": "^6.0.5",
-    "@sveltejs/kit": "^3.4.0",
+    "@sveltejs/adapter-node": "^6.0.6",
+    "@sveltejs/kit": "^3.4.1",
     "compression": "^1.8.1",
     "dotenv": "^17.4.1",
-    "fuzzy-toolkit": "2.5.0",
+    "fuzzy-toolkit": "2.9.0",
     "gsap": "3.15.1",
     "imapflow": "^2.1.2",
     "mailparser": "^3.14.5",
@@ -45,11 +46,12 @@
     "@vitest/coverage-v8": "^5.0.5",
     "esbuild": "^0.28.2",
     "eslint": "^10.15.0",
-    "eslint-config-prettier": "^10.1.8",
+    "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-svelte": "^3.24.1",
     "globals": "^17.13.0",
+    "knip": "^6.51.1",
     "prettier": "^3.10.1",
-    "vite": "^8.3.8",
+    "vite": "^8.4.0",
     "vitest": "^5.0.5"
   }
 }

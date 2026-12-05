@@ -8,6 +8,7 @@
   import SiteFooter from '#lib/components/layout/SiteFooter.svelte';
   import FooterV2 from '#lib/components/layout/FooterV2.svelte';
   import Toast from '#lib/components/ui/Toast.svelte';
+  import Mesure from '#lib/components/layout/Mesure.svelte';
   import Onboarding from '#lib/components/onboarding/Onboarding.svelte';
   import { onboarding, shouldAutoStart } from '#lib/components/onboarding/onboarding.svelte.js';
   import { createSupabaseClient } from '#lib/client/supabase.js';
@@ -78,8 +79,9 @@
     initPush(async () => (await sb.auth.getSession())?.data?.session?.access_token).catch(() => {});
   }
 
-  // opts : next (page où revenir), note (« Ensuite : … »), onRegistered(email)
+  // opts : ref (provenance d'une inscription), next (page où revenir), note (« Ensuite : … »), onRegistered(email)
   function openAuthModal(view = 'login', opts = {}) {
+    if (opts.ref) rememberSignupRef(opts.ref);
     authView = view;
     authOpts = opts;
     authOpen = true;
@@ -100,8 +102,7 @@
     const params = new URLSearchParams(window.location.search);
     const wanted = params.get('auth');
     if (!currentUser && (wanted === 'register' || wanted === 'login')) {
-      if (params.get('ref')) rememberSignupRef(params.get('ref'));
-      openAuthModal(wanted);
+      openAuthModal(wanted, { ref: params.get('ref') });
     } else if (shouldAutoStart(window.location.pathname)) {
       onboarding.start();
     }
@@ -162,7 +163,7 @@
 <Nav
   user={currentUser}
   onLogin={() => openAuthModal('login')}
-  onRegister={() => openAuthModal('register')}
+  onRegister={() => openAuthModal('register', { ref: 'nav' })}
   onLogout={() => sb?.auth.signOut()}
 />
 {/if}
@@ -171,6 +172,7 @@
 {@render children()}
 
 <Toast />
+<Mesure />
 
 {#if !isGame}<Onboarding />{/if}
 

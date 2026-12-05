@@ -3,7 +3,7 @@ import { answerText, displayString } from "../../services/music/trackText.js";
 import { reportTrackIssue } from "../../services/music/trackIssues.js";
 import { makeChoices, workAnswer } from "../scoring.js";
 import { recordSalonGameEnd } from "./persist.js";
-import { gamePlayers } from "./departed.js";
+import { bankNight, gamePlayers } from "./departed.js";
 import { saveSnapshot } from "./snapshot.js";
 import { noteMediaMiss } from "../../services/health/mediaMisses.js";
 import { scoreQcmRound } from "./answers.js";
@@ -60,12 +60,8 @@ export function finishGame(code, io) {
   game.gen = (game.gen ?? 0) + 1;
   clearOutage(salon, io);
   recordSalonGameEnd(salon);
+  bankNight(salon);
   const all = gamePlayers(salon);
-  for (const p of all) {
-    p.night += p.score;
-    p.encore = false;
-  }
-  salon.nightGames = (salon.nightGames ?? 0) + 1;
   const scores = all
     .map((p) => ({
       username: p.username,

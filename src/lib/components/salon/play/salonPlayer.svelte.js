@@ -204,9 +204,9 @@ export class SalonPlayer {
   };
 
   leave = () => {
-    // Sinon l'ancienne connexion se reconnecte à l'ancien salon après une
-    // coupure et y ramène le téléphone
+    // Sinon l'ancienne connexion ramène le téléphone à l'ancien salon
     this.socket?.disconnect();
+    this.stopWatch?.();
     this.socket = null;
     this.resume = null;
     try {
@@ -283,6 +283,7 @@ export class SalonPlayer {
 
   changeName = () => {
     this.socket?.disconnect();
+    this.stopWatch?.();
     this.nameTaken = null;
     this.reclaimPending = false;
     this.usernameInput = "";

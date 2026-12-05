@@ -3,7 +3,6 @@
   import { page } from '$app/state';
   import JsonLd from '#lib/components/ui/JsonLd.svelte';
   import PlaylistPicker from '#lib/components/salon/playlists/PlaylistPicker.svelte';
-  import { rememberSignupRef } from '#lib/client/signupRef.js';
   import ProUpsell from '#lib/components/salon/setup/ProUpsell.svelte';
   import SetupHero from '#lib/components/salon/setup/SetupHero.svelte';
   import ResumeSalon from '#lib/components/salon/setup/ResumeSalon.svelte';
@@ -28,8 +27,7 @@
   });
 
   function login(view = 'register') {
-    rememberSignupRef('salon-setup');
-    zik.openAuthModal(view);
+    zik.openAuthModal(view, { ref: 'salon-setup' });
   }
 </script>
 

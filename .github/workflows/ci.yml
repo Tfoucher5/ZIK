@@ -26,6 +26,9 @@ jobs:
       - run: npx eslint .
       - run: npx prettier --check .
       - run: npx svelte-check --threshold error
+      # Code mort : signalé, pas encore bloquant (fichiers et exports à trier)
+      - run: npm run knip
+        continue-on-error: true
       - run: npx vitest run --coverage
       # Couverture : comparée à la dernière mesure de develop (branche couverture).
       # Aussi quand le seuil n'est pas tenu (vitest écrit le résumé avant de

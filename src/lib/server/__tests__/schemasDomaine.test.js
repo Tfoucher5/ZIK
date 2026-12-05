@@ -119,6 +119,8 @@ const RPC_SCHEMA = {
   purge_ops: "ops",
   record_errors: "ops",
   record_health: "ops",
+  record_events: "ops",
+  events_nightly: "ops",
   admin_broadcast_notification: "social",
   admin_schedule_weekly_challenge: "play",
 };

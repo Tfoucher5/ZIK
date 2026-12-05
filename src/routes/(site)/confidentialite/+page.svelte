@@ -1,5 +1,6 @@
 <script>
   import LegalPage from '#lib/components/legal/LegalPage.svelte';
+  import MesureReglage from '#lib/components/legal/MesureReglage.svelte';
 </script>
 
 <svelte:head>
@@ -9,7 +10,7 @@
   <link rel="canonical" href="https://www.zik-music.fr/confidentialite">
 </svelte:head>
 
-<LegalPage title="Politique de confidentialité" updated="septembre 2026">
+<LegalPage title="Politique de confidentialité" updated="décembre 2026">
   <section>
     <h2>1. Responsable du traitement</h2>
     <p>Le responsable du traitement des donn&eacute;es personnelles collect&eacute;es sur <strong>www.zik-music.fr</strong> est Th&eacute;o Foucher.</p>
@@ -41,6 +42,7 @@
       <li>Sauvegarder vos playlists et rooms personnalis&eacute;es</li>
       <li>Afficher les statistiques de jeu sur votre profil</li>
       <li>Faire fonctionner les fonctionnalit&eacute;s sociales&nbsp;: abonnements, amis, invitations &agrave; jouer et notifications associ&eacute;es</li>
+      <li>Produire des statistiques anonymes de fr&eacute;quentation pour am&eacute;liorer le site (voir la section 5bis)</li>
     </ul>
     <p>Vos donn&eacute;es ne sont <strong>jamais vendues</strong> &agrave; des tiers, ni utilis&eacute;es &agrave; des fins publicitaires.</p>
   </section>
@@ -60,17 +62,31 @@
       <li>Votre session de connexion Supabase (jeton d&rsquo;authentification)</li>
       <li>Votre pseudo d&rsquo;invit&eacute; pour pr&eacute;remplir le formulaire de jeu lors d&rsquo;une prochaine visite</li>
       <li>En Mode Salon&nbsp;: le code salon et le pseudo saisis lors de votre derni&egrave;re session, pour pr&eacute;remplir le formulaire. Ces donn&eacute;es restent exclusivement sur votre appareil et ne sont jamais transmises &agrave; nos serveurs.</li>
+      <li>La mesure d&rsquo;audience anonyme (section 5bis)&nbsp;: un identifiant tir&eacute; au hasard (<code>zik_mesure_id</code>) et un identifiant de visite effac&eacute; &agrave; la fermeture de l&rsquo;onglet</li>
     </ul>
     <p>Un unique cookie, <code>zik_src</code>, est d&eacute;pos&eacute; lors de votre premi&egrave;re visite. Il ne contient qu&rsquo;un indicateur de passage, sans identifiant&nbsp;: il sert uniquement &agrave; savoir combien de personnes arrivent sur le site et depuis quel canal (moteur de recherche, r&eacute;seau social, lien direct). Aucune adresse IP, aucun profil et aucune donn&eacute;e permettant de vous reconna&icirc;tre n&rsquo;est conserv&eacute;e, et cette mesure d&rsquo;audience reste strictement interne &agrave; ZIK.</p>
     <p><strong>ZIK n&rsquo;affiche aucune publicit&eacute;</strong> et ne d&eacute;pose aucun cookie publicitaire. Aucun cookie de tracking ou d&rsquo;analyse tiers n&rsquo;est utilis&eacute; sur ZIK.</p>
   </section>
 
   <section>
+    <h2>5bis. Mesure d&rsquo;audience anonyme</h2>
+    <p>Pour savoir quelles pages et quelles fonctionnalit&eacute;s servent vraiment, et o&ugrave; les visiteurs rencontrent des difficult&eacute;s, ZIK mesure lui-m&ecirc;me la fr&eacute;quentation du site, sans aucun outil tiers. Ces statistiques servent uniquement &agrave; ZIK, ne sont recoup&eacute;es avec aucun autre traitement et ne suivent pas votre navigation sur d&rsquo;autres sites.</p>
+    <ul>
+      <li><strong>Ce qui est enregistr&eacute;&nbsp;:</strong> les pages consult&eacute;es (sans code de soir&eacute;e, pseudo ni identifiant dans l&rsquo;adresse), les liens et boutons utilis&eacute;s, le temps pass&eacute; sur une page, l&rsquo;ouverture et la r&eacute;ussite d&rsquo;une inscription, une connexion r&eacute;ussie, l&rsquo;ouverture et la r&eacute;ussite d&rsquo;un paiement, les &eacute;crans d&rsquo;erreur affich&eacute;s, les grandes &eacute;tapes d&rsquo;une soir&eacute;e (cr&eacute;ation, premi&egrave;re musique, fin ou abandon d&rsquo;une partie, nouvelle partie), l&rsquo;arriv&eacute;e par le QR code et l&rsquo;entr&eacute;e ou la reconnexion d&rsquo;un joueur, le canal d&rsquo;arriv&eacute;e (nom du site d&rsquo;origine, moteur de recherche, r&eacute;seau social, QR code d&rsquo;une soir&eacute;e, lien direct), le type d&rsquo;appareil (t&eacute;l&eacute;phone, tablette, ordinateur) et la version du site.</li>
+      <li><strong>Ce qui n&rsquo;est jamais enregistr&eacute;&nbsp;:</strong> votre adresse IP, une empreinte de votre navigateur, ce que vous tapez (r&eacute;ponses, pseudo, e-mail) et votre compte. L&rsquo;identifiant de mesure est tir&eacute; au hasard et n&rsquo;est jamais reli&eacute; &agrave; votre compte ZIK.</li>
+      <li><strong>Dur&eacute;es&nbsp;:</strong> l&rsquo;identifiant de mesure expire 13 mois apr&egrave;s sa cr&eacute;ation, sans &ecirc;tre prolong&eacute; par vos visites. Le d&eacute;tail des &eacute;v&eacute;nements est effac&eacute; apr&egrave;s 90 jours&nbsp;; seuls des totaux par jour, sans identifiant, sont gard&eacute;s 25 mois.</li>
+    </ul>
+    <p>Vous pouvez vous opposer &agrave; cette mesure &agrave; tout moment&nbsp;: d&eacute;cochez la case ci-dessous, l&rsquo;envoi s&rsquo;arr&ecirc;te sur ce navigateur et l&rsquo;identifiant est effac&eacute;.</p>
+    <MesureReglage />
+  </section>
+
+  <section>
     <h2>6. Services tiers</h2>
     <p>ZIK int&egrave;gre les services tiers suivants, chacun soumis &agrave; sa propre politique de confidentialit&eacute;&nbsp;:</p>
     <ul>
-      <li><strong>YouTube IFrame API</strong> (Google LLC) &mdash; diffusion des extraits musicaux. En jouant, votre navigateur &eacute;tablit une connexion avec les serveurs de YouTube, qui peut d&eacute;poser ses propres cookies selon vos param&egrave;tres Google.</li>
-      <li><strong>Deezer API</strong> &mdash; import de playlists disponible pour tous les utilisateurs connect&eacute;s (nom de la piste et artiste uniquement, aucune donn&eacute;e de lecture partag&eacute;e)</li>
+      <li><strong>YouTube IFrame API</strong> (Google LLC) &mdash; lecture de la musique sur l&rsquo;&eacute;cran TV de ZIK Soir&eacute;e, et aper&ccedil;u des vid&eacute;os dans l&rsquo;&eacute;diteur de playlists. Le navigateur concern&eacute; &eacute;tablit une connexion avec les serveurs de YouTube, qui peut d&eacute;poser ses propres cookies selon vos param&egrave;tres Google.</li>
+      <li><strong>Deezer</strong> &mdash; extraits musicaux de 30&nbsp;secondes du jeu en ligne, de Zikle et du secours de ZIK Soir&eacute;e, pochettes et photos d&rsquo;artistes, import de playlists pour tous les utilisateurs connect&eacute;s (nom de la piste et artiste uniquement, aucune donn&eacute;e de lecture partag&eacute;e). Pour Zikle, l&rsquo;&eacute;diteur de playlists, le secours de ZIK Soir&eacute;e et les images, votre navigateur charge les fichiers directement depuis les serveurs de Deezer, qui re&ccedil;oivent alors votre adresse IP. Dans le jeu en ligne, l&rsquo;extrait passe par le serveur de ZIK.</li>
+      <li><strong>Apple (iTunes)</strong> &mdash; extraits de 30&nbsp;secondes en secours quand Deezer n&rsquo;a pas le titre, et pochettes. Les images, et les extraits de Zikle, de l&rsquo;&eacute;diteur de playlists et du secours de ZIK Soir&eacute;e, sont charg&eacute;s par votre navigateur depuis les serveurs d&rsquo;Apple, qui re&ccedil;oivent alors votre adresse IP.</li>
       <li><strong>Spotify Web API</strong> &mdash; import de playlists r&eacute;serv&eacute; &agrave; l&rsquo;&eacute;diteur du site en raison des restrictions du mode d&eacute;veloppeur Spotify (seuls les comptes explicitement autoris&eacute;s dans le tableau de bord Spotify Developer peuvent utiliser cette fonctionnalit&eacute;)</li>
       <li><strong>Stripe</strong> (Stripe Payments Europe Ltd) &mdash; paiement de ZIK Pro. Stripe re&ccedil;oit votre e-mail, vos informations de facturation et de paiement&nbsp;; ZIK n&rsquo;a jamais acc&egrave;s &agrave; votre num&eacute;ro de carte. Les factures sont conserv&eacute;es 10 ans (obligation comptable).</li>
       <li><strong>DiceBear</strong> &mdash; g&eacute;n&eacute;ration d&rsquo;avatars via URL (aucune donn&eacute;e personnelle envoy&eacute;e)</li>
@@ -107,6 +123,7 @@
   <section>
     <h2>8. Conservation des donn&eacute;es</h2>
     <p>Les donn&eacute;es de compte sont conserv&eacute;es tant que le compte est actif. En cas de suppression de compte, toutes les donn&eacute;es personnelles associ&eacute;es sont effac&eacute;es imm&eacute;diatement. Les donn&eacute;es anonymis&eacute;es (statistiques agr&eacute;g&eacute;es sans identifiant) peuvent &ecirc;tre conserv&eacute;es &agrave; des fins statistiques.</p>
+    <p>Mesure d&rsquo;audience anonyme&nbsp;: d&eacute;tail des &eacute;v&eacute;nements 90 jours, totaux par jour 25 mois, identifiant de mesure 13 mois au plus (section 5bis).</p>
   </section>
 
   <section>

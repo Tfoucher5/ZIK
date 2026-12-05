@@ -124,12 +124,95 @@ describe("reconnexion immédiate au retour du réseau ou de l'écran", () => {
     await attend(() => client.connected);
   });
 
+  it("page ressortie du cache arrière : reconnectée et rejointe", async () => {
+    const connexions = vi.fn();
+    client.on("connect", connexions);
+    const avant = client.id;
+    ecoute.pageshow({ persisted: false });
+    await new Promise((r) => setTimeout(r, 100));
+    expect(connexions).not.toHaveBeenCalled();
+    // Le client se croit encore connecté : on repart quand même de zéro
+    expect(client.connected).toBe(true);
+    ecoute.pageshow({ persisted: true });
+    await attend(() => connexions.mock.calls.length === 1);
+    expect(client.connected).toBe(true);
+    expect(client.id).not.toBe(avant);
+  });
+
+  it("cache arrière avec serveur injoignable : coupure signalée", async () => {
+    const etats = [];
+    watchConnection(client, (v) => etats.push(v), 50, win);
+    await new Promise((r) => server.close(r));
+    for (const s of server.sockets.sockets.values()) s.disconnect(true);
+    ecoute.pageshow({ persisted: true });
+    await vi.waitFor(() => expect(etats).toEqual([true]), { timeout: 1500 });
+    expect(client.active).toBe(true);
+  });
+
   it("après un départ voulu, jamais de reconnexion", async () => {
     await coupe();
     client.disconnect();
     ecoute.online();
     ecoute.visibilitychange();
+    ecoute.pageshow({ persisted: true });
     await new Promise((r) => setTimeout(r, 300));
     expect(client.connected).toBe(false);
+  });
+});
+
+describe("écran tenu allumé pendant la soirée", () => {
+  const monte = () => {
+    const ecoute = {};
+    const verrous = [];
+    const doc = {
+      visibilityState: "visible",
+      addEventListener: (e, f) => (ecoute[e] = f),
+      removeEventListener: (e) => delete ecoute[e],
+    };
+    const navigator = {
+      wakeLock: {
+        request: vi.fn(async () => {
+          const l = { libre: false };
+          l.addEventListener = (e, f) => (l.perdu = f);
+          l.release = async () => (l.libre = true);
+          verrous.push(l);
+          return l;
+        }),
+      },
+    };
+    const win = { ...doc, document: doc, navigator };
+    const s = { ...fauxSocket(), active: true, connected: true };
+    s.disconnect = () => s;
+    s.connect = () => s;
+    const stop = watchConnection(s, () => {}, 3000, win);
+    return { s, ecoute, verrous, doc, navigator, stop };
+  };
+  const tick = () => new Promise((r) => setTimeout(r, 0));
+
+  it("verrou pris à l'arrivée, libéré en quittant la page", async () => {
+    const { verrous, stop } = monte();
+    await tick();
+    expect(verrous).toHaveLength(1);
+    stop();
+    expect(verrous[0].libre).toBe(true);
+  });
+
+  it("repris quand l'écran revient au premier plan", async () => {
+    const { verrous, navigator, doc, ecoute } = monte();
+    await tick();
+    // Onglet caché : le navigateur lâche le verrou
+    verrous[0].perdu();
+    doc.visibilityState = "visible";
+    ecoute.visibilitychange();
+    await tick();
+    expect(navigator.wakeLock.request).toHaveBeenCalledTimes(2);
+  });
+
+  it("libéré quand on quitte la soirée", async () => {
+    const { s, verrous } = monte();
+    await tick();
+    s.active = false;
+    s.h.disconnect("io client disconnect");
+    expect(verrous[0].libre).toBe(true);
   });
 });

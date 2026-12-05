@@ -24,6 +24,49 @@ export default [
     },
   },
   {
+    files: ["src/**/*.{js,svelte}"],
+    ignores: [
+      "src/lib/data/**",
+      // À découper
+      "src/lib/components/salon/__tests__/chronoEcrans.test.js",
+      "src/lib/server/socket/salon/__tests__/queue.test.js",
+      "src/lib/server/services/health/__tests__/probes.test.js",
+      "src/lib/server/services/music/__tests__/playlistLoad.test.js",
+      "src/lib/server/services/health/__tests__/status.test.js",
+    ],
+    rules: {
+      "max-lines": [
+        "error",
+        { max: 300, skipBlankLines: false, skipComments: false },
+      ],
+    },
+  },
+  // Le code serveur (clés, client admin) ne part jamais dans le navigateur
+  {
+    files: [
+      "**/*.svelte",
+      "src/lib/client/**",
+      "src/lib/components/**",
+      "src/lib/shared/**",
+    ],
+    // Un test peut comparer au code serveur : il ne part pas dans le navigateur
+    ignores: ["**/__tests__/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: "^#lib/server(/|$)|^(\\.{1,2}/)+(.*/)?server(/|$)",
+              message:
+                "Code serveur interdit côté navigateur : passer par une route ou un socket.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     ignores: ["build/", ".svelte-kit/", "dist/"],
   },
 ];

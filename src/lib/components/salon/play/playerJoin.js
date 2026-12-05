@@ -1,9 +1,12 @@
+import { qrRejoint } from "../../../client/mesure.js";
+
 // Arrivée et retour du téléphone dans la soirée (état p : SalonPlayer).
 export function listenJoin(p, socket, chrono, c, u) {
   socket.on("salon_joined", (data) => {
     // Décompte annulé pendant la coupure : le serveur renvoie celui en cours
     p.stopCountdowns();
     onJoined(p, data, c, u);
+    qrRejoint();
     if (data.endsAt) chrono.start(data.endsAt, data.now);
     else chrono.stop();
   });
@@ -48,6 +51,7 @@ export function quitQueue(p) {
   const s = p.socket;
   p.socket = null;
   p.waiting = false;
+  p.stopWatch?.();
   if (!s?.connected) return s?.disconnect();
   s.timeout(2000).emit("salon_queue_leave", {}, () => s.disconnect());
 }

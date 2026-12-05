@@ -1,5 +1,4 @@
 import { reportTrackIssue } from "../../services/music/trackIssues.js";
-import { salonRooms } from "../../state.js";
 import { recordSalonGameStart } from "./persist.js";
 import {
   adminSalon,
@@ -16,7 +15,7 @@ import { prepareSession } from "./session.js";
 import { cleanTeamName } from "./teams.js";
 import { previewUrl } from "./media.js";
 import { forgetVideo, mediaOf } from "./tracks.js";
-import { adjustNight, closeEvening } from "./evening.js";
+import { adjustNight, closeCutGame, closeEvening } from "./evening.js";
 import { emitSplit } from "./phoneView.js";
 import { clearOutage } from "./outage.js";
 import {
@@ -52,7 +51,7 @@ export function registerControl(socket, io) {
   // Révéler tout de suite, sans attendre la fin du chrono
   safe(socket, "salon_reveal", {}, () => {
     const salon = adminSalon(socket);
-    if (!salon || salon.game.phase !== "round") return;
+    if (!salon || salon.game.phase !== "round" || salon.game.held) return;
     if (!requirePro(socket, salon, "reveal")) return;
     revealRound(salon.code, "Réponse révélée", io);
   });
@@ -161,17 +160,16 @@ export function registerControl(socket, io) {
 
   // ── Host signals music has started playing ────────────────────────────────
   safe(socket, "salon_music_ready", {}, () => {
-    if (socket.salonRole !== "screen") return;
-    const code = socket.salonCode;
-    const salon = salonRooms[code];
+    const salon = adminSalon(socket);
     if (
       !salon ||
+      socket.salonRole !== "screen" ||
       salon.game.phase !== "round" ||
       salon.game.timerActive ||
       salon.game.paused
     )
       return;
-    startTimer(code, io);
+    startTimer(salon.code, io);
   });
 
   // L'écran ne peut pas lire la vidéo (supprimée, intégration bloquée) :
@@ -181,12 +179,13 @@ export function registerControl(socket, io) {
     "salon_video_failed",
     { videoId: str(2000) },
     async ({ videoId }) => {
-      if (socket.salonRole !== "screen") return;
-      const salon = salonRooms[socket.salonCode];
-      const game = salon?.game;
+      const salon = adminSalon(socket);
+      if (!salon || socket.salonRole !== "screen") return;
+      const game = salon.game;
       if (
-        game?.phase !== "round" ||
+        game.phase !== "round" ||
         game.timerActive ||
+        game.held ||
         game.currentVideo?.id !== videoId
       )
         return;
@@ -256,12 +255,12 @@ export function registerControl(socket, io) {
     // Une recherche en cours appartient à la partie d'avant
     salon.game.gen = (salon.game.gen ?? 0) + 1;
 
-    // Clear any pending timers
     clearInterval(salon.game.interval);
     clearTimeout(salon.game.breakTimer);
     salon.game.interval = null;
     salon.game.breakTimer = null;
 
+    closeCutGame(salon, io);
     resetStats(salon);
     broadcastRoster(code, io);
     for (const p of Object.values(salon.players)) {

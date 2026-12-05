@@ -169,6 +169,7 @@ describe("vidéo refusée par une TV", () => {
     h.connecte(ecran);
     ecran.salonRole = "screen";
     ecran.salonCode = CODE;
+    ecran.salonAdmin = CODE;
 
     const track = {
       id: "t1",
