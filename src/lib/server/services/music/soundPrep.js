@@ -6,26 +6,29 @@ import { soundScore } from "../../../shared/admin/soundScore.js";
 
 // Bac du disquaire : prépare la nuit les extraits candidats des titres à
 // réparer, avec Deezer seul (décision de Théo du 05/12), jamais pendant une
-// manche. Le jour, le poste « Choisir le son » les lit sans recherche.
+// manche. Le jour, le poste « Choisir le son » les a sous la main.
 
 const LOT = 40;
 const CANDIDATES = 6;
 const NIGHT = [2, 7];
 const EVERY_MS = 60 * 1000;
-const DAY_MS = 30 * 60 * 1000;
+const PAUSE_MS = 30 * 60 * 1000;
 const PLAYING = ["round", "summary"];
+const QUOTA = 4;
 
-export function parisHour(date = new Date()) {
-  return Number(
+// Le module est chargé deux fois (server.js et le bundle) : drapeau partagé
+const lock = (globalThis.__zik_soundPrep ??= { busy: false });
+
+const parisHour = (date) =>
+  Number(
     new Intl.DateTimeFormat("en-GB", {
       timeZone: "Europe/Paris",
       hour: "2-digit",
       hourCycle: "h23",
     }).format(date),
   );
-}
 
-export const isNight = (date) => {
+export const isNight = (date = new Date()) => {
   const h = parisHour(date);
   return h >= NIGHT[0] && h < NIGHT[1];
 };
@@ -33,15 +36,24 @@ export const isNight = (date) => {
 const aRoundIsPlaying = () =>
   Object.values(salonRooms).some((s) => PLAYING.includes(s.game?.phase));
 
+class DeezerDown extends Error {}
+
 export async function candidatesOf(track) {
   const { main } = parseFeaturing(track.artist || "");
   const q = encodeURIComponent(`${main} ${track.title.split(" - ")[0]}`);
-  const res = await deezerFetch(`/search?q=${q}&limit=${CANDIDATES}`, {
-    bulk: true,
-  });
-  if (res?.error) throw new Error(`Deezer ${res.error.code}`);
+  let res;
+  try {
+    res = await deezerFetch(`/search?q=${q}&limit=${CANDIDATES}`, {
+      bulk: true,
+    });
+  } catch (e) {
+    throw new DeezerDown(e?.message ?? String(e));
+  }
+  if (res?.error?.code === QUOTA) throw new DeezerDown("Deezer quota");
+  // Autre refus de Deezer (requête jugée invalide) : aucun candidat, le titre
+  // est marqué pour ne pas bloquer la file
   const seen = new Set();
-  return (res?.data ?? [])
+  return (res?.error ? [] : (res?.data ?? []))
     .filter((r) => /^[0-9]{1,20}$/.test(String(r.id)))
     .filter((r) => !seen.has(r.id) && seen.add(r.id))
     .map((r) => {
@@ -52,7 +64,7 @@ export async function candidatesOf(track) {
         title: String(r.title_short ?? r.title ?? ""),
         version: r.title_version?.trim() || null,
         duration: Number.isFinite(r.duration) ? r.duration : null,
-        preview_url: r.preview || null,
+        has_preview: Boolean(r.preview),
         cover_url: r.album?.cover_medium || null,
       };
       return { ...cand, ...soundScore(track, cand) };
@@ -61,36 +73,42 @@ export async function candidatesOf(track) {
     .map((c, i) => ({ ...c, rank: i + 1 }));
 }
 
+// shortcut: trois écritures par titre (40 par lot), à grouper si le lot grossit.
+// Les nouveaux candidats sont écrits avant de retirer les anciens : un échec
+// en route ne laisse jamais le titre sans rien.
 async function save(track, candidates) {
-  const del = await getAdminClient()
+  if (candidates.length) {
+    const { error } = await getAdminClient()
+      .schema("catalog")
+      .from("sound_candidates")
+      .upsert(candidates, { onConflict: "track_id,deezer_id" });
+    if (error) throw new Error(error.message);
+  }
+  let stale = getAdminClient()
     .schema("catalog")
     .from("sound_candidates")
     .delete()
     .eq("track_id", track.id);
+  if (candidates.length)
+    stale = stale.not(
+      "deezer_id",
+      "in",
+      `(${candidates.map((c) => c.deezer_id).join(",")})`,
+    );
+  const del = await stale;
   if (del.error) throw new Error(del.error.message);
-  if (candidates.length) {
-    const ins = await getAdminClient()
-      .schema("catalog")
-      .from("sound_candidates")
-      .insert(candidates);
-    if (ins.error) throw new Error(ins.error.message);
-  }
-  const up = await getAdminClient()
+  const { error } = await getAdminClient()
     .schema("catalog")
     .from("tracks")
     .update({ sound_prepared_at: new Date().toISOString() })
     .eq("id", track.id);
-  if (up.error) throw new Error(up.error.message);
+  if (error) throw new Error(error.message);
 }
 
-/** Prépare un lot. Renvoie { prepared, found, stopped } ; stopped dit pourquoi. */
-export async function prepareSounds({ limit = LOT, force = false } = {}) {
-  if (!force && !isNight()) return { prepared: 0, found: 0, stopped: "day" };
+async function prepareLot(limit) {
   const { data, error } = await getAdminClient()
     .schema("catalog")
-    .rpc("sound_prep_queue", {
-      p_limit: limit,
-    });
+    .rpc("sound_prep_queue", { p_limit: limit });
   if (error) throw new Error(error.message);
   let prepared = 0;
   let found = 0;
@@ -99,8 +117,10 @@ export async function prepareSounds({ limit = LOT, force = false } = {}) {
     let candidates;
     try {
       candidates = await candidatesOf(track);
-    } catch {
-      // Deezer indisponible : le titre n'est pas marqué, il sera repris
+    } catch (e) {
+      if (!(e instanceof DeezerDown)) throw e;
+      // Le titre n'est pas marqué, il sera repris
+      console.warn("[son] Deezer indisponible :", e.message);
       return { prepared, found, stopped: "deezer" };
     }
     await save(track, candidates);
@@ -108,6 +128,22 @@ export async function prepareSounds({ limit = LOT, force = false } = {}) {
     if (candidates.length) found++;
   }
   return { prepared, found, stopped: data?.length ? null : "empty" };
+}
+
+/** Prépare un lot. Renvoie { prepared, found, stopped } ; stopped dit pourquoi. */
+export async function prepareSounds({ limit = LOT, force = false } = {}) {
+  if (!force && !isNight()) return { prepared: 0, found: 0, stopped: "day" };
+  if (lock.busy) return { prepared: 0, found: 0, stopped: "busy" };
+  lock.busy = true;
+  try {
+    return await prepareLot(limit);
+  } finally {
+    lock.busy = false;
+  }
+}
+
+export function nextDelay(r) {
+  return ["day", "empty"].includes(r.stopped) ? PAUSE_MS : EVERY_MS;
 }
 
 export function startSoundPrep() {
@@ -124,7 +160,7 @@ export function startSoundPrep() {
     } catch (e) {
       console.warn("[son]", e?.message ?? e);
     }
-    setTimeout(tick, r.stopped === "day" ? DAY_MS : EVERY_MS).unref?.();
+    setTimeout(tick, nextDelay(r)).unref?.();
   };
   setTimeout(tick, EVERY_MS).unref?.();
 }

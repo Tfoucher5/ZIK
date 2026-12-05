@@ -1,12 +1,14 @@
 import { describe, it, expect } from "vitest";
-import { soundScore, scoreLabel } from "../soundScore.js";
+import { soundScore } from "../soundScore.js";
 
 const cand = (artist, title, o = {}) => ({
   artist,
   title,
-  preview_url: "https://cdn/x.mp3",
+  has_preview: true,
   ...o,
 });
+const score = (track, c) => soundScore(track, c).score;
+const SURE = 90;
 
 describe("score de confiance d'un extrait", () => {
   it("même titre, même artiste : sûr", () => {
@@ -14,77 +16,129 @@ describe("score de confiance d'un extrait", () => {
       { artist: "JuL", title: "Tchikita" },
       cand("JuL", "Tchikita"),
     );
-    expect(r.score).toBeGreaterThanOrEqual(90);
+    expect(r.score).toBeGreaterThanOrEqual(SURE);
     expect(r.reasons).toEqual(["titre identique", "artiste identique"]);
-    expect(scoreLabel(r.score)).toBe("sûr");
   });
 
   it("« feat. » et « Remastered » ne comptent pas", () => {
-    const r = soundScore(
-      { artist: "Stromae", title: "Alors on danse" },
-      cand("Stromae", "Alors on danse (feat. Erik Hassle)"),
-    );
-    expect(scoreLabel(r.score)).toBe("sûr");
-    const s = soundScore(
-      { artist: "Queen", title: "Bohemian Rhapsody" },
-      cand("Queen", "Bohemian Rhapsody - Remastered 2011"),
-    );
-    expect(scoreLabel(s.score)).toBe("sûr");
+    expect(
+      score(
+        { artist: "Stromae", title: "Alors on danse" },
+        cand("Stromae", "Alors on danse (feat. Erik Hassle)"),
+      ),
+    ).toBeGreaterThanOrEqual(SURE);
+    expect(
+      score(
+        { artist: "Queen", title: "Bohemian Rhapsody" },
+        cand("Queen", "Bohemian Rhapsody - Remastered 2011", {
+          version: "(Remastered 2011)",
+        }),
+      ),
+    ).toBeGreaterThanOrEqual(SURE);
   });
 
-  it("autre version (Live, Remix, Karaoké) : malus dit en mots", () => {
+  it("plusieurs artistes chez nous : l'artiste principal suffit", () => {
+    expect(
+      score(
+        { artist: "David Guetta feat. Sia", title: "Titanium" },
+        cand("David Guetta", "Titanium"),
+      ),
+    ).toBeGreaterThanOrEqual(SURE);
+    expect(
+      score(
+        { artist: "JuL, SCH, Naps, Kofs", title: "Bande organisée" },
+        cand("JuL", "Bande organisée"),
+      ),
+    ).toBeGreaterThanOrEqual(SURE);
+  });
+
+  it("presque le même : jamais sûr", () => {
+    const cas = [
+      [{ artist: "JuL", title: "Tchikita" }, cand("JuL", "Tchikita 2")],
+      [
+        { artist: "JuL", title: "Bande organisée" },
+        cand("JuL", "Bande organisée 2"),
+      ],
+      [
+        { artist: "Queen", title: "Bohemian Rhapsody" },
+        cand("Queens", "Bohemian Rhapsody"),
+      ],
+      [{ artist: "Soprano", title: "Cosmo" }, cand("Sopranos", "Cosmo")],
+      [{ artist: "PNL", title: "Au DD" }, cand("Piano Tribute", "Au DD")],
+    ];
+    for (const [t, c] of cas) expect(score(t, c)).toBeLessThan(SURE);
+    expect(
+      score({ artist: "PNL", title: "Au DD" }, cand("PNL", "Deux frères")),
+    ).toBeLessThan(60);
+  });
+
+  it("autre version connue (Live, Remix, Karaoké) : malus dit en mots", () => {
     const r = soundScore(
       { artist: "JuL", title: "Tchikita" },
       cand("JuL", "Tchikita", { version: "(Live)" }),
     );
-    expect(r.score).toBeLessThan(90);
+    expect(r.score).toBeLessThan(SURE);
     expect(r.reasons).toContain("version Live");
-    const k = soundScore(
-      { artist: "Aya Nakamura", title: "Djadja" },
-      cand("Karaoke Hits", "Djadja (Karaoke Version)"),
-    );
-    expect(scoreLabel(k.score)).toBe("douteux");
+    expect(
+      score(
+        { artist: "Aya Nakamura", title: "Djadja" },
+        cand("Karaoke Hits", "Djadja (Karaoke Version)"),
+      ),
+    ).toBeLessThan(60);
+  });
+
+  it("toute autre version : à écouter, jamais sûr", () => {
+    for (const v of [
+      "(Taylor's Version)",
+      "(Sped Up)",
+      "(Demo)",
+      "(Radio Edit)",
+    ]) {
+      const r = soundScore(
+        { artist: "Taylor Swift", title: "Love Story" },
+        cand("Taylor Swift", "Love Story", { version: v }),
+      );
+      expect(r.score).toBeLessThan(SURE);
+      expect(r.score).toBeGreaterThanOrEqual(60);
+      expect(r.reasons.at(-1)).toMatch(/^version « /);
+    }
   });
 
   it("une version déjà dans notre titre n'est pas punie", () => {
     const r = soundScore(
       { artist: "Daft Punk", title: "One More Time (Live)" },
-      cand("Daft Punk", "One More Time (Live)"),
+      cand("Daft Punk", "One More Time (Live)", { version: "(Live)" }),
     );
     expect(r.reasons.some((x) => x.startsWith("version"))).toBe(false);
   });
 
-  it("autre artiste ou autre titre : jamais sûr", () => {
+  it("un mot qui commence comme une version n'est pas une version", () => {
+    const r = soundScore(
+      { artist: "X", title: "Liverpool Lane" },
+      cand("X", "Liverpool Lane"),
+    );
+    expect(r.reasons).toEqual(["titre identique", "artiste identique"]);
     expect(
-      scoreLabel(
-        soundScore(
-          { artist: "PNL", title: "Au DD" },
-          cand("Piano Tribute", "Au DD"),
-        ).score,
+      score(
+        { artist: "X", title: "Intro" },
+        cand("X", "Intro (Without Intro)"),
       ),
-    ).not.toBe("sûr");
-    expect(
-      scoreLabel(
-        soundScore(
-          { artist: "PNL", title: "Au DD" },
-          cand("PNL", "Deux frères"),
-        ).score,
-      ),
-    ).toBe("douteux");
+    ).toBeLessThan(SURE);
   });
 
   it("sans extrait : douteux au mieux", () => {
     const r = soundScore(
       { artist: "JuL", title: "Tchikita" },
-      cand("JuL", "Tchikita", { preview_url: null }),
+      cand("JuL", "Tchikita", { has_preview: false }),
     );
-    expect(scoreLabel(r.score)).toBe("douteux");
+    expect(r.score).toBeLessThan(60);
     expect(r.reasons).toContain("pas d'extrait");
   });
 
-  it("champs absents ou hostiles : un score borné, pas d'exception", () => {
-    const r = soundScore({}, { title: null, artist: 42 });
-    expect(r.score).toBeGreaterThanOrEqual(0);
-    expect(r.score).toBeLessThanOrEqual(100);
+  it("champs absents ou hostiles : 0, pas d'exception", () => {
+    expect(soundScore({}, { title: null, artist: 42 })).toEqual({
+      score: 0,
+      reasons: ["titre absent"],
+    });
   });
 });

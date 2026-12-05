@@ -1,10 +1,12 @@
 -- Bac du disquaire (vague 2, lot 5c, maquette admin validée le 05/12) : les
 -- candidats du son de chaque titre à réparer, préparés la nuit par le serveur
 -- avec Deezer seul (décision de Théo du 05/12), hors soirée. Le jour, le
--- poste « Choisir le son » les écoute sans attendre de recherche.
+-- poste « Choisir le son » les a sous la main sans recherche.
 --
 -- catalog.sound_candidates : jusqu'à 6 extraits Deezer par titre, avec un
--- score de confiance (0 à 100) et ses raisons en mots.
+-- score de confiance (0 à 100) et ses raisons en mots. Le lien de l'extrait
+-- n'est pas gardé (signé, il expire en quelques minutes) : le poste le
+-- redemande à Deezer par son identifiant au moment d'écouter.
 -- catalog.tracks.sound_prepared_at : dernière préparation (même sans
 -- résultat), pour ne pas rechercher le même titre chaque nuit.
 --
@@ -29,7 +31,7 @@ create table if not exists catalog.sound_candidates (
   title text not null,
   version text,
   duration int,
-  preview_url text,
+  has_preview boolean not null default false,
   cover_url text,
   score smallint not null check (score between 0 and 100),
   reasons text[] not null default '{}',
