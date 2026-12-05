@@ -4,7 +4,7 @@ import { Palette } from "../palette.svelte.js";
 
 const remote = {
   salon: { code: "K7P2QX", phase: "round" },
-  tracks: [{ id: 1, title: "Tchikita", artist: "JuL", year: 2016 }],
+  tracks: [{ id: 1, title: "Tchikita", artist: "JuL" }],
   playlists: [{ id: "p 1", name: "Rap", track_count: 12, is_official: true }],
   players: [{ id: "u1", username: "jul.tchk" }],
 };
@@ -22,7 +22,7 @@ describe("Chercher : groupes", () => {
     expect(g[0].items[0].href).toBe("/admin/coeur?code=K7P2QX");
     expect(g[1].items[0]).toMatchObject({
       label: "Tchikita · JuL",
-      sub: "2016",
+      sub: "Titre du catalogue",
       href: "/admin/tracks?q=Tchikita&open=1",
     });
     expect(g[2].items[0]).toMatchObject({

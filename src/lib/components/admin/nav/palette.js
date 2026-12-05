@@ -27,7 +27,7 @@ export function paletteGroups(query, remote) {
       "Titres",
       (r.tracks ?? []).map((t) => ({
         label: `${t.title} · ${t.artist}`,
-        sub: t.year ? String(t.year) : "",
+        sub: "Titre du catalogue",
         href: `/admin/tracks?q=${enc(t.title)}&open=${enc(t.id)}`,
       })),
     ],

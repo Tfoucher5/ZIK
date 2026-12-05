@@ -16,7 +16,7 @@ async function lists(sb) {
   const read = (schema, table, cols) =>
     fetchAllRows(() => sb.schema(schema).from(table).select(cols).order("id"));
   const [tracks, playlists, players] = await Promise.all([
-    read("catalog", "tracks", "id, artist, title, year"),
+    read("catalog", "tracks", "id, artist, title"),
     read("catalog", "custom_playlists", "id, name, track_count, is_official"),
     read("public", "profiles", "id, username"),
   ]);

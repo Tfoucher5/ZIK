@@ -1,19 +1,22 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-const m = vi.hoisted(() => ({ reads: 0, fail: false, rows: {} }));
+const m = vi.hoisted(() => ({ reads: 0, fail: false, rows: {}, cols: {} }));
 vi.mock("../../../config.js", () => ({
   getAdminClient: () => ({
     schema: () => ({
       from: (table) => ({
-        select: () => ({
-          order: () => ({
-            range: async () => {
-              m.reads++;
-              if (m.fail) return { data: null, error: new Error("panne") };
-              return { data: m.rows[table] ?? [], error: null };
-            },
-          }),
-        }),
+        select: (cols) => (
+          (m.cols[table] = cols),
+          {
+            order: () => ({
+              range: async () => {
+                m.reads++;
+                if (m.fail) return { data: null, error: new Error("panne") };
+                return { data: m.rows[table] ?? [], error: null };
+              },
+            }),
+          }
+        ),
       }),
     }),
   }),
@@ -30,8 +33,8 @@ beforeEach(() => {
   m.fail = false;
   m.rows = {
     tracks: [
-      { id: 1, artist: "JuL", title: "Tchikita", year: 2016 },
-      { id: 2, artist: "PNL", title: "Au DD", year: 2019 },
+      { id: 1, artist: "JuL", title: "Tchikita" },
+      { id: 2, artist: "PNL", title: "Au DD" },
     ],
     custom_playlists: [{ id: "p1", name: "Rap marseillais", track_count: 120 }],
     profiles: [{ id: "u1", username: "jul.tchk" }],
@@ -45,6 +48,15 @@ describe("Ctrl+K de l'admin", () => {
     expect(r.tracks[0]).toMatchObject({ id: 1, title: "Tchikita" });
     expect((await adminSearch("rap marseilais")).playlists[0].id).toBe("p1");
     expect((await adminSearch("jul.tchk")).players[0].id).toBe("u1");
+  });
+
+  it("colonnes qui existent en base (l'année vit dans cards.cards)", async () => {
+    await adminSearch("jul");
+    expect(m.cols).toEqual({
+      tracks: "id, artist, title",
+      custom_playlists: "id, name, track_count, is_official",
+      profiles: "id, username",
+    });
   });
 
   it("listes lues une fois puis gardées 5 minutes", async () => {
