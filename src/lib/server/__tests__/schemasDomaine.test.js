@@ -26,6 +26,7 @@ const SCHEMA_OF = {
   snapshots: "salon",
   salon_players: "salon",
   pro_subscriptions: "salon",
+  calls: "salon",
   achievements: "play",
   daily_results: "play",
   daily_songs: "play",
@@ -121,6 +122,8 @@ const RPC_SCHEMA = {
   record_health: "ops",
   record_events: "ops",
   events_nightly: "ops",
+  record_journal: "salon",
+  journal_nightly: "salon",
   admin_broadcast_notification: "social",
   admin_schedule_weekly_challenge: "play",
 };

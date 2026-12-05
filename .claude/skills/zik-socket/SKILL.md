@@ -33,6 +33,7 @@ Le serveur Socket.io fait tourner des soirées en public chez des clients payant
 8. **Débit** : en plus de l'anti-spam par réponse (300 ms), un plafond d'événements par socket. Un client qui boucle ne doit pas saturer la boucle d'événements.
 9. **Rien de bloquant dans un handler** : pas de `execFileSync`, pas de gros calcul synchrone, pas d'attente réseau dans le chemin d'une manche.
 10. **Les écritures en base se font en fin de partie**, groupées, avec `getAdminClient()`, et ne bloquent jamais le déroulé d'une manche (fire-and-forget avec journalisation de l'erreur).
+11. **Ce qui se passe dans un salon va au journal** par `record(salon, type, data, texte)` de `salon/journal.js` (`salon.events`, écrit par lots, lu par le dossier d'un appel). Type court en snake_case, données de moins de 2 Ko : pseudos et nombres, jamais de lien de média ni de réponse tapée par un joueur (le journal se lit par l’admin seul). `note()` en plus pour une ligne lisible dans le direct de l'admin.
 
 ## Ajouter ou modifier un handler
 

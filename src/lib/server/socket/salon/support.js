@@ -2,10 +2,13 @@ import { salonRooms, getIO } from "../../state.js";
 import { alertAdminsSafe } from "../../services/admin/alerts.js";
 import { optional, safe, str } from "../safe.js";
 import { adminSalon } from "./players.js";
+import { record } from "./journal.js";
+import { randomUUID } from "node:crypto";
+import { markCallAnswered, openCall } from "../../services/journal/calls.js";
 
 // Chat en direct entre l'organisateur d'un salon (régie ou écran TV) et
-// l'admin. Tout reste en mémoire sur le salon : rien n'est gardé après la
-// soirée, le report créé à l'appel sert de trace.
+// l'admin. Chaque appel ouvre un dossier (salon.calls) et tout l'échange va
+// dans le journal du salon : sans réponse pendant la soirée, on enquête après.
 
 export const SUPPORT_MAX_MESSAGES = 100;
 const MAX_LENGTH = 500;
@@ -57,8 +60,18 @@ function broadcast(salon) {
 function push(salon, from, text) {
   const s = thread(salon);
   s.messages.push({ id: ++s.seq, from, text, at: Date.now() });
+  record(salon, "aide_message", { from }, text);
   if (s.messages.length > SUPPORT_MAX_MESSAGES)
     s.messages.splice(0, s.messages.length - SUPPORT_MAX_MESSAGES);
+}
+
+function newCall(salon, s, message) {
+  s.requestedAt = Date.now();
+  s.callId = randomUUID();
+  record(salon, "appel", { callId: s.callId });
+  // Admin déjà dans le chat : l'appel a sa réponse
+  const answeredAt = s.adminJoined ? s.requestedAt : null;
+  openCall({ id: s.callId, salon, message, at: s.requestedAt, answeredAt });
 }
 
 /** L'organisateur appelle un admin, avec un message facultatif. */
@@ -68,10 +81,10 @@ export function callSupport(code, text) {
   const message = cleanText(text);
   if (!s.open) {
     s.open = true;
-    s.requestedAt = Date.now();
     s.closedAt = null;
     s.adminJoined = false;
-  } else if (!s.requestedAt) s.requestedAt = Date.now();
+    newCall(salon, s, message);
+  } else if (!s.requestedAt) newCall(salon, s, message);
   if (message) push(salon, "host", message);
   alertAdminsSafe(
     "admin_salons",
@@ -96,18 +109,25 @@ export function sendSupportMessage(code, from, text) {
   if (from === "admin") {
     s.open = true;
     s.closedAt = null;
-    s.adminJoined = true;
+    adminArrived(salon, s);
   } else if (!s.open) return callSupport(code, message);
   push(salon, from, message);
   broadcast(salon);
   return supportView(salon);
 }
 
+function adminArrived(salon, s) {
+  if (s.adminJoined) return;
+  s.adminJoined = true;
+  record(salon, "admin_arrive");
+  if (s.callId && s.requestedAt) markCallAnswered(s.callId);
+}
+
 /** L'admin a ouvert la fiche : l'organisateur voit qu'il est là. */
 export function markAdminJoined(code) {
   const s = salonRooms[code]?.support;
   if (!s?.open || s.adminJoined) return;
-  s.adminJoined = true;
+  adminArrived(salonRooms[code], s);
   broadcast(salonRooms[code]);
 }
 
@@ -117,6 +137,7 @@ export function closeSupport(code) {
   if (!s?.open) throw new Error("Aucune demande en cours sur ce salon.");
   s.open = false;
   s.closedAt = Date.now();
+  record(salon, "aide_close");
   broadcast(salon);
 }
 

@@ -1,9 +1,10 @@
 import { describe, it, expect, vi } from "vitest";
 import { safe, int } from "../safe.js";
+import { salonRooms, salonJournal } from "../../state.js";
 
-const enregistre = (schema, fn) => {
+const enregistre = (schema, fn, socket = {}) => {
   let handler;
-  safe({ on: (_, h) => (handler = h) }, "test", schema, fn);
+  safe({ ...socket, on: (_, h) => (handler = h) }, "test", schema, fn);
   return handler;
 };
 
@@ -32,6 +33,29 @@ describe("safe et l'accusé de réception", () => {
       throw new Error("boom");
     })({}, ack);
     expect(ack).toHaveBeenCalledWith({ ok: false, code: "server_error" });
+    errors.mockRestore();
+  });
+
+  it("exception dans un salon : notée dans son journal, sans le message d'erreur", async () => {
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    salonRooms.ERR234 = { code: "ERR234" };
+    salonJournal.queue.length = 0;
+    await enregistre(
+      {},
+      () => {
+        throw new Error("secret");
+      },
+      { salonCode: "ERR234" },
+    )({}, vi.fn());
+    expect(salonJournal.queue).toEqual([
+      expect.objectContaining({
+        salon_code: "ERR234",
+        type: "erreur",
+        data: { handler: "test" },
+        text: null,
+      }),
+    ]);
+    delete salonRooms.ERR234;
     errors.mockRestore();
   });
 

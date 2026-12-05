@@ -5,6 +5,7 @@ import { START_COUNTDOWN_S } from "../../../data/salonOptions.js";
 import { dropSnapshot } from "./snapshot.js";
 import { recordSalonGameEnd } from "./persist.js";
 import { track } from "../../services/analytics/track.js";
+import { closeJournal, record } from "./journal.js";
 
 const SALON_CLEANUP_DELAY = 30 * 60 * 1000; // 30 min
 
@@ -27,6 +28,7 @@ export function scheduleCleanup(code) {
       clearTimeout(s.game.musicReadyTimer);
     }
     delete salonRooms[code];
+    closeJournal(s);
     dropSnapshot(code, s);
     console.log(`Salon "${code}" libere de la memoire`);
   }, SALON_CLEANUP_DELAY);
@@ -48,6 +50,7 @@ export function cleanupNow(code, io, message = "L'hôte a quitté le salon.") {
     message,
   });
   delete salonRooms[code];
+  closeJournal(salon);
   dropSnapshot(code, salon);
   console.log(`Salon "${code}" ferme`);
 }
@@ -123,6 +126,7 @@ export function pauseGame(code, io) {
   game.breakTimer = null;
   game._starting = false;
   holdRound(game);
+  record(salonRooms[code], "pause", { phase: game.phase });
   io.to(`salon:${code}`).emit("salon_paused", { paused: true });
 }
 
@@ -153,6 +157,7 @@ export function clearPause(code, io) {
   game.held = false;
   // Le temps de pause ne compte pas dans le bonus de rapidité
   game.startTime += Date.now() - game.pausedAt;
+  record(salonRooms[code], "reprise", { phase: game.phase });
   io.to(`salon:${code}`).emit("salon_paused", { paused: false });
   return true;
 }
