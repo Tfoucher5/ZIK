@@ -42,7 +42,7 @@ Le serveur Socket.io fait tourner des soirées en public chez des clients payant
 3. Vérifie l'émetteur avant toute action de régie ou d'écran : `adminSalon(socket)` (clé du salon rejoint), puis `socket.salonRole` et `requirePro`. Jamais `salonRooms[socket.salonCode]` seul.
 4. Émets vers la bonne salle, avec le minimum de données. Repasse la règle 4.
 5. Ajoute ses tests : cas normal, entrées hostiles, et instantané si l'état change. Gabarits dans `references/tests.md`.
-6. ZIK Soirée : tout message `salon_*` nouveau ou retiré, dans un sens ou dans l'autre, va dans le contrat `src/lib/shared/protocol/salon.js` (sinon `contrat.test.js` casse).
+6. ZIK Soirée : tout message `salon_*` nouveau ou retiré, dans un sens ou dans l'autre, va dans le contrat `src/lib/shared/protocol/salon.js` (sinon `contrat.test.js` casse). Un message ajouté, retiré, renommé ou de forme changée monte `PROTOCOL` (et sa signature dans `contrat.test.js`) : une TV ou une régie restée sur l'ancienne version se recharge seule à son arrivée si la soirée est à l'accueil et qu'elle n'est pas en plein écran (jamais les téléphones) (`components/salon/relance/perime.js`).
 
 ## Avant de dire « c'est fini »
 

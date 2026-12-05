@@ -2,6 +2,14 @@
 // Un nom de message qui n'est pas ici casse la CI (contrat.test.js) au lieu de
 // partir dans le vide en soirée.
 
+// À monter quand un message est ajouté, retiré, renommé ou change de forme
+// (contrat.test.js ne voit que les noms : la forme, c'est à nous). Une TV ou
+// une régie restée sur l'ancienne version se recharge alors à son arrivée si
+// la soirée est à l'accueil et qu'elle n'est pas en plein écran
+// (components/salon/relance/perime.js). Avant le premier passage à 2 : vérifier
+// en vrai le son de la TV après un rechargement sans geste.
+export const PROTOCOL = 1;
+
 // Écrans → serveur, chacun traité par un handler safe()
 export const COMMANDS = Object.freeze([
   // arrivée

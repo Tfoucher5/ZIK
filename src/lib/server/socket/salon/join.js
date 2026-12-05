@@ -17,7 +17,7 @@ import { restoreSalon, resumeAfterRestart } from "./snapshot.js";
 import { currentTrackInfo, resumeMedia } from "./tracks.js";
 import { announceNextVideo, prepareSession, settingsView } from "./session.js";
 import { supportView } from "./support.js";
-import { eveningView } from "./evening.js";
+import { eveningView, protocolView } from "./evening.js";
 import { note } from "./journal.js";
 import { switchSalon } from "./leave.js";
 import { dropReclaim, pendingReclaims } from "./reclaim.js";
@@ -90,6 +90,7 @@ export function registerJoin(socket, io) {
       // TV revenue (F5, relance) : la manche en cours ou sa révélation
       media: resumeMedia(salon.game),
       roundEnd: salon.game.phase === "summary" ? salon.game.lastRoundEnd : null,
+      ...protocolView(salon),
     });
     sendNotice(socket);
     sendBreak(socket, salon.game);
@@ -151,6 +152,7 @@ export function registerJoin(socket, io) {
       tvSound: salon._tvSound ?? null,
       reclaims: pendingReclaims(salon),
       support: supportView(salon),
+      ...protocolView(salon),
     });
     sendNotice(socket);
     sendBreak(socket, salon.game);

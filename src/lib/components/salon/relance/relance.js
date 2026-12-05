@@ -31,7 +31,11 @@ export function nextAttempt(saved, now) {
 }
 
 // ZIK répond : le rechargement ne tombera pas sur la page d'erreur du navigateur
-export async function zikAnswers(fetchFn, timers = globalThis) {
+export async function zikAnswers(
+  fetchFn,
+  timers = globalThis,
+  url = "/healthz",
+) {
   const ctrl = new AbortController();
   let t;
   const abandon = new Promise((resolve) => {
@@ -42,7 +46,7 @@ export async function zikAnswers(fetchFn, timers = globalThis) {
   });
   try {
     const r = await Promise.race([
-      fetchFn("/healthz", { cache: "no-store", signal: ctrl.signal }),
+      fetchFn(url, { cache: "no-store", signal: ctrl.signal }),
       abandon,
     ]);
     return !!r && r.status < 500;

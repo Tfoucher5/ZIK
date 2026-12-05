@@ -11,6 +11,7 @@ import { bool, num, optional, safe } from "../safe.js";
 import { emitSplit, phoneNight } from "./phoneView.js";
 import { bankNight } from "./departed.js";
 import { recordSalonGameEnd } from "./persist.js";
+import { PROTOCOL } from "../../../shared/protocol/salon.js";
 
 // Entre deux parties : entracte (pour tous), podium final de la soirée (Pro)
 // et QR en grand (TV et régie seulement)
@@ -26,6 +27,17 @@ const idle = (salon) => ["lobby", "gameover"].includes(salon.game.phase);
 // Décompte, recherche du titre ou panne vidéo : la phase n'a pas encore changé
 const launching = ({ game }) =>
   !!(game._starting || game._resolving || game.videoOutage);
+// Envoyé à l'arrivée de la TV et de la régie : un écran resté sur une ancienne
+// version se recharge seulement à l'accueil, sans lancement ni podium de soirée
+// (un podium de fin de partie rechargé perdrait ses prix)
+export const protocolView = (salon) => ({
+  protocol: PROTOCOL,
+  calm:
+    salon.game.phase === "lobby" &&
+    !launching(salon) &&
+    !salon.game.breakTimer &&
+    !salon.finale,
+});
 export const emitEvening = (salon, io) => {
   const view = eveningView(salon);
   const finale = phoneNight(view.finale);
