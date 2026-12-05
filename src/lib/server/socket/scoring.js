@@ -95,19 +95,27 @@ export const partName = (part, track) =>
 export const closeMsg = (part, track) =>
   `Tu chauffes sur ${CLOSE[part.kind] ?? track.extraAnswers[part.index].label} !`;
 
-const shuffle = (arr) => arr.sort(() => Math.random() - 0.5);
+const shuffler = (rnd) => (arr) => arr.sort(() => rnd() - 0.5);
 
 // 4 propositions dont la bonne. 40 % du temps, un autre titre du même artiste
 // sert de leurre : il faut reconnaître le titre, pas seulement l'artiste.
-export function makeChoices(correct, allTracks, sep = " — ") {
+// rnd : le hasard de la soirée (salon/clock.js), pour la rejouer à l'identique
+export function makeChoices(
+  correct,
+  allTracks,
+  sep = " — ",
+  rnd = Math.random,
+) {
   return (
-    workChoices(correct, allTracks) ?? songChoices(correct, allTracks, sep)
+    workChoices(correct, allTracks, rnd) ??
+    songChoices(correct, allTracks, sep, rnd)
   );
 }
 
 // Musique de film, série… : on propose des œuvres du même type plutôt que des
 // chansons, sinon il faudrait connaître le titre exact
-function workChoices(correct, allTracks) {
+function workChoices(correct, allTracks, rnd) {
+  const shuffle = shuffler(rnd);
   const work = correct.extraAnswers?.find((e) => e.work);
   if (!work) return null;
   const others = new Map();
@@ -125,7 +133,8 @@ function workChoices(correct, allTracks) {
   return { choices, correctChoiceIndex: choices.indexOf(work.value) };
 }
 
-function songChoices(correct, allTracks, sep) {
+function songChoices(correct, allTracks, sep, rnd) {
+  const shuffle = shuffler(rnd);
   const label = (t) =>
     `${displayString(t.mainArtist || t.artist)}${sep}${displayString(t.title)}`;
   const artistKey = (t) =>
@@ -138,9 +147,9 @@ function songChoices(correct, allTracks, sep) {
   const otherArtists = pool.filter((t) => artistKey(t) !== correctArtist);
 
   const wrongTracks =
-    sameArtist.length && Math.random() < 0.4
+    sameArtist.length && rnd() < 0.4
       ? shuffle([
-          sameArtist[Math.floor(Math.random() * sameArtist.length)],
+          sameArtist[Math.floor(rnd() * sameArtist.length)],
           ...shuffle(otherArtists).slice(0, 2),
         ])
       : shuffle(pool).slice(0, 3);

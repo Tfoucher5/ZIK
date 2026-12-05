@@ -30,6 +30,7 @@ import {
 import { emitGameOver, emitRoundEnd } from "./phoneView.js";
 import { note, record, recordGameOver, recordRoundEnd } from "./journal.js";
 import { armNext, clearPause, scheduleCleanup, startTimer } from "./timers.js";
+import { random } from "./clock.js";
 
 export function checkEveryoneDone(code, io) {
   const salon = salonRooms[code];
@@ -217,6 +218,7 @@ export async function startNextRound(code, io) {
         track,
         game.fullPlaylist,
         " - ",
+        random,
       );
       game.choices = c;
       game.correctChoiceIndex = idx;

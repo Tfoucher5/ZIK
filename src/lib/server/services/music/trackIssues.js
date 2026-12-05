@@ -82,9 +82,15 @@ export function filterVideos(videos, exclude) {
 
 // Moment de départ d'une manche : celui choisi par l'admin s'il existe, sinon
 // au hasard entre le départ minimum et la fin de la vidéo.
-export function pickStart({ pinned, durationSec, roundDuration, minStart }) {
+export function pickStart({
+  pinned,
+  durationSec,
+  roundDuration,
+  minStart,
+  rnd = Math.random,
+}) {
   if (Number.isInteger(pinned)) return pinned;
   const max = Math.max(0, durationSec - roundDuration - 10);
   if (max <= minStart) return Math.min(minStart, max);
-  return minStart + Math.floor(Math.random() * (max - minStart));
+  return minStart + Math.floor(rnd() * (max - minStart));
 }
