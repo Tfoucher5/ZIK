@@ -22,7 +22,6 @@
     ['title', 'Titre (A → Z)'],
   ];
 
-  let sheet = $state();
   let sheetOpen = $state(false);
   let picking = $state(false);
   let lotIds = $state([]);
@@ -47,7 +46,27 @@
   }
   $effect(() => () => clearTimeout(searchTimer));
 
-  const toggle = (id) => (selected.has(id) ? selected.delete(id) : selected.add(id));
+  // Fiche ouverte dans l'adresse : une adresse copiée rouvre la même vue
+  function openTrack(id) {
+    const p = new SvelteURLSearchParams(page.url.searchParams);
+    p.set('open', id);
+    goto(`?${p}`, { noScroll: true, keepFocus: true });
+  }
+  // Fiche fermée : « open » quitte l'adresse (seulement après une ouverture)
+  let wasOpen = false;
+  $effect(() => {
+    if (sheetOpen) {
+      wasOpen = true;
+      return;
+    }
+    if (!wasOpen) return;
+    wasOpen = false;
+    const p = new SvelteURLSearchParams(page.url.searchParams);
+    p.delete('open');
+    goto(`?${p}`, { noScroll: true, keepFocus: true, replaceState: true });
+  });
+
+  const filtered = $derived(!data.q && data.page === 1);
   function addLot() {
     lotIds = [...selected];
     picking = true;
@@ -75,13 +94,18 @@
     {#if data.error}<p class="a-card bad">Chargement impossible. Réessaie. <span class="a-muted">({data.error})</span></p>{/if}
 
     {#if !data.tracks.length && !data.error}
-      <p class="a-card a-empty">{EMPTY[data.filter]}</p>
+      {#if filtered}
+        <p class="a-card a-empty">{EMPTY[data.filter]}</p>
+      {:else if data.page > 1}
+        <p class="a-card a-empty">Plus de titres sur cette page. <button class="a-btn small" type="button" onclick={() => setParam('page', '')}>Revenir à la première page</button></p>
+      {:else}
+        <p class="a-card a-empty">Aucun titre ne correspond.</p>
+      {/if}
     {:else if data.tracks.length}
       <TrackList
         tracks={data.tracks} count={data.count} page={data.page} {totalPages} {selected}
-        onOpen={(id, tab) => sheet.open(id, tab)}
+        onOpen={openTrack}
         onPage={(n) => setParam('page', String(n))}
-        onToggle={toggle}
       />
     {/if}
 
@@ -89,9 +113,10 @@
   </div>
 </div>
 
-<TrackSheet bind:this={sheet} bind:sheetOpen {token} {form} />
+<TrackSheet bind:sheetOpen {token} {form} />
 <PlaylistPickSheet bind:open={picking} ids={lotIds} onDone={() => selected.clear()} />
 
 <style>
   .sort { flex: 0 0 auto; width: auto; }
+  .sort, .a-search { min-height: 44px; }
 </style>

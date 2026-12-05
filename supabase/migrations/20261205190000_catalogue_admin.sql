@@ -3,7 +3,9 @@
 -- soirée) et les filtres « À réparer », « Pas de son », « Vidéo seule »,
 -- « Signalés », « Sans pochette », « Sans année », « Peu trouvés ». Les
 -- jointures (cartes, statistiques, signalements) se font en base, une page à
--- la fois, au lieu de listes d'identifiants côté serveur.
+-- la fois, au lieu de listes d'identifiants côté serveur. Le son suit ce que
+-- le salon trouve : extrait Deezer (preview_url ou deezer_id), sinon vidéo
+-- épinglée ou mémorisée (youtube_id, video_cache_id), sinon rien.
 --
 -- Serveur seulement : security invoker, exécutées par service_role ;
 -- aucun droit pour anon et authenticated.
@@ -16,14 +18,15 @@
 create or replace function catalog.admin_track_health()
 returns table (
   id uuid, artist text, title text, cover_url text, preview_url text,
-  deezer_id text, youtube_id text, source text, created_at timestamptz,
+  deezer_id text, youtube_id text, video_cache_id text, source text,
+  created_at timestamptz,
   year smallint, rounds_played int, players_exposed int, found_full int,
   open_issues int
 )
 language sql stable security invoker set search_path = ''
 as $$
   select t.id, t.artist, t.title, t.cover_url, t.preview_url, t.deezer_id,
-    t.youtube_id, t.source, t.created_at, c.year, s.rounds_played,
+    t.youtube_id, t.video_cache_id, t.source, t.created_at, c.year, s.rounds_played,
     s.players_exposed, s.found_full, coalesce(i.n, 0)::int
   from catalog.tracks t
   left join cards.cards c on c.id = t.card_id
@@ -39,7 +42,8 @@ create or replace function catalog.admin_track_page(
 )
 returns table (
   id uuid, artist text, title text, cover_url text, preview_url text,
-  deezer_id text, youtube_id text, source text, created_at timestamptz,
+  deezer_id text, youtube_id text, video_cache_id text, source text,
+  created_at timestamptz,
   year smallint, rounds_played int, players_exposed int, found_full int,
   open_issues int, playlist_count int, total bigint
 )
@@ -53,11 +57,11 @@ as $$
       or h.year::text = p_q)
     and case p_filter
       when 'repair' then h.open_issues > 0 or (h.preview_url is null
-        and h.deezer_id is null and h.youtube_id is null)
+        and h.deezer_id is null and h.youtube_id is null and h.video_cache_id is null)
       when 'nosound' then h.preview_url is null and h.deezer_id is null
-        and h.youtube_id is null
+        and h.youtube_id is null and h.video_cache_id is null
       when 'videoonly' then h.preview_url is null and h.deezer_id is null
-        and h.youtube_id is not null
+        and (h.youtube_id is not null or h.video_cache_id is not null)
       when 'reported' then h.open_issues > 0
       when 'nocover' then h.cover_url is null
       when 'noyear' then h.year is null
@@ -88,11 +92,11 @@ language sql stable security invoker set search_path = ''
 as $$
   select count(*),
     count(*) filter (where open_issues > 0 or (preview_url is null
-      and deezer_id is null and youtube_id is null)),
+      and deezer_id is null and youtube_id is null and video_cache_id is null)),
     count(*) filter (where preview_url is null and deezer_id is null
-      and youtube_id is null),
+      and youtube_id is null and video_cache_id is null),
     count(*) filter (where preview_url is null and deezer_id is null
-      and youtube_id is not null),
+      and (youtube_id is not null or video_cache_id is not null)),
     count(*) filter (where open_issues > 0),
     count(*) filter (where cover_url is null),
     count(*) filter (where year is null),

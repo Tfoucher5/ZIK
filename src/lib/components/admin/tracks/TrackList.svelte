@@ -1,20 +1,20 @@
 <script>
   import TrackCover from './TrackCover.svelte';
   import TrackHealth from './TrackHealth.svelte';
+  import { togglePage } from './selection.js';
 
   /** Titres du catalogue avec leur santé et la sélection : liste sur mobile, tableau sur PC. */
-  let { tracks, count, page, totalPages, selected, onOpen, onPage, onToggle } = $props();
+  let { tracks, count, page, totalPages, selected, onOpen, onPage } = $props();
 
   const fmt = (n) => n.toLocaleString('fr-FR');
   const allOn = $derived(tracks.length > 0 && tracks.every((t) => selected.has(t.id)));
-  const toggleAll = () => {
-    for (const t of tracks) if (selected.has(t.id) === allOn) onToggle(t.id);
-  };
+  const toggleAll = () => togglePage(selected, tracks.map((t) => t.id));
+  const toggle = (id) => (selected.has(id) ? selected.delete(id) : selected.add(id));
 </script>
 
 {#snippet pick(t)}
   <label class="pick">
-    <input type="checkbox" checked={selected.has(t.id)} onchange={() => onToggle(t.id)} />
+    <input type="checkbox" checked={selected.has(t.id)} onchange={() => toggle(t.id)} />
     <span class="a-sr">Choisir « {t.title} »</span>
   </label>
 {/snippet}
@@ -23,14 +23,14 @@
   {#if t.found === null}
     <span class="a-muted">pas joué</span>
   {:else}
-    <span class="found"><span class="bar" aria-hidden="true"><i class:low={t.found < 40} style="width:{t.found}%"></i></span>{t.found} %</span>
+    <span class="found"><span class="bar" aria-hidden="true"><i class:low={t.low} style="width:{t.found}%"></i></span>{t.found} %</span>
   {/if}
 {/snippet}
 
 <p class="a-muted count">{fmt(count)} titre{count > 1 ? 's' : ''}</p>
 <ul class="a-list mobile">
   {#each tracks as t (t.id)}
-    <li class="m-row" class:on={selected.has(t.id)}>
+    <li class="m-row">
       {@render pick(t)}
       <button class="a-row" type="button" onclick={() => onOpen(t.id)}>
         <TrackCover {t} />

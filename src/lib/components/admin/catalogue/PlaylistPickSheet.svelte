@@ -8,7 +8,16 @@
   let found = $state([]);
   let phase = $state('idle');
   let result = $state(null);
+  let busy = $state(false);
   let timer;
+
+  // Nouvelle sélection : rien de l'envoi d'avant
+  $effect(() => {
+    if (!open) return;
+    found = [];
+    phase = 'idle';
+    result = null;
+  });
 
   function onSearch(e) {
     clearTimeout(timer);
@@ -32,10 +41,14 @@
   }
   $effect(() => () => clearTimeout(timer));
 
-  const sent = () => async ({ result: r, update }) => {
-    result = r.type === 'success' ? r.data : { error: r.data?.error ?? 'Ajout impossible. Réessaie.' };
-    if (r.type === 'success' && r.data?.success) onDone();
-    await update({ reset: false, invalidateAll: true });
+  const sent = () => {
+    busy = true;
+    return async ({ result: r, update }) => {
+      busy = false;
+      result = r.type === 'success' ? r.data : { error: r.data?.error ?? 'Ajout impossible. Réessaie.' };
+      if (r.type === 'success' && r.data?.success) onDone();
+      await update({ reset: false, invalidateAll: true });
+    };
   };
 </script>
 
@@ -44,7 +57,7 @@
     <label class="a-search">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
       <span class="a-sr">Chercher une playlist</span>
-      <input type="search" placeholder="Nom de la playlist…" oninput={onSearch} />
+      <input type="search" placeholder="Nom de la playlist…" value="" oninput={onSearch} />
     </label>
     {#if phase === 'loading'}<p class="a-muted">Recherche…</p>{/if}
     {#if phase === 'error'}<p class="a-card bad">Recherche impossible pour l'instant. Réessaie.</p>{/if}
@@ -59,7 +72,7 @@
           <form method="POST" action="?/addToPlaylist" use:enhance={sent}>
             <input type="hidden" name="playlist_id" value={p.id} />
             {#each ids as id (id)}<input type="hidden" name="track_id" value={id} />{/each}
-            <button class="a-btn small primary">Ajouter ici</button>
+            <button class="a-btn" disabled={busy || result?.lot}>Ajouter ici</button>
           </form>
         </li>
       {/each}
@@ -75,4 +88,5 @@
 <style>
   .pick { display: grid; gap: 12px; }
   .pick form { display: contents; }
+  .a-btn { min-height: 44px; }
 </style>

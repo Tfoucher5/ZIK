@@ -26,8 +26,9 @@ export const actions = adminActions({
     await logAdminAction(locals.adminId, "add_tracks", playlistId, "playlist", {
       added: r.added,
       already: r.already,
+      track_ids: r.ids,
     });
-    return { success: true, lot: r };
+    return { success: true, lot: { added: r.added, already: r.already } };
   },
 
   editTrack: async ({ request, locals }) => {

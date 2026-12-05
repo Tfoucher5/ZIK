@@ -4,9 +4,10 @@ const m = vi.hoisted(() => ({
   rpc: [],
   page: { data: [], error: null },
   counts: { data: null, error: null },
-  rows: { data: [], error: null },
-  insert: null,
-  insertError: null,
+  present: { data: [], error: null },
+  last: { data: null, error: null },
+  upsert: null,
+  upsertError: null,
   forgot: [],
 }));
 vi.mock("../../../config.js", () => ({
@@ -19,10 +20,17 @@ vi.mock("../../../config.js", () => ({
         return Promise.resolve(m.page);
       },
       from: () => ({
-        select: () => ({ eq: async () => m.rows }),
-        insert: async (rows) => {
-          m.insert = rows;
-          return { error: m.insertError };
+        select: () => ({
+          eq: () => ({
+            in: async () => m.present,
+            order: () => ({
+              limit: () => ({ maybeSingle: async () => m.last }),
+            }),
+          }),
+        }),
+        upsert: async (rows, opts) => {
+          m.upsert = [rows, opts];
+          return { error: m.upsertError };
         },
       }),
     }),
@@ -32,8 +40,9 @@ vi.mock("../contenu.js", () => ({
   forgetPlaylists: async (ids) => m.forgot.push(...ids),
 }));
 
-const { catalogueQuery, cataloguePage, soundOf, addTracksToPlaylist } =
+const { catalogueQuery, cataloguePage, addTracksToPlaylist } =
   await import("../catalogue.js");
+const { soundOf } = await import("../../../../shared/admin/trackSound.js");
 
 const P = "11111111-1111-4111-8111-111111111111";
 const T = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -43,9 +52,10 @@ beforeEach(() => {
   m.forgot.length = 0;
   m.page = { data: [], error: null };
   m.counts = { data: null, error: null };
-  m.rows = { data: [], error: null };
-  m.insert = null;
-  m.insertError = null;
+  m.present = { data: [], error: null };
+  m.last = { data: null, error: null };
+  m.upsert = null;
+  m.upsertError = null;
 });
 
 describe("adresse du catalogue", () => {
@@ -70,11 +80,12 @@ describe("adresse du catalogue", () => {
 });
 
 describe("santé d'un titre", () => {
-  it("signalé d'abord, puis extrait, vidéo seule, rien", () => {
+  it("signalé d'abord, puis extrait, vidéo épinglée ou mémorisée, rien", () => {
     expect(soundOf({ open_issues: 2, preview_url: "u" })).toBe("reported");
     expect(soundOf({ deezer_id: "1" })).toBe("ok");
     expect(soundOf({ preview_url: "u" })).toBe("ok");
     expect(soundOf({ youtube_id: "y" })).toBe("video");
+    expect(soundOf({ video_cache_id: "v" })).toBe("video");
     expect(soundOf({})).toBe("none");
   });
 });
@@ -84,6 +95,7 @@ describe("page du catalogue", () => {
     m.page = {
       data: [
         { id: "a", players_exposed: 8, found_full: 6, total: 120 },
+        { id: "c", players_exposed: 100, found_full: 39, total: 120 },
         {
           id: "b",
           players_exposed: 0,
@@ -115,7 +127,9 @@ describe("page du catalogue", () => {
     expect(r.counts).toEqual({ total: 120, repair: 4 });
     expect(r.tracks[0]).toMatchObject({ found: 75, sound: "none" });
     expect(r.tracks[0].total).toBeUndefined();
-    expect(r.tracks[1]).toMatchObject({ found: null, sound: "ok" });
+    expect(r.tracks[0].low).toBe(false);
+    expect(r.tracks[1]).toMatchObject({ found: 39, low: true });
+    expect(r.tracks[2]).toMatchObject({ found: null, sound: "ok" });
   });
 
   it("base en erreur : message, liste vide", async () => {
@@ -126,30 +140,31 @@ describe("page du catalogue", () => {
 });
 
 describe("ajout en lot à une playlist", () => {
-  it("à la suite, sans doublon, cache des rooms vidé", async () => {
-    m.rows = {
-      data: [
-        { track_id: T(1), position: 0 },
-        { track_id: T(2), position: 4 },
-      ],
-      error: null,
-    };
+  it("à la suite de la dernière position, sans doublon, cache des rooms vidé", async () => {
+    m.present = { data: [{ track_id: T(2) }], error: null };
+    m.last = { data: { position: 4 }, error: null };
     const r = await addTracksToPlaylist(P, [T(2), T(3), T(3), T(4)]);
-    expect(r).toEqual({ added: 2, already: 1 });
-    expect(m.insert).toEqual([
-      { playlist_id: P, track_id: T(3), position: 5 },
-      { playlist_id: P, track_id: T(4), position: 6 },
+    expect(r).toEqual({ added: 2, already: 1, ids: [T(3), T(4)] });
+    expect(m.upsert).toEqual([
+      [
+        { playlist_id: P, track_id: T(3), position: 5 },
+        { playlist_id: P, track_id: T(4), position: 6 },
+      ],
+      { onConflict: "playlist_id,track_id", ignoreDuplicates: true },
     ]);
     expect(m.forgot).toEqual([P]);
   });
 
-  it("tout déjà dedans : rien écrit", async () => {
-    m.rows = { data: [{ track_id: T(1), position: 0 }], error: null };
-    expect(await addTracksToPlaylist(P, [T(1)])).toEqual({
+  it("playlist vide : position 0 ; tout déjà dedans : rien écrit", async () => {
+    await addTracksToPlaylist(P, [T(1)]);
+    expect(m.upsert[0][0].position).toBe(0);
+    m.upsert = null;
+    m.present = { data: [{ track_id: T(1) }], error: null };
+    expect(await addTracksToPlaylist(P, [T(1)])).toMatchObject({
       added: 0,
       already: 1,
     });
-    expect(m.insert).toBeNull();
+    expect(m.upsert).toBeNull();
   });
 
   it("entrées hostiles ou trop nombreuses : refusées sans écrire", async () => {
@@ -159,13 +174,32 @@ describe("ajout en lot à une playlist", () => {
     );
     const many = Array.from({ length: 101 }, (_, i) => T(i));
     expect((await addTracksToPlaylist(P, many)).error).toMatch(/100/);
-    expect(m.insert).toBeNull();
+    expect(m.upsert).toBeNull();
   });
 
-  it("base en erreur : message", async () => {
-    m.insertError = { message: "doublon" };
-    expect(await addTracksToPlaylist(P, [T(9)])).toEqual({ error: "doublon" });
-    m.rows = { data: null, error: { message: "lecture" } };
-    expect(await addTracksToPlaylist(P, [T(9)])).toEqual({ error: "lecture" });
+  it("base en erreur : message en français", async () => {
+    m.upsertError = { message: "duplicate key" };
+    expect(await addTracksToPlaylist(P, [T(9)])).toEqual({
+      error: "Ajout impossible. Réessaie.",
+    });
+    m.present = { data: null, error: { message: "x" } };
+    expect((await addTracksToPlaylist(P, [T(9)])).error).toMatch(/Lecture/);
+  });
+});
+
+describe("filtres écrits trois fois, toujours d'accord", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { FILTERS } = await import("../catalogue.js");
+  const { CATALOGUE_FILTERS, EMPTY } =
+    await import("../../../../components/admin/catalogue/filters.js");
+  const sql = readFileSync(
+    "supabase/migrations/20261205190000_catalogue_admin.sql",
+    "utf8",
+  );
+
+  it("service, pilules, messages vides et fonction SQL", () => {
+    expect(CATALOGUE_FILTERS.map(([k]) => k)).toEqual(FILTERS);
+    expect(Object.keys(EMPTY)).toEqual(FILTERS);
+    for (const f of FILTERS.slice(1)) expect(sql).toContain(`when '${f}'`);
   });
 });
