@@ -5,6 +5,7 @@ const m = vi.hoisted(() => ({
   load: vi.fn(),
   draft: vi.fn(),
   status: vi.fn(),
+  export: vi.fn(),
   log: vi.fn(),
 }));
 
@@ -18,10 +19,7 @@ vi.mock("#lib/server/services/journal/dossiers.js", () => ({
   loadDossier: m.load,
   saveDraft: m.draft,
   setCallStatus: m.status,
-  callWindow: ({ requestedAt, closedAt }) => ({
-    from: requestedAt - 3_600_000,
-    to: closedAt,
-  }),
+  exportDossier: m.export,
 }));
 
 const { load, actions } = await import("../+page.server.js");
@@ -46,12 +44,27 @@ beforeEach(() => {
 });
 
 describe("Admin › Appels", () => {
-  it("ouvre le dossier demandé, sinon le plus récent", async () => {
+  it("ouvre le dossier demandé, sinon le premier sans réponse, sinon le plus récent", async () => {
     await load({ url: url(`?id=${ID}`), locals });
     expect(m.load).toHaveBeenCalledWith(ID);
-    m.list.mockResolvedValue([{ id: "plus-recent" }]);
-    await load({ url: url("?id=pas-un-uuid"), locals });
-    expect(m.load).toHaveBeenLastCalledWith("plus-recent");
+    m.list.mockResolvedValue([
+      { id: "repondu", status: "a_traiter", answeredAt: 1 },
+      { id: "sans-reponse", status: "a_traiter", answeredAt: null },
+    ]);
+    await load({ url: url(), locals });
+    expect(m.load).toHaveBeenLastCalledWith("sans-reponse");
+    m.list.mockResolvedValue([{ id: "classe", status: "classe" }]);
+    await load({ url: url(), locals });
+    expect(m.load).toHaveBeenLastCalledWith("classe");
+  });
+
+  it("dossier demandé introuvable ou id invalide : « introuvable », pas « aucun appel »", async () => {
+    m.load.mockResolvedValue(null);
+    expect((await load({ url: url(`?id=${ID}`), locals })).missing).toBe(true);
+    m.load.mockClear();
+    const res = await load({ url: url("?id=pas-un-uuid"), locals });
+    expect(m.load).not.toHaveBeenCalled();
+    expect(res).toMatchObject({ dossier: null, missing: true });
   });
 
   it("aucun appel : pas de dossier ; base en panne : message lisible", async () => {
@@ -59,6 +72,7 @@ describe("Admin › Appels", () => {
     expect(await load({ url: url(), locals })).toEqual({
       calls: [],
       dossier: null,
+      missing: false,
       error: null,
     });
     m.list.mockRejectedValue(new Error("panne"));
@@ -93,29 +107,21 @@ describe("Admin › Appels", () => {
     expect(m.log).not.toHaveBeenCalled();
   });
 
-  it("export : le journal de la fenêtre du dossier, en pièce jointe", async () => {
-    m.load.mockResolvedValue({
-      call: {
-        id: ID,
-        code: "K7P2QX",
-        requestedAt: 10_000_000,
-        closedAt: 10_000_500,
-      },
-      events: [
-        { seq: 1, t: 1 },
-        { seq: 2, t: 10_000_100 },
-        { seq: 3, t: 10_000_900 },
-      ],
+  it("export : le dossier anonymisé, en pièce jointe", async () => {
+    m.export.mockResolvedValue({
+      call: { id: ID, code: "K7P2QX" },
+      events: [{ seq: 2 }],
     });
     const res = await GET({ url: url(`?id=${ID}`), locals });
+    expect(m.export).toHaveBeenCalledWith(ID);
     expect(res.headers.get("content-disposition")).toMatch(
       /appel-K7P2QX-11111111\.json/,
     );
-    expect((await res.json()).events.map((e) => e.seq)).toEqual([2]);
+    expect((await res.json()).events).toEqual([{ seq: 2 }]);
     await expect(GET({ url: url("?id=../x"), locals })).rejects.toMatchObject({
       status: 400,
     });
-    m.load.mockResolvedValue(null);
+    m.export.mockResolvedValue(null);
     await expect(GET({ url: url(`?id=${ID}`), locals })).rejects.toMatchObject({
       status: 404,
     });

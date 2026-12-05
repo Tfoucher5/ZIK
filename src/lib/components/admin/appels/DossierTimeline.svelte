@@ -6,7 +6,7 @@
 </script>
 
 <section class="a-card">
-  <h3 class="a-h2">La soirée, de {clock(line.start)} à {clock(line.end)}</h3>
+  <h3 class="a-h2">Le journal, de {clock(line.start)} à {clock(line.end)}</h3>
   <p class="legend a-muted"><i class="m"></i>manches <i class="r"></i>reconnexions <i class="c"></i>appel</p>
   <div class="frise" role="img" aria-label="Frise de la soirée, appel à {clock(callAt)}">
     <span class="flag" style:left="{line.call}%">Appel {clock(callAt)}</span>
@@ -24,7 +24,7 @@
 <style>
   .legend { display: flex; gap: 12px; align-items: center; font-size: 0.8rem; margin: 4px 0 12px; }
   .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: -6px; }
-  .m, .round { background: #4b4658; }
+  .m, .round { background: var(--a-dim); }
   .r, .tick { background: var(--a-warn); }
   .c { background: var(--a-accent); }
   .frise { position: relative; padding: 30px 0 26px; }

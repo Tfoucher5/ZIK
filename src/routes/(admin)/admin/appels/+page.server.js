@@ -10,17 +10,23 @@ import {
   saveDraft,
   setCallStatus,
 } from "#lib/server/services/journal/dossiers.js";
+import { isUuid } from "#lib/shared/utils.js";
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-const idOf = (v) => (UUID.test(String(v ?? "")) ? String(v) : null);
+const idOf = (v) => (isUuid(v) ? v : null);
+// Sans dossier demandé : le premier appel sans réponse, sinon le plus récent
+const first = (calls) =>
+  (calls.find((c) => c.status === "a_traiter" && !c.answeredAt) ?? calls[0])
+    ?.id ?? null;
 
 export const load = adminLoad(async ({ url }) => {
   try {
     const calls = await listCalls();
-    const id = idOf(url.searchParams.get("id")) ?? calls[0]?.id ?? null;
-    return { calls, dossier: id ? await loadDossier(id) : null, error: null };
+    const asked = url.searchParams.get("id");
+    const id = asked ? idOf(asked) : first(calls);
+    const dossier = id ? await loadDossier(id) : null;
+    return { calls, dossier, missing: !!asked && !dossier, error: null };
   } catch (e) {
-    return { calls: [], dossier: null, error: e.message };
+    return { calls: [], dossier: null, missing: false, error: e.message };
   }
 });
 

@@ -1,11 +1,10 @@
 import { getAdminClient } from "../../config.js";
-import { BEFORE_MS } from "../../../shared/admin/dossier.js";
+import { callWindow } from "../../../shared/admin/dossier.js";
 
 // Lecture des dossiers d'appel pour Admin › Appels
 
 const PAGE = 1000;
 const MAX_EVENTS = 5000;
-const CLOSE_FALLBACK_MS = 12 * 60 * 60 * 1000;
 const COLS =
   "id, salon_id, salon_code, pro, message, requested_at, answered_at, salon_closed_at, status, draft, handled_at";
 
@@ -38,27 +37,32 @@ export async function listCalls() {
   return data.map(toCall);
 }
 
-// Tout le journal du salon (la frise couvre la soirée), le fil ne garde
-// ensuite que la fenêtre du dossier. Par pages : l'API rend 1000 lignes au plus.
-async function salonEvents(salonId) {
+// Le journal de la fenêtre du dossier, par pages : l'API rend 1000 lignes au
+// plus. Au-delà de MAX_EVENTS, le dossier le dit (truncated).
+async function windowEvents(call) {
+  const { from, to } = callWindow(call);
   const out = [];
-  for (let from = 0; from < MAX_EVENTS; from += PAGE) {
+  let truncated = false;
+  for (let start = 0; ; start += PAGE) {
+    if (start >= MAX_EVENTS) {
+      truncated = true;
+      break;
+    }
     const { data, error } = await events()
       .select("seq, at, type, text, data")
-      .eq("salon_id", salonId)
+      .eq("salon_id", call.salonId)
+      .gte("at", new Date(from).toISOString())
+      .lte("at", new Date(to).toISOString())
       .order("seq")
-      .range(from, from + PAGE - 1);
+      .order("id")
+      .range(start, start + PAGE - 1);
     if (error) throw new Error(error.message);
     out.push(...data);
     if (data.length < PAGE) break;
   }
-  return out.map(({ at, ...e }) => ({ ...e, t: ms(at) }));
-}
-
-export function callWindow(call) {
   return {
-    from: call.requestedAt - BEFORE_MS,
-    to: call.closedAt ?? call.requestedAt + CLOSE_FALLBACK_MS,
+    events: out.map(({ at, ...e }) => ({ ...e, t: ms(at) })),
+    truncated,
   };
 }
 
@@ -67,32 +71,66 @@ export async function loadDossier(id) {
   if (error) throw new Error(error.message);
   if (!data) return null;
   const call = toCall(data);
-  return { call, events: await salonEvents(call.salonId) };
+  return { call, ...(await windowEvents(call)) };
 }
 
-export async function saveDraft(id, draft) {
-  const { error } = await calls()
-    .update({ draft: draft.slice(0, 4000) || null })
-    .eq("id", id);
+async function update(id, patch) {
+  const { data, error } = await calls().update(patch).eq("id", id).select("id");
   if (error) throw new Error(error.message);
+  if (!data?.length) throw new Error("Dossier introuvable.");
 }
 
-export async function setCallStatus(id, status) {
-  const { error } = await calls()
-    .update({
-      status,
-      handled_at: status === "classe" ? new Date().toISOString() : null,
-    })
-    .eq("id", id);
-  if (error) throw new Error(error.message);
+export const saveDraft = (id, draft) =>
+  update(id, { draft: draft.slice(0, 4000) || null });
+
+export const setCallStatus = (id, status) =>
+  update(id, {
+    status,
+    handled_at: status === "classe" ? new Date().toISOString() : null,
+  });
+
+/**
+ * Le dossier pour un test de régression : pseudos remplacés (J1, J2…), sans
+ * texte libre (chat, notes, message, brouillon), qui resteraient dans le dépôt.
+ */
+export async function exportDossier(id) {
+  const dossier = await loadDossier(id);
+  if (!dossier) return null;
+  const alias = new Map();
+  const anon = (p) => {
+    if (!alias.has(p)) alias.set(p, `J${alias.size + 1}`);
+    return alias.get(p);
+  };
+  const scrub = (data) => {
+    const out = { ...data };
+    if (out.pseudo) out.pseudo = anon(out.pseudo);
+    if (out.premier) out.premier = anon(out.premier);
+    if (out.podium) out.podium = out.podium.map(([p, s]) => [anon(p), s]);
+    return out;
+  };
+  return {
+    call: { ...dossier.call, message: undefined, draft: undefined },
+    truncated: dossier.truncated,
+    events: dossier.events.map((e) => ({
+      ...e,
+      text: null,
+      data: scrub(e.data),
+    })),
+  };
 }
 
-/** Appels sans réponse ni classement, pour le badge de l'admin. */
-export async function unansweredCount() {
+/**
+ * Appels sans réponse ni classement, pour « À faire ». Un salon encore ouvert
+ * est déjà compté par « salon qui appelle » : seulement les soirées finies
+ * (ou sans fermeture notée depuis 12 h).
+ */
+export async function unansweredCount(now = Date.now()) {
+  const old = new Date(now - 12 * 3_600_000).toISOString();
   const { count, error } = await calls()
     .select("id", { count: "exact", head: true })
     .eq("status", "a_traiter")
-    .is("answered_at", null);
+    .is("answered_at", null)
+    .or(`salon_closed_at.not.is.null,requested_at.lt.${old}`);
   if (error) throw new Error(error.message);
   return count ?? 0;
 }

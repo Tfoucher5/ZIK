@@ -14,7 +14,9 @@
     <div class="a-cols appels">
       <div class="list"><CallList calls={data.calls} selId={data.dossier?.call.id} /></div>
       {#if data.dossier}
-        <Dossier call={data.dossier.call} events={data.dossier.events} />
+        <Dossier {...data.dossier} />
+      {:else if data.missing}
+        <p class="a-card a-empty">Dossier introuvable : il a peut-être dépassé ses 90 jours.</p>
       {:else if !data.error}
         <p class="a-card a-empty">Aucun appel pour l'instant. Chaque « Appeler un admin » d'un salon ouvre ici un dossier.</p>
       {/if}

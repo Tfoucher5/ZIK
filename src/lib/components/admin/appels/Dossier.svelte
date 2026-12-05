@@ -5,17 +5,17 @@
   import DossierFeed from './DossierFeed.svelte';
   import DossierChat from './DossierChat.svelte';
   import DossierSuite from './DossierSuite.svelte';
-  import { dossierFacts, dossierSummary, dossierTimeline, draftReply, BEFORE_MS } from '#lib/shared/admin/dossier.js';
+  import { completeness, dossierFacts, dossierSummary, dossierTimeline } from '#lib/shared/admin/dossier.js';
+  import { draftReply, incidentCommand } from '#lib/shared/admin/dossierText.js';
 
-  /** Le dossier d'un appel, calculé depuis le journal du salon. */
-  let { call, events } = $props();
+  /** Le dossier d'un appel, calculé depuis le journal de sa fenêtre. */
+  let { call, events, truncated } = $props();
 
-  const facts = $derived(dossierFacts(events, call));
-  const until = $derived(call.closedAt ?? Infinity);
-  const inWindow = $derived(events.filter((e) => e.t >= call.requestedAt - BEFORE_MS && e.t <= until));
+  const completion = $derived(completeness(events, { truncated }));
+  const facts = $derived(dossierFacts(events, call, completion));
   const callSeq = $derived(events.find((e) => e.type === 'appel' && e.data?.callId === call.id)?.seq);
   const line = $derived(dossierTimeline(events, call));
-  const messages = $derived(inWindow.filter((e) => e.type === 'aide_message'));
+  const messages = $derived(events.filter((e) => e.type === 'aide_message'));
 </script>
 
 <div class="dossier">
@@ -23,10 +23,10 @@
   <DossierFacts {facts} />
   {#if line}<DossierTimeline {line} callAt={call.requestedAt} />{/if}
   <div class="duo">
-    <DossierFeed events={inWindow} {callSeq} exportHref="/admin/appels/export?id={call.id}" />
+    <DossierFeed {events} {callSeq} exportHref="/admin/appels/export?id={call.id}" />
     <div class="side">
       <DossierChat {messages} />
-      {#key call.id}<DossierSuite {call} draft={draftReply(call, facts)} />{/key}
+      {#key call.id}<DossierSuite {call} draft={draftReply(call, facts, completion)} enquete={incidentCommand(call)} />{/key}
     </div>
   </div>
 </div>

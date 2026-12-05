@@ -2,12 +2,14 @@ import { describe, it, expect } from "vitest";
 import {
   BEFORE_MS,
   callState,
+  callWindow,
+  completeness,
   dossierFacts,
   dossierSummary,
   dossierTimeline,
-  draftReply,
   reconnections,
 } from "../dossier.js";
+import { draftReply, incidentCommand } from "../dossierText.js";
 import { feedLine, inFilter } from "../dossierFeed.js";
 
 // 21:42 à Paris le 4 décembre 2026
@@ -57,7 +59,10 @@ function soiree() {
 
 describe("dossier d'un appel", () => {
   it("retrouve les retours d'un téléphone après un départ", () => {
-    expect(reconnections(soiree()).map((r) => r.qui)).toEqual(["Noé", "Jade"]);
+    expect(reconnections(soiree()).map((r) => r.key)).toEqual([
+      "p:Noé",
+      "p:Jade",
+    ]);
   });
 
   it("dit qui a décroché avant l'appel et quand il est revenu", () => {
@@ -67,7 +72,7 @@ describe("dossier d'un appel", () => {
       "Jade et Noé ont décroché 2 min et 6 s avant l'appel. Noé est revenu à 21:43. Jade est revenu à 21:47.",
     );
     expect(reseau.text).toBe(
-      "2 reconnexions entre 21:43 et 21:47, contre 0 le reste de la soirée.",
+      "2 reconnexions entre 21:43 et 21:47, contre 0 le reste du journal.",
     );
     expect(serveur).toMatchObject({ tone: "good" });
   });
@@ -91,20 +96,63 @@ describe("dossier d'un appel", () => {
     expect(facts.map((f) => f.tone)).toEqual(["good", "good", "good"]);
   });
 
-  it("erreurs serveur, panne de musique et journal saturé ressortent", () => {
+  it("erreurs serveur et panne de musique ressortent", () => {
     seq = 0;
     const facts = dossierFacts(
       [
         ev(-3, "erreur", { handler: "salon_submit_guess" }),
         ev(-2, "note", {}, "Musique en panne : la partie attend"),
-        ev(-1, "journal_sature", { jetes: 30 }),
       ],
       call(),
     );
     expect(facts[2].tone).toBe("bad");
     expect(facts[2].text).toBe(
-      "1 erreur serveur (salon_submit_guess). Musique en panne 1 fois, à 21:40. Journal saturé : un écran a envoyé en boucle.",
+      "1 erreur serveur (salon_submit_guess). Musique en panne 1 fois, à 21:40.",
     );
+  });
+
+  it("place reprise par un nouveau téléphone sans départ noté : comptée comme reconnexion", () => {
+    seq = 0;
+    const events = [
+      ev(-30, "ecran_arrive", { pseudo: "Lou" }),
+      ev(1, "ecran_arrive", { pseudo: "Lou" }),
+    ];
+    expect(reconnections(events)).toEqual([{ key: "p:Lou", t: CALL + MIN }]);
+    expect(dossierFacts(events, call())[1].text).toBe(
+      "1 reconnexion à 21:43, contre 0 le reste du journal.",
+    );
+  });
+
+  it("un joueur nommé « screen » n'est pas la TV", () => {
+    seq = 0;
+    const events = [
+      ev(-5, "ecran_arrive", { role: "screen" }),
+      ev(-4, "ecran_arrive", { role: "player", pseudo: "screen" }),
+    ];
+    expect(reconnections(events)).toEqual([]);
+  });
+
+  it("journal vide, coupé, saturé ou troué : dit incomplet, plus rien en vert", () => {
+    expect(completeness([]).reasons).toEqual(["aucune ligne gardée"]);
+    seq = 0;
+    const events = [
+      ev(-5, "manche", { manche: 1 }),
+      ev(-4, "journal_sature", { jetes: 30 }),
+    ];
+    events[1].seq = 9;
+    const c = completeness(events, { truncated: true });
+    expect(c).toEqual({
+      ok: false,
+      reasons: [
+        "trop de lignes, lecture coupée",
+        "30 lignes jetées (budget dépassé)",
+        "numéros manquants (lot perdu ou reprise du serveur)",
+      ],
+    });
+    const facts = dossierFacts([], call(), completeness([]));
+    expect(facts[0]).toMatchObject({ tag: "journal", tone: "warn" });
+    expect(facts.slice(1).map((f) => f.tone)).toEqual(["", "", ""]);
+    expect(completeness(soiree()).ok).toBe(true);
   });
 
   it("la TV qui décroche est nommée", () => {
@@ -126,8 +174,21 @@ describe("dossier d'un appel", () => {
       manche: 2,
       joueurs: 2,
       manches: 2,
-      parties: 0,
     });
+    seq = 0;
+    const podium = [
+      ev(-9, "manche", { manche: 12 }),
+      ev(-2, "partie_finie", { manches: 12 }),
+    ];
+    expect(dossierSummary(podium, call()).manche).toBeNull();
+  });
+
+  it("fenêtre : une heure avant l'appel, jusqu'à la fermeture ou 12 h", () => {
+    expect(callWindow(call({ closedAt: CALL + 5 }))).toEqual({
+      from: CALL - BEFORE_MS,
+      to: CALL + 5,
+    });
+    expect(callWindow(call()).to).toBe(CALL + 12 * 60 * MIN);
   });
 
   it("frise : manches, reconnexions, appel et heure gardée en pourcentages", () => {
@@ -140,12 +201,36 @@ describe("dossier d'un appel", () => {
     expect(BEFORE_MS).toBe(60 * MIN);
   });
 
-  it("brouillon de réponse : les faits anormaux, jamais envoyé seul", () => {
-    const text = draftReply(call(), dossierFacts(soiree(), call()));
+  it("brouillon : les décrochages vus, sans code interne, selon que l'appel a eu réponse", () => {
+    const facts = dossierFacts(soiree(), call());
+    const text = draftReply(call(), facts, { ok: true });
+    expect(text).toMatch(/Nous n'avons pas pu vous répondre/);
     expect(text).toMatch(/salon K7P2QX/);
     expect(text).toMatch(/- Jade et Noé ont décroché/);
-    expect(text).not.toMatch(/Aucune erreur/);
-    expect(draftReply(call(), [])).toMatch(/ni erreur ni coupure/);
+    expect(
+      draftReply(call({ answeredAt: CALL + MIN }), facts, { ok: true }),
+    ).toMatch(/Je reviens vers vous/);
+    const serveur = [
+      { tag: "serveur", tone: "bad", text: "1 erreur serveur (salon_x)." },
+    ];
+    const t2 = draftReply(call(), serveur, { ok: true });
+    expect(t2).toMatch(/souci de notre côté/);
+    expect(t2).not.toMatch(/salon_x/);
+  });
+
+  it("brouillon : jamais « rien de notre côté » sur un journal incomplet", () => {
+    const ok = draftReply(call(), [], { ok: true });
+    expect(ok).toMatch(/ni décrochage ni souci de notre côté/);
+    const ko = draftReply(call(), [], { ok: false });
+    expect(ko).not.toMatch(/ni décrochage/);
+    expect(ko).toMatch(/revenons vers vous/);
+  });
+
+  it("commande /incident : le salon, l'heure, l'état et l'id du dossier", () => {
+    expect(incidentCommand(call())).toMatch(
+      /^\/incident Salon K7P2QX, .*resté sans réponse.*id c1\.$/,
+    );
+    expect(incidentCommand(call({ answeredAt: 1 }))).toMatch(/\(répondu\)/);
   });
 
   it("range l'appel : sans réponse, répondu, classé", () => {
@@ -176,10 +261,16 @@ describe("fil autour de l'appel", () => {
     expect(lines[8]).toMatchObject({
       who: "Régie",
       what: "appelle un admin",
-      tone: "call",
+      tone: "appel",
     });
     expect(lines[9].what).toBe("« deux joueurs ne voient plus la manche »");
     expect(lines[4].what).toBe("réponse de la manche 1 (2 ont trouvé)");
+    expect(
+      feedLine({
+        type: "fin_manche",
+        data: { manche: 2, trouves: 0, raison: "Temps écoulé !" },
+      }).what,
+    ).toBe("réponse de la manche 2 (0 ont trouvé · Temps écoulé !)");
     expect(feedLine({ type: "erreur", data: { handler: "x" } }).cat).toBe(
       "erreurs",
     );
@@ -190,6 +281,7 @@ describe("fil autour de l'appel", () => {
       what: "inconnu",
       tone: "",
     });
+    expect(lines[0]).toMatchObject({ who: "TV", what: "est arrivée" });
     expect(inFilter(lines[6], "tout")).toBe(true);
     expect(inFilter(lines[6], "regie")).toBe(false);
   });

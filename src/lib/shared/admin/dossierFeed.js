@@ -1,7 +1,6 @@
 // Une ligne du fil autour de l'appel : qui, quoi, et le filtre où elle range.
 
 const WHO = { screen: "TV", control: "Régie", player: "Joueur" };
-const RAISON = { timer: "temps écoulé" };
 
 export const FEED_FILTERS = [
   ["tout", "tout"],
@@ -11,11 +10,14 @@ export const FEED_FILTERS = [
 ];
 
 const who = (d) => d?.pseudo ?? WHO[d?.role] ?? "";
+// TV et régie : au féminin
+const fem = (d) =>
+  !d?.pseudo && (d?.role === "screen" || d?.role === "control");
 
 const LINES = {
   ecran_arrive: (e) => ({
     who: who(e.data),
-    what: "est arrivé",
+    what: fem(e.data) ? "est arrivée" : "est arrivé",
     cat: "ecrans",
     tone: "info",
   }),
@@ -32,7 +34,7 @@ const LINES = {
   }),
   fin_manche: (e) => ({
     who: "Partie",
-    what: `réponse de la manche ${e.data?.manche ?? "?"} (${e.data?.trouves ?? 0} ont trouvé${e.data?.raison ? `, ${RAISON[e.data.raison] ?? e.data.raison}` : ""})`,
+    what: `réponse de la manche ${e.data?.manche ?? "?"} (${e.data?.trouves ?? 0} ont trouvé${e.data?.raison ? ` · ${e.data.raison}` : ""})`,
     cat: "regie",
   }),
   partie_finie: (e) => ({
@@ -46,7 +48,7 @@ const LINES = {
     who: "Régie",
     what: "appelle un admin",
     cat: "regie",
-    tone: "call",
+    tone: "appel",
   }),
   admin_arrive: () => ({
     who: "Admin",

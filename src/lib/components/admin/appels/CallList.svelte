@@ -48,7 +48,7 @@
 
 <style>
   .call { align-items: flex-start; }
-  .call.on { border-color: var(--a-accent); background: var(--a-accent-soft); }
+  .call.on { border-color: var(--a-dim); background: var(--a-surface2); }
   .code { font-family: ui-monospace, monospace; letter-spacing: 0.08em; }
   .a-row-sub { overflow-wrap: anywhere; }
 </style>

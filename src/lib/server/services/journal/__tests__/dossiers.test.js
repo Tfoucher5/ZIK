@@ -10,7 +10,7 @@ const {
   saveDraft,
   setCallStatus,
   unansweredCount,
-  callWindow,
+  exportDossier,
 } = await import("../dossiers.js");
 
 const ROW = {
@@ -54,23 +54,26 @@ describe("dossiers d'appel", () => {
     await expect(listCalls()).rejects.toThrow("panne");
   });
 
-  it("charge tout le journal du salon par pages de 1000", async () => {
+  const page = (from, n, extra = {}) => ({
+    data: Array.from({ length: n }, (_, i) => ({
+      seq: from + i + 1,
+      at: ROW.requested_at,
+      type: "note",
+      text: null,
+      data: {},
+      ...extra,
+    })),
+    error: null,
+  });
+
+  it("charge le journal de la fenêtre du dossier, par pages de 1000", async () => {
     rows.calls = () => ({ data: ROW, error: null });
     rows.events = (q) => {
       const [from] = q.args("range");
-      const n = from === 0 ? 1000 : 3;
-      return {
-        data: Array.from({ length: n }, (_, i) => ({
-          seq: from + i + 1,
-          at: ROW.requested_at,
-          type: "note",
-          text: null,
-          data: {},
-        })),
-        error: null,
-      };
+      return page(from, from === 0 ? 1000 : 3);
     };
     const d = await loadDossier("c1");
+    expect(d.truncated).toBe(false);
     expect(d.events).toHaveLength(1003);
     expect(d.events[0]).toEqual({
       seq: 1,
@@ -79,28 +82,89 @@ describe("dossiers d'appel", () => {
       text: null,
       data: {},
     });
-    expect(m.db.of("events").every((q) => q.has("eq", "salon_id", "s1"))).toBe(
-      true,
-    );
+    const q = m.db.of("events")[0];
+    expect(q.has("eq", "salon_id", "s1")).toBe(true);
+    expect(q.has("gte", "at", "2026-12-04T19:42:00.000Z")).toBe(true);
+    expect(q.has("lte", "at", ROW.salon_closed_at)).toBe(true);
+    expect(q.has("order", "id")).toBe(true);
+  });
+
+  it("au-delà de 5000 lignes, le dossier se dit coupé", async () => {
+    rows.calls = () => ({ data: ROW, error: null });
+    rows.events = (q) => page(q.args("range")[0], 1000);
+    const d = await loadDossier("c1");
+    expect(d.events).toHaveLength(5000);
+    expect(d.truncated).toBe(true);
   });
 
   it("dossier inconnu : null", async () => {
     rows.calls = () => ({ data: null, error: null });
     expect(await loadDossier("x")).toBeNull();
+    expect(await exportDossier("x")).toBeNull();
   });
 
-  it("fenêtre : une heure avant l'appel, jusqu'à la fermeture ou 12 h", () => {
-    const t = Date.parse(ROW.requested_at);
-    expect(callWindow({ requestedAt: t, closedAt: t + 5 })).toEqual({
-      from: t - 3_600_000,
-      to: t + 5,
+  it("export : pseudos remplacés, aucun texte libre", async () => {
+    rows.calls = () => ({
+      data: { ...ROW, draft: "Bonjour Lou" },
+      error: null,
     });
-    expect(callWindow({ requestedAt: t, closedAt: null }).to).toBe(
-      t + 12 * 3_600_000,
-    );
+    rows.events = () => ({
+      data: [
+        {
+          seq: 1,
+          at: ROW.requested_at,
+          type: "ecran_arrive",
+          text: null,
+          data: { pseudo: "Lou" },
+        },
+        {
+          seq: 2,
+          at: ROW.requested_at,
+          type: "aide_message",
+          text: "Lou ne voit rien",
+          data: { from: "host" },
+        },
+        {
+          seq: 3,
+          at: ROW.requested_at,
+          type: "fin_manche",
+          text: null,
+          data: { premier: "Sam" },
+        },
+        {
+          seq: 4,
+          at: ROW.requested_at,
+          type: "partie_finie",
+          text: null,
+          data: {
+            podium: [
+              ["Sam", 9],
+              ["Lou", 3],
+            ],
+          },
+        },
+      ],
+      error: null,
+    });
+    const out = await exportDossier("c1");
+    expect(out.call.message).toBeUndefined();
+    expect(out.call.draft).toBeUndefined();
+    expect(out.events.map((e) => e.data)).toEqual([
+      { pseudo: "J1" },
+      { from: "host" },
+      { premier: "J2" },
+      {
+        podium: [
+          ["J2", 9],
+          ["J1", 3],
+        ],
+      },
+    ]);
+    expect(JSON.stringify(out)).not.toMatch(/Lou|Sam|plus de son/);
   });
 
-  it("brouillon, classement et réouverture", async () => {
+  it("brouillon, classement et réouverture ; dossier inconnu refusé", async () => {
+    rows.calls = () => ({ data: [{ id: "c1" }], error: null });
     await saveDraft("c1", "x".repeat(5000));
     await setCallStatus("c1", "classe");
     await setCallStatus("c1", "a_traiter");
@@ -113,10 +177,19 @@ describe("dossiers d'appel", () => {
     });
     await saveDraft("c1", "");
     expect(m.db.of("calls")[3].args("update")[0].draft).toBeNull();
+    rows.calls = () => ({ data: [], error: null });
+    await expect(setCallStatus("x", "classe")).rejects.toThrow(
+      "Dossier introuvable.",
+    );
   });
 
-  it("compte les appels sans réponse ni classement", async () => {
+  it("compte les appels sans réponse des soirées finies", async () => {
     rows.calls = () => ({ count: 4, error: null });
-    expect(await unansweredCount()).toBe(4);
+    expect(await unansweredCount(Date.parse("2026-12-05T12:00:00Z"))).toBe(4);
+    const q = m.db.of("calls")[0];
+    expect(q.has("is", "answered_at", null)).toBe(true);
+    expect(q.args("or")[0]).toBe(
+      "salon_closed_at.not.is.null,requested_at.lt.2026-12-05T00:00:00.000Z",
+    );
   });
 });
