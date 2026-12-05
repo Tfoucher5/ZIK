@@ -46,8 +46,10 @@ export class Desk {
     const hit = this.#urls[deezerId];
     if (hit && hit.until > Date.now()) return hit.url;
     const r = await fetch(`/api/admin/son?id=${encodeURIComponent(deezerId)}`);
+    // Réseau ou serveur en panne : rien n'est gardé, le message le dit
+    if (!r.ok) throw new Error(LOST);
     const d = await r.json().catch(() => ({}));
-    const url = r.ok ? (d.url ?? null) : null;
+    const url = d.url ?? null;
     const ttl = url ? URL_TTL_MS : NO_URL_TTL_MS;
     this.#urls[deezerId] = { url, until: Date.now() + ttl };
     return url;
@@ -74,7 +76,13 @@ export class Desk {
     const turn = this.#playing;
     this.audioErr = "";
     if (!c) return;
-    const url = await this.url(c.deezer_id).catch(() => null);
+    let url;
+    try {
+      url = await this.url(c.deezer_id);
+    } catch {
+      if (turn === this.#playing) this.audioErr = LOST;
+      return;
+    }
     // Une autre écoute a été demandée pendant l'attente du lien
     if (turn !== this.#playing) return;
     if (!url) {
@@ -84,9 +92,12 @@ export class Desk {
     const audio = this.makeAudio(url);
     this.#audio = audio;
     audio.currentTime = 0;
-    audio.onended = () => (this.playing = false);
+    const ended = () => {
+      if (this.#audio === audio) this.playing = false;
+    };
+    audio.onended = ended;
     this.playing = true;
-    await audio.play()?.catch?.(() => (this.playing = false));
+    await audio.play()?.catch?.(ended);
   }
 
   toggle() {
@@ -166,7 +177,7 @@ export class Desk {
       this.queue.unshift(entry.track);
       this.#reset();
     } catch (e) {
-      this.error = `Annulation impossible : ${e.message}`;
+      this.error = e.message;
     } finally {
       this.busy = false;
     }

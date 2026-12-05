@@ -227,6 +227,35 @@ describe("poste du son", () => {
     expect(d.queue.map((t) => t.id)).toEqual(["b", "c"]);
   });
 
+  it("écoute en panne réseau : dit, rien gardé", async () => {
+    const d = desk();
+    fetch.mockImplementationOnce(() =>
+      Promise.resolve({ ok: false, json: async () => ({}) }),
+    );
+    await d.play();
+    expect(d.audioErr).toBe("Connexion perdue.");
+    await d.play();
+    expect(audios).toHaveLength(1);
+  });
+
+  it("l'échec tardif de l'ancien son ne coupe pas l'état du nouveau", async () => {
+    const d = desk();
+    let reject;
+    const first = makeAudio;
+    d.makeAudio = (url) => {
+      const a = first(url);
+      if (audios.length === 1)
+        a.play = () => new Promise((_, ko) => (reject = ko));
+      return a;
+    };
+    d.select(0);
+    await vi.waitFor(() => expect(audios).toHaveLength(1));
+    await d.select(1);
+    reject(new Error("pause"));
+    await Promise.resolve();
+    expect(d.playing).toBe(true);
+  });
+
   it("précharge le premier extrait des deux prochains titres", async () => {
     const d = desk();
     d.prefetch();

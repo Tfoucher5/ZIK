@@ -5,10 +5,10 @@
   import DeskKeys from './DeskKeys.svelte';
   import { deskKey } from './deskKeys.js';
   import { invalidateAll } from '$app/navigation';
-  import { currentSound, issueText } from '#lib/shared/admin/soundDesk.js';
+  import { currentSound, issueText, DESK_PAGE } from '#lib/shared/admin/soundDesk.js';
 
   /** Poste « Choisir le son » sur une file : un titre à la fois, au clavier. */
-  let { tracks, more = 50 } = $props();
+  let { tracks } = $props();
   // svelte-ignore state_referenced_locally
   const desk = new Desk(tracks);
   const t = $derived(desk.current);
@@ -36,8 +36,9 @@
     <div class="work">
       {#if !t}
         <div class="a-card empty">
-          {#if desk.total >= more}
+          {#if desk.total >= DESK_PAGE}
             <p class="big">{desk.done} titres traités.</p>
+            <p class="a-muted">Charger la suite vide « Cette session » : ces choix ne s'annuleront plus d'ici.</p>
             <button class="a-btn primary" type="button" onclick={() => invalidateAll()}>Charger la suite</button>
           {:else}
             <p class="big">Tout est fait dans cette file.</p>
@@ -93,7 +94,7 @@
 
   {#if t}
     <div class="actions">
-      <button class="a-btn" type="button" onclick={() => desk.skip()}>Passer</button>
+      <button class="a-btn" type="button" disabled={desk.busy} onclick={() => desk.skip()}>Passer</button>
       <button class="a-btn" type="button" disabled={desk.busy} onclick={() => desk.ignore()}>Ignorer</button>
       <button class="a-btn primary" type="button" disabled={desk.busy || !desk.candidate} onclick={() => desk.choose()}>{desk.busy ? 'Enregistrement…' : 'Valider et suivant'}</button>
     </div>
@@ -117,7 +118,7 @@
   .empty { display: grid; gap: 10px; justify-items: start; }
   .big { font-size: 1.2em; font-weight: 600; margin: 0; }
   .done { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; }
-  .done .a-btn, .actions .a-btn { min-height: 44px; }
+  .done .a-btn, .actions .a-btn, .a-err .a-btn, .empty .a-btn { min-height: 44px; }
   .actions {
     position: fixed;
     inset: auto 0 calc(var(--a-tabs-h, 0px) + env(safe-area-inset-bottom, 0px)) 0;

@@ -38,6 +38,13 @@ describe("clavier du poste du son", () => {
     expect(desk.move.mock.calls).toEqual([[1], [-1]]);
   });
 
+  it("AZERTY : la touche 1 sans Maj et le pavé numérique", () => {
+    expect(key("&", { code: "Digit1" })).toBe(true);
+    expect(key("End", { code: "Numpad4" })).toBe(true);
+    expect(desk.select.mock.calls).toEqual([[0], [3]]);
+    expect(key("é", { code: "Digit7" })).toBe(false);
+  });
+
   it("Ctrl+Z et ⌘Z annulent ; Ctrl+K et Maj+Ctrl+Z non", () => {
     expect(key("z", { ctrlKey: true })).toBe(true);
     expect(key("z", { metaKey: true })).toBe(true);

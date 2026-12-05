@@ -7,18 +7,19 @@ import { isUuid } from "../../../shared/utils.js";
 // refuser une vidéo entre-temps).
 
 export const SOUND_ISSUES = ["video", "audio"];
-const VIDEO = /^[\w-]{6,20}$/;
+const str = (re) => (v) => typeof v === "string" && re.test(v);
+const VIDEO = str(/^[\w-]{6,20}$/);
 const DATE = (v) => typeof v === "string" && !Number.isNaN(Date.parse(v));
 const FIELDS = {
-  deezer_id: (v) => /^[0-9]{1,20}$/.test(v),
+  deezer_id: str(/^[0-9]{1,20}$/),
   deezer_checked_at: DATE,
-  preview_url: (v) => /^https:\/\/\S{1,1990}$/.test(v),
+  preview_url: str(/^https:\/\/\S{1,1990}$/),
   preview_expires_at: DATE,
-  youtube_id: (v) => VIDEO.test(v),
-  video_cache_id: (v) => VIDEO.test(v),
+  youtube_id: VIDEO,
+  video_cache_id: VIDEO,
   video_cache_duration: (v) => Number.isInteger(v) && v >= 0 && v < 100000,
   video_cache_at: DATE,
-  video_refused_id: (v) => VIDEO.test(v),
+  video_refused_id: VIDEO,
   video_search_at: DATE,
   sound_skipped_at: DATE,
 };

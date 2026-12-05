@@ -151,6 +151,22 @@ describe("annuler", () => {
       { ...choose, before: JSON.parse('{"__proto__":{"x":1}}'), after: {} },
     ],
     ["ids texte", { ...choose, issueIds: ["7"] }],
+    [
+      "tableau",
+      { ...choose, before: { ...choose.before, deezer_id: ["123"] } },
+    ],
+    [
+      "nombre",
+      { ...choose, before: { ...choose.before, youtube_id: 12345678 } },
+    ],
+    [
+      "lien en tableau",
+      {
+        ...choose,
+        before: { preview_url: ["https://a", "b"] },
+        after: { preview_url: null },
+      },
+    ],
     ["ids négatifs", { ...choose, issueIds: [-1] }],
     ["trop d'ids", { ...choose, issueIds: Array(21).fill(1) }],
   ])("entrée hostile (%s) : refusée sans requête", async (_n, body) => {

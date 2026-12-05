@@ -17,7 +17,9 @@ export function deskKey(e, desk, doc = globalThis.document) {
     return true;
   }
   if ((k === "enter" || k === " ") && target?.closest?.(ACTIVE)) return false;
-  if (/^[1-6]$/.test(k)) desk.select(Number(k) - 1);
+  // Chiffre lu sur la touche (AZERTY : sans Maj), ou sur le pavé numérique
+  const digit = /^(?:Digit|Numpad)([1-6])$/.exec(e.code ?? "")?.[1];
+  if (digit || /^[1-6]$/.test(k)) desk.select(Number(digit ?? k) - 1);
   else if (k === " ") desk.toggle();
   else if (k === "enter") desk.choose();
   else if (k === "s") desk.skip();
