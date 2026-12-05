@@ -90,7 +90,7 @@ describe("journal d'une soirée", () => {
       pseudo: "alice",
     });
     expect(de("manche")[0].data).toMatchObject({ manche: 1 });
-    expect(de("reponse")[0].data).toMatchObject({ manche: 1, trouves: 2 });
+    expect(de("fin_manche")[0].data).toMatchObject({ manche: 1, trouves: 2 });
     expect(de("partie_finie")[0].data.manches).toBe(1);
     expect(journal.at(-1).type).toBe("salon_ferme");
     expect(JSON.stringify(journal)).not.toMatch(SECRETS);
@@ -104,5 +104,6 @@ describe("journal d'une soirée", () => {
     expect(revu.journalId).toBe(salon.journalId);
     expect(revu.journalSeq).toBe(seq);
     expect(revu._journalClosed).toBeUndefined();
+    expect(revu.support).toEqual(salon.support);
   });
 });

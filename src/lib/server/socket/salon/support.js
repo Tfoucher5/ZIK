@@ -137,7 +137,7 @@ export function closeSupport(code) {
   if (!s?.open) throw new Error("Aucune demande en cours sur ce salon.");
   s.open = false;
   s.closedAt = Date.now();
-  record(salon, "aide_close");
+  record(salon, "aide_fermee");
   broadcast(salon);
 }
 

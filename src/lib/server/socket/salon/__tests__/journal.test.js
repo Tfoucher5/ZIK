@@ -5,8 +5,15 @@ vi.mock("../../../services/journal/calls.js", () => ({ closeCallsOf }));
 
 const { salonJournal } = await import("../../../state.js");
 const { resetJournal } = await import("../../../services/journal/buffer.js");
-const { record, note, closeJournal, recordRoundEnd, recordGameOver } =
-  await import("../journal.js");
+const {
+  record,
+  note,
+  closeJournal,
+  recordRoundEnd,
+  recordGameOver,
+  BUDGET_PER_MIN,
+  SEQ_JUMP,
+} = await import("../journal.js");
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const salon = () => ({
@@ -44,6 +51,52 @@ describe("journal d'un salon", () => {
     expect(salonJournal.queue.map((r) => r.seq)).toEqual([1, 1]);
   });
 
+  it("un client qui boucle ne remplit pas la base, les autres salons restent journalisés", () => {
+    vi.useFakeTimers();
+    const fou = salon();
+    const autre = { ...salon(), code: "XYZ789" };
+    for (let i = 0; i < 10_000; i++)
+      record(fou, "ecran_arrive", { role: "player", pseudo: `p${i % 2}` });
+    record(autre, "manche", { manche: 1 });
+    expect(
+      salonJournal.queue.filter((r) => r.salon_code === "ABC234"),
+    ).toHaveLength(BUDGET_PER_MIN);
+    expect(salonJournal.queue.at(-1).salon_code).toBe("XYZ789");
+    vi.advanceTimersByTime(60_000);
+    record(fou, "pause");
+    const fin = salonJournal.queue
+      .filter((r) => r.salon_code === "ABC234")
+      .slice(-2);
+    expect(fin.map((r) => [r.type, r.data])).toEqual([
+      ["journal_sature", { jetes: 10_000 - BUDGET_PER_MIN }],
+      ["pause", {}],
+    ]);
+    vi.useRealTimers();
+  });
+
+  it("repris après un crash, il saute des numéros au lieu d'en réutiliser", () => {
+    const revu = salon();
+    revu.journalId = "11111111-2222-4333-8444-555555555555";
+    revu.journalSeq = 43;
+    record(revu, "ecran_arrive", { role: "screen" });
+    record(revu, "pause");
+    expect(salonJournal.queue.map((r) => r.seq)).toEqual([
+      44 + SEQ_JUMP,
+      45 + SEQ_JUMP,
+    ]);
+  });
+
+  it("une donnée impossible à copier ne fait jamais lever record", () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const s = salon();
+    Object.defineProperty(s, "journalSeq", {
+      get: () => {
+        throw new Error("x");
+      },
+    });
+    expect(() => record(s, "pause")).not.toThrow();
+  });
+
   it("sans salon, rien n'est écrit", () => {
     record(undefined, "erreur");
     expect(salonJournal.queue).toHaveLength(0);
@@ -73,7 +126,7 @@ describe("journal d'un salon", () => {
       { username: "Inès", delta: 1 },
     ]);
     expect(salonJournal.queue[0]).toMatchObject({
-      type: "reponse",
+      type: "fin_manche",
       data: { manche: 3, raison: "timer", trouves: 2, premier: "Lou" },
     });
   });

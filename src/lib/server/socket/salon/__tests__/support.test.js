@@ -107,7 +107,7 @@ describe("chat de support d'un salon", () => {
     callSupport(CODE, "b");
     expect(salonRooms[CODE].support.callId).not.toBe(first);
     expect(openCall).toHaveBeenCalledTimes(2);
-    expect(types()).toContain("aide_close");
+    expect(types()).toContain("aide_fermee");
   });
 
   it("ouvre une demande, prévient l'admin et la régie", () => {

@@ -25,7 +25,7 @@ export const newSalonJournal = () => ({
   queue: [],
   dropped: 0,
   lastError: null,
-  flushing: false,
+  flushing: null,
 });
 globalThis.__zik_salonJournal =
   globalThis.__zik_salonJournal ?? newSalonJournal();

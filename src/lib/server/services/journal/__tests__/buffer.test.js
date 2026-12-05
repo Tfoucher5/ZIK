@@ -69,15 +69,41 @@ describe("tampon du journal des soirées", () => {
       throw new Error("fetch failed");
     };
     expect(await flushJournal({ db: panne })).toBe(0);
-    expect(salonJournal.flushing).toBe(false);
+    expect(salonJournal.flushing).toBeNull();
   });
 
   it("une écriture encore en cours : le tour suivant attend", async () => {
     enqueueJournal(row(1));
-    salonJournal.flushing = true;
+    salonJournal.flushing = Promise.resolve(0);
     const { db, calls } = fakeDb();
     expect(await flushJournal({ db })).toBe(0);
     expect(calls).toHaveLength(0);
+  });
+
+  it("au SIGTERM, il attend l'écriture en vol puis envoie le reste", async () => {
+    let fini;
+    const { db, calls } = fakeDb(
+      () => new Promise((r) => (fini = () => r({ error: null }))),
+    );
+    enqueueJournal(row(1));
+    const enVol = flushJournal({ db });
+    enqueueJournal(row(2));
+    const dernier = flushJournal({ db, final: true });
+    fini();
+    await enVol;
+    await Promise.resolve();
+    fini();
+    expect(await dernier).toBe(1);
+    expect(calls.map((c) => c.rows[0].seq)).toEqual([1, 2]);
+  });
+
+  it("un échec d'écriture est signalé dans les logs, espacé", async () => {
+    const { db } = fakeDb(async () => ({ error: { message: "boom" } }));
+    for (let i = 0; i < 3; i++) {
+      enqueueJournal(row(i + 1));
+      await flushJournal({ db });
+    }
+    expect(console.warn).toHaveBeenCalledExactlyOnceWith("[journal]", "boom");
   });
 
   it("la purge appelle salon.journal_nightly et ne lève jamais", async () => {

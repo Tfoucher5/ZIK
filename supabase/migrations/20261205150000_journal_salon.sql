@@ -3,7 +3,8 @@
 --
 -- salon.events : ce qui se passe dans un salon (écrans qui arrivent ou
 -- partent, manches, pauses, pannes, chat d'aide), écrit par lots par le
--- serveur. Jamais de média ni de réponse tapée par un joueur. 30 jours.
+-- serveur. Jamais de lien de média ni de réponse tapée par un joueur.
+-- 30 jours.
 -- salon.calls : un dossier par « Appeler un admin ». Le journal du salon de
 -- 60 min avant l'appel jusqu'à la fermeture du salon est gardé 90 jours avec
 -- le dossier, pour enquêter quand personne n'a répondu pendant la soirée.
@@ -35,7 +36,7 @@ create table if not exists salon.calls (
   id uuid primary key,
   salon_id uuid not null,
   salon_code text not null check (salon_code ~ '^[A-Z0-9]{4,8}$'),
-  host_user_id uuid,
+  host_user_id uuid references auth.users (id) on delete set null,
   pro boolean not null default false,
   message text check (char_length(message) <= 600),
   requested_at timestamptz not null default now(),
@@ -57,7 +58,10 @@ grant select, insert, delete on salon.events to service_role;
 grant select, insert, update, delete on salon.calls to service_role;
 
 -- p_rows : [{ salon_id, salon_code, seq, at, type, text, data }]
--- Une ligne hors format est écartée, le lot n'échoue pas pour elle.
+-- Une ligne au format faux (identifiant, code, type, données) est écartée.
+-- Un seq non entier ou une date au bon motif mais impossible feraient
+-- échouer le lot : le serveur n'envoie que des entiers et des dates de
+-- toISOString() (services/journal/buffer.js).
 create or replace function salon.record_journal(p_rows jsonb)
 returns void
 language sql

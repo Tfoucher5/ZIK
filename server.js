@@ -104,7 +104,7 @@ process.once("SIGTERM", async () => {
   await Promise.all([freezeAndSaveAll(), saveAllPlayers()]);
   // Les soirées d'abord ; journal et mesure n'ont qu'une seconde de plus
   await Promise.race([
-    Promise.all([flushJournal(), flushAnalytics()]),
+    Promise.all([flushJournal({ final: true }), flushAnalytics()]),
     new Promise((r) => setTimeout(r, 1000)),
   ]);
   process.exit(0);
