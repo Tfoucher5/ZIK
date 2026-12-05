@@ -165,7 +165,7 @@
     {@render children?.()}
     <!-- Soirée gratuite : l'invitation des téléphones peut reprendre ses playlists -->
     {#if !pro}
-      {@render ouiNon('Les joueurs peuvent reprendre mes playlists', settings.sharePlaylists === true, (v) => onSound({ sharePlaylists: v }))}
+      {@render ouiNon('Les joueurs peuvent reprendre mes playlists publiques', settings.sharePlaylists === true, (v) => onSound({ sharePlaylists: v }))}
     {/if}
     {#if idle}
       {@render ouiNon('Roulement de tambour', settings.finaleSound !== false, (v) => (pro ? onSound({ finaleSound: v }) : onUpsell('night')), true)}

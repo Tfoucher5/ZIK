@@ -24,13 +24,13 @@ const props = (pro) => ({
 describe("régie : partage des playlists avec les joueurs", () => {
   it("soirée gratuite : le réglage est là", () => {
     expect(render(TabSettings, { props: props(false) }).body).toMatch(
-      /Les joueurs peuvent reprendre mes playlists/,
+      /Les joueurs peuvent reprendre mes playlists publiques/,
     );
   });
 
   it("soirée Pro : pas d'invitation, donc pas de réglage", () => {
     expect(render(TabSettings, { props: props(true) }).body).not.toMatch(
-      /reprendre mes playlists/,
+      /reprendre mes playlists publiques/,
     );
   });
 });

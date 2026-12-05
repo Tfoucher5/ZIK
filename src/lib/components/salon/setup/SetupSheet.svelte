@@ -97,8 +97,8 @@
   </div>
   {#if !s.pro}
     <div class="reg">
-      <span>Les joueurs peuvent reprendre mes playlists</span>
-      <div class="seg" role="radiogroup" {@attach radioGroup} aria-label="Les joueurs peuvent reprendre mes playlists">
+      <span>Les joueurs peuvent reprendre mes playlists publiques</span>
+      <div class="seg" role="radiogroup" {@attach radioGroup} aria-label="Les joueurs peuvent reprendre mes playlists publiques">
         <button type="button" role="radio" aria-checked={!s.sharePlaylists} onclick={() => (s.sharePlaylists = false)}>Non</button>
         <button type="button" role="radio" aria-checked={s.sharePlaylists} onclick={() => (s.sharePlaylists = true)}>Oui</button>
       </div>

@@ -135,6 +135,26 @@ describe("arrivée après une partie (?depuis=<code>)", () => {
     expect(u.selectedIds).toEqual([]);
   });
 
+  it("appel lancé avec la liste, une seule fois, sans écraser un choix fait entre-temps", async () => {
+    let rend;
+    m.fetch.mockReturnValue(
+      new Promise((r) => {
+        rend = () =>
+          r({ ok: true, json: async () => ({ playlistIds: ["b"] }) });
+      }),
+    );
+    const s = page("depuis=K7P2QX");
+    const charge = s.load(null);
+    expect(m.fetch).toHaveBeenCalledTimes(1);
+    await new Promise((r) => setTimeout(r));
+    s.selectedIds = ["c"];
+    rend();
+    await charge;
+    expect(s.selectedIds).toEqual(["c"]);
+    await s.load(null);
+    expect(m.fetch).toHaveBeenCalledTimes(1);
+  });
+
   it("sans depuis : aucun appel, création habituelle, partage coupé", async () => {
     const s = page();
     await s.load(null);

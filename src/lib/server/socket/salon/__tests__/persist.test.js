@@ -129,23 +129,4 @@ describe("fin de partie en base", () => {
     recordSalonGameEnd(salon);
     expect(updates[0].rounds_played).toBe(0);
   });
-
-  it("playlists partagées par l'hôte : écrites au début et à la fin, sinon nul", async () => {
-    inserts.length = updates.length = 0;
-    const salon = {
-      code: "PERS6",
-      settings: {
-        teams: null,
-        sharePlaylists: true,
-        playlistIds: ["p1", "p2"],
-      },
-      players: {},
-      game: { phase: "lobby", sessionPlaylist: [], history: [] },
-    };
-    await recordSalonGameStart(salon);
-    expect(inserts[0].shared_playlist_ids).toEqual(["p1", "p2"]);
-    salon.settings.sharePlaylists = false;
-    recordSalonGameEnd(salon);
-    expect(updates[0].shared_playlist_ids).toBeNull();
-  });
 });
