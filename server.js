@@ -19,6 +19,7 @@ import { dailyCardsMaintenance } from "./src/lib/server/services/cards/maintenan
 import { startPushSchedule } from "./src/lib/server/services/notify/pushSchedule.js";
 import { pushError } from "./src/lib/server/state.js";
 import { startVideoResolver } from "./src/lib/server/services/music/videoResolver.js";
+import { startSoundPrep } from "./src/lib/server/services/music/soundPrep.js";
 import { autoUpdateYtDlp } from "./src/lib/server/audio/ytdlpUpdate.js";
 import { announceLatestNews } from "./src/lib/server/services/notify/notifications.js";
 import { loadSalonNotice } from "./src/lib/server/services/admin/salonNotice.js";
@@ -93,6 +94,7 @@ startHealthMonitor();
 startAnalytics();
 startJournal();
 startVideoResolver();
+startSoundPrep();
 
 // Déploiement : Railway envoie SIGTERM à l'ancien conteneur une fois le nouveau
 // prêt. Les salons sont prévenus et sauvegardés ; leurs écrans et téléphones se
