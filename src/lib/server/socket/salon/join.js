@@ -18,7 +18,6 @@ import { currentTrackInfo, resumeMedia } from "./tracks.js";
 import { announceNextVideo, prepareSession, settingsView } from "./session.js";
 import { supportView } from "./support.js";
 import { eveningView } from "./evening.js";
-import { PROTOCOL } from "../../../shared/protocol/salon.js";
 import { note } from "./journal.js";
 import { switchSalon } from "./leave.js";
 import { dropReclaim, pendingReclaims } from "./reclaim.js";
@@ -74,7 +73,6 @@ export function registerJoin(socket, io) {
     socket.salonAdmin = code;
 
     socket.emit("salon_host_joined", {
-      protocol: PROTOCOL,
       pro: salon.pro,
       settings: settingsView(salon),
       players: getPlayerList(salon),
@@ -128,7 +126,6 @@ export function registerJoin(socket, io) {
 
     const game = salon.game;
     socket.emit("salon_control_joined", {
-      protocol: PROTOCOL,
       pro: salon.pro,
       settings: settingsView(salon),
       players: getPlayerList(salon),
@@ -258,10 +255,7 @@ export function joinPlayer(
     socket.salonRole = "player";
     socket.salonUsername = username;
 
-    socket.emit("salon_joined", {
-      protocol: PROTOCOL,
-      ...reconnectView(salon, existing),
-    });
+    socket.emit("salon_joined", reconnectView(salon, existing));
     if (late) track("joueur_entre", { retard: true, compte: !!userId });
     else track("reconnexion");
     sendNotice(socket);
@@ -282,7 +276,6 @@ export function joinPlayer(
   socket.salonUsername = username;
 
   socket.emit("salon_joined", {
-    protocol: PROTOCOL,
     username,
     token: player.token,
     settings: phoneSettings(salon),

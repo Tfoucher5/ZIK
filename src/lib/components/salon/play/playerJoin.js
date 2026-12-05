@@ -1,10 +1,8 @@
 import { qrRejoint } from "../../../client/mesure.js";
-import { reloadIfStale } from "../protocol.js";
 
 // Arrivée et retour du téléphone dans la soirée (état p : SalonPlayer).
 export function listenJoin(p, socket, chrono, c, u) {
   socket.on("salon_joined", (data) => {
-    if (reloadIfStale(data)) return;
     // Décompte annulé pendant la coupure : le serveur renvoie celui en cours
     p.stopCountdowns();
     onJoined(p, data, c, u);

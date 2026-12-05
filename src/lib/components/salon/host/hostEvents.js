@@ -2,7 +2,6 @@ import { playSound, SOUNDS } from "./sounds.js";
 import { FLASH_S, SPECIAL_INTRO_MS } from "../../../data/salonOptions.js";
 import { countdown, listenCountdowns } from "../countdown.js";
 import { forgetSalon } from "../../../client/salonClient.js";
-import { reloadIfStale } from "../protocol.js";
 
 // Réactions de l'écran TV aux événements du salon (état h : SalonHost).
 export function listenHost(h, socket) {
@@ -20,7 +19,6 @@ export function listenHost(h, socket) {
     if (resumeIn == null) setTimeout(() => (h.restored = null), 4000);
   });
   socket.on("salon_host_joined", (data) => {
-    if (reloadIfStale(data)) return;
     h.restarting = false;
     h.joined = true;
     h.pro = data.pro;

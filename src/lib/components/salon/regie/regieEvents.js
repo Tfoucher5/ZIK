@@ -1,7 +1,6 @@
 import { SPECIALS } from "../../../data/salonOptions.js";
 import { countdown, listenCountdowns } from "../countdown.js";
 import { forgetSalon } from "../../../client/salonClient.js";
-import { reloadIfStale } from "../protocol.js";
 
 // Réactions de la régie aux événements du salon (état r : SalonRegie).
 export function listenRegie(r, socket) {
@@ -16,7 +15,6 @@ export function listenRegie(r, socket) {
     if (resumeIn == null) setTimeout(() => (r.restored = null), 4000);
   });
   socket.on("salon_control_joined", (d) => {
-    if (reloadIfStale(d)) return;
     const dormait = r.ready && !r.pro;
     r.restarting = false;
     r.ready = true;

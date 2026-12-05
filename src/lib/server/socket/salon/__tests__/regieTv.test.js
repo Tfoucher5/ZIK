@@ -31,7 +31,6 @@ const { salonRooms } = await import("../../../state.js");
 const { registerSalon } = await import("../index.js");
 const { cleanupNow } = await import("../timers.js");
 const { CONTROL_LEAVE_DELAY } = await import("../leave.js");
-const { PROTOCOL } = await import("../../../../shared/protocol/salon.js");
 const { CODE, CLE, makeIo, makeSocket, salonDeTest } =
   await import("./salonHarness.js");
 
@@ -129,14 +128,6 @@ describe("volume de la TV partagé avec la régie", () => {
     const r = regie();
     const joined = r.recu.find((e) => e.event === "salon_control_joined");
     expect(joined.payload.tvVolume).toBe(20);
-  });
-
-  it("TV et régie reçoivent le numéro de protocole à leur arrivée", () => {
-    const t = tv();
-    const r = regie();
-    const of = (s, ev) => s.recu.find((e) => e.event === ev).payload.protocol;
-    expect(of(t, "salon_host_joined")).toBe(PROTOCOL);
-    expect(of(r, "salon_control_joined")).toBe(PROTOCOL);
   });
 
   it("sans volume connu, la régie reçoit null", () => {

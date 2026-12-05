@@ -2,10 +2,6 @@
 // Un nom de message qui n'est pas ici casse la CI (contrat.test.js) au lieu de
 // partir dans le vide en soirée.
 
-// À monter quand un message change de forme ou disparaît : un écran resté sur
-// l'ancienne version se recharge à son arrivée dans une soirée calme.
-export const PROTOCOL = 1;
-
 // Écrans → serveur, chacun traité par un handler safe()
 export const COMMANDS = Object.freeze([
   // arrivée
