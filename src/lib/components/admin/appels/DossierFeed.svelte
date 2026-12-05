@@ -2,8 +2,8 @@
   import { clock } from '#lib/shared/admin/stats-utils.js';
   import { FEED_FILTERS, feedLine, inFilter } from '#lib/shared/admin/dossierFeed.js';
 
-  /** Fil autour de l'appel, filtrable, et export du dossier pour un test. */
-  let { events, callSeq, exportHref } = $props();
+  /** Fil du journal, filtrable, et export pour un test (dossier ou /admin/coeur). */
+  let { events, callSeq = null, exportHref, title = "Fil autour de l'appel" } = $props();
 
   let filter = $state('tout');
   const lines = $derived(events.map((e) => ({ e, l: feedLine(e) })));
@@ -20,7 +20,7 @@
 
 <section class="a-card">
   <div class="head">
-    <h3 class="a-h2">Fil autour de l'appel</h3>
+    <h3 class="a-h2">{title}</h3>
     <div class="a-chips" role="group" aria-label="Filtre du fil">
       {#each FEED_FILTERS as [k, label] (k)}
         <button class="a-chip" aria-pressed={filter === k} onclick={() => (filter = k)}>{label}</button>

@@ -8,6 +8,8 @@ import { closeCallsOf } from "../../services/journal/calls.js";
 // les 30 dernières notes lisibles, pour l'admin qui aide un hôte en direct.
 // Jamais de média ni de réponse tapée par un joueur.
 const MAX = 30;
+// Les derniers événements, pour /admin/coeur (« _journalTail », hors instantané)
+export const TAIL = 40;
 // Au-delà, un client qui boucle (arrivées, messages) ne remplit plus la base :
 // une ligne « journal_sature » par minute, le reste compté
 export const BUDGET_PER_MIN = 600;
@@ -37,7 +39,7 @@ function push(salon, type, data, text = null) {
   }
   salon.journalId ??= randomUUID();
   salon.journalSeq = (salon.journalSeq ?? 0) + 1;
-  enqueueJournal({
+  const row = {
     salon_id: salon.journalId,
     salon_code: salon.code,
     seq: salon.journalSeq,
@@ -45,7 +47,11 @@ function push(salon, type, data, text = null) {
     type,
     text: text ? String(text).slice(0, 600) : null,
     data,
-  });
+  };
+  enqueueJournal(row);
+  const tail = (salon._journalTail ??= []);
+  tail.unshift(row);
+  if (tail.length > TAIL) tail.length = TAIL;
 }
 
 // Ne lève jamais : le journal ne doit pas couper une manche

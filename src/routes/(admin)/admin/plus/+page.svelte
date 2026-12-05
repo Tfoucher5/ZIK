@@ -8,6 +8,7 @@
     {
       title: 'Suivre',
       links: [
+        { href: '/admin/coeur', name: 'Cœur', desc: 'Un salon en direct : phase, écrans, minuteurs, fil du journal' },
         { href: '/admin/appels', name: 'Appels', desc: 'Dossier de chaque « Appeler un admin », sans réponse en tête' },
         { href: '/admin/journal', name: 'Journal', desc: 'Tout ce qui se passe, au fil du temps' },
         { href: '/admin/chiffres', name: 'Chiffres', desc: 'Objectifs, semaine, Zikle du jour' },

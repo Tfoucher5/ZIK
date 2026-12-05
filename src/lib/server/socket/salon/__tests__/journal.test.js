@@ -13,6 +13,7 @@ const {
   recordGameOver,
   BUDGET_PER_MIN,
   SEQ_JUMP,
+  TAIL,
 } = await import("../journal.js");
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -100,6 +101,13 @@ describe("journal d'un salon", () => {
   it("sans salon, rien n'est écrit", () => {
     record(undefined, "erreur");
     expect(salonJournal.queue).toHaveLength(0);
+  });
+
+  it("garde les derniers événements en mémoire pour /admin/coeur, du plus récent", () => {
+    const s = salon();
+    for (let i = 0; i < TAIL + 5; i++) record(s, "manche", { manche: i });
+    expect(s._journalTail).toHaveLength(TAIL);
+    expect(s._journalTail[0]).toMatchObject({ seq: TAIL + 5, type: "manche" });
   });
 
   it("un texte trop long est coupé à 600 caractères", () => {

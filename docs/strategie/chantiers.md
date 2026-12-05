@@ -15,7 +15,7 @@ Un chantier fini passe en `fait`, puis est retiré à la release suivante.
 
 - **Statut** : en cours
 - **Équipe** : Technique
-- **Prochaine étape** : 7 lots, une PR chacun vers develop : (1) journal de salon et dossier d'appel, fusionné (#641) ; (2) Admin › Appels en PR, puis /admin/coeur ; (3) révélation sans clip ; (4) boucle joueur vers organisateur (pseudo seul du plus proche, rien sur la TV) ; (5) admin en 9 espaces, bac du disquaire, Ctrl+K ; (6) moteur étapes 2 et 3 ; (7) sortie de yt-dlp
+- **Prochaine étape** : 7 lots, une PR chacun vers develop : (1) journal de salon et dossier d'appel, fusionné (#641) ; (2) Admin › Appels fusionné (#642), /admin/coeur en PR ; (3) révélation sans clip ; (4) boucle joueur vers organisateur (pseudo seul du plus proche, rien sur la TV) ; (5) admin en 9 espaces, bac du disquaire, Ctrl+K ; (6) moteur étapes 2 et 3 ; (7) sortie de yt-dlp
 
 ## Vague 1 (validée par Théo le 04/12)
 

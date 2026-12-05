@@ -43,6 +43,7 @@ describe("tampon du journal des soirées", () => {
     expect(calls[0]).toMatchObject({ schema: "salon", fn: "record_journal" });
     expect(calls[0].rows.map((r) => r.seq)).toEqual([1, 2, 3]);
     expect(salonJournal.queue).toHaveLength(0);
+    expect(salonJournal.lastFlushAt).toBeGreaterThan(Date.now() - 1000);
   });
 
   it("découpe en lots de 1000", async () => {

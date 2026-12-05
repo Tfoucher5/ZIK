@@ -25,6 +25,7 @@ export const newSalonJournal = () => ({
   queue: [],
   dropped: 0,
   lastError: null,
+  lastFlushAt: null,
   flushing: null,
 });
 globalThis.__zik_salonJournal =
