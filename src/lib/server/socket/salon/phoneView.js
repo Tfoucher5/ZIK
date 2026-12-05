@@ -91,6 +91,8 @@ export function emitRoundEnd(io, code, summary, players, history = []) {
   const phone = {
     ...summary,
     scores: undefined,
+    // Les chiffres de la révélation sont pour la TV
+    reveal: undefined,
     teams: phoneTeams(summary.teams),
   };
   emitSplit(io, code, "salon_round_end", summary, (u) => ({

@@ -45,7 +45,7 @@ const LINES = {
   pause: () => ({ who: "Régie", what: "pause", cat: "regie" }),
   reprise: () => ({ who: "Régie", what: "reprise", cat: "regie" }),
   appel: () => ({
-    who: "Régie",
+    who: "Organisateur",
     what: "appelle un admin",
     cat: "regie",
     tone: "appel",

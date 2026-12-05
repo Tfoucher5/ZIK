@@ -113,6 +113,30 @@ describe("mode buzzer", () => {
     expect(salon.players.Bob.score).toBeGreaterThan(800);
     expect(salon.game.phase).toBe("summary");
     expect(salon.game.firstFinder).toBe("Bob");
+    // Révélation : le buzz raté d'Ana avant, et le temps du buzz gagnant
+    expect(salon.game.lastRoundEnd.reveal).toMatchObject({
+      fastest: { username: "Bob" },
+      buzzMisses: [],
+    });
+    expect(salon.game.lastRoundEnd.reveal.fastest.s).toBeGreaterThanOrEqual(0);
+  });
+
+  it("révélation : les buzz ratés dans l'ordre, puis le gagnant et son temps", () => {
+    const salon = salonDeTest();
+    addPlayer(salon, "Cléo", "s-Cléo");
+    vi.useFakeTimers();
+    for (const u of ["Bob", "Ana"]) {
+      joueur(u)("salon_buzz");
+      regie()("salon_buzz_judge", { correct: false });
+      vi.advanceTimersByTime(1000);
+    }
+    vi.useRealTimers();
+    joueur("Cléo")("salon_buzz");
+    regie()("salon_buzz_judge", { correct: true });
+    const { reveal } = salon.game.lastRoundEnd;
+    expect(reveal.buzzMisses).toEqual(["Bob", "Ana"]);
+    expect(reveal.fastest.username).toBe("Cléo");
+    expect(typeof reveal.fastest.s).toBe("number");
   });
 
   it("bonne réponse d'un joueur parti pendant le jugement : points gardés", () => {

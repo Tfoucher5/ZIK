@@ -213,6 +213,7 @@ export function resetStats(salon) {
   for (const p of Object.values(salon.players)) {
     p.score = 0;
     p.stats = { found: 0, first: 0 };
+    p.streak = 0;
     p.encore = false;
   }
   closeDeparted(salon);
@@ -229,6 +230,8 @@ export function resetRoundFlags(salon) {
     p._choiceIndex = null;
     p._choiceTimeTaken = null;
     p._buzzLocked = false;
+    p._closeAt = null;
+    p._buzzMissAt = null;
   }
 }
 

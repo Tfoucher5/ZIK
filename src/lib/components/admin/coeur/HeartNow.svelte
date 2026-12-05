@@ -23,7 +23,7 @@
   </p>
   {#if calling}
     <div class="call">
-      <em class="a-tag bad">{calling.adminJoined ? 'admin dans le chat' : 'appelle un admin'}</em>
+      <em class="a-tag {calling.adminJoined ? 'good' : 'bad'}">{calling.adminJoined ? 'admin dans le chat' : 'appelle un admin'}</em>
       <span>{ago(calling.requestedAt, now)}{said ? ` · « ${said} »` : ''}</span>
       <a class="a-btn" href="/admin/salons?code={h.code}">Répondre dans le dépannage</a>
     </div>
