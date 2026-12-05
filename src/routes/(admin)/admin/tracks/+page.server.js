@@ -4,132 +4,33 @@ import {
 } from "#lib/server/middleware/adminActions.js";
 import { getAdminClient } from "#lib/server/config.js";
 import { logAdminAction } from "#lib/server/middleware/auth.js";
-import { escapeIlike } from "#lib/shared/zikle/shared.js";
-
-const PAGE_SIZE = 50;
-const SORTS = {
-  recent: ["created_at", false],
-  artist: ["artist", true],
-  title: ["title", true],
-};
-const FILTERS = ["all", "nopin", "nopreview", "reported"];
+import {
+  addTracksToPlaylist,
+  catalogueQuery,
+  cataloguePage,
+  PAGE_SIZE,
+} from "#lib/server/services/admin/catalogue.js";
 
 async function chargerPage({ url }) {
-  const sb = getAdminClient();
-  const q = url.searchParams.get("q") || "";
-  const page = Math.max(1, parseInt(url.searchParams.get("page") || "1"));
-  const sort = SORTS[url.searchParams.get("sort")]
-    ? url.searchParams.get("sort")
-    : "recent";
-  const filter = FILTERS.includes(url.searchParams.get("f"))
-    ? url.searchParams.get("f")
-    : "all";
-
-  const head = (fn) =>
-    fn(
-      sb
-        .schema("catalog")
-        .from("tracks")
-        .select("id", { count: "exact", head: true }),
-    ).then((r) => r.count ?? 0);
-
-  const [total, pinned, noPreview, answers, issuesRes] = await Promise.all([
-    head((x) => x),
-    head((x) => x.not("youtube_id", "is", null)),
-    head((x) => x.is("preview_url", null)),
-    sb
-      .schema("catalog")
-      .from("track_answers")
-      .select("id", { count: "exact", head: true })
-      .then((r) => r.count ?? 0),
-    sb
-      .schema("catalog")
-      .from("track_issues")
-      .select("track_id")
-      .eq("status", "open"),
-  ]);
-  const reportedIds = [
-    ...new Set((issuesRes.data ?? []).map((i) => i.track_id)),
-  ];
-
-  const [col, asc] = SORTS[sort];
-  let query = sb
-    .schema("catalog")
-    .from("tracks")
-    .select(
-      "id, artist, title, cover_url, preview_url, youtube_id, source, created_at",
-      { count: "exact" },
-    )
-    .order(col, { ascending: asc })
-    .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
-  if (filter === "nopin") query = query.is("youtube_id", null);
-  if (filter === "nopreview") query = query.is("preview_url", null);
-  if (filter === "reported") query = query.in("id", reportedIds);
-  if (q) {
-    const pattern = `%${escapeIlike(q)}%`;
-    query = query.or(`artist.ilike.${pattern},title.ilike.${pattern}`);
-  }
-
-  const nothing = filter === "reported" && !reportedIds.length;
-  const {
-    data: tracks,
-    count,
-    error: err,
-  } = nothing ? { data: [], count: 0 } : await query;
-  const ids = (tracks ?? []).map((t) => t.id);
-
-  const [{ data: plRows }, { data: dsRows }] = await Promise.all([
-    ids.length
-      ? sb
-          .schema("catalog")
-          .from("custom_playlist_tracks")
-          .select("track_id")
-          .in("track_id", ids)
-      : Promise.resolve({ data: [] }),
-    ids.length
-      ? sb
-          .schema("play")
-          .from("daily_songs")
-          .select("track_id")
-          .in("track_id", ids)
-      : Promise.resolve({ data: [] }),
-  ]);
-
-  const tally = (rows) => {
-    const m = new Map();
-    for (const r of rows ?? []) m.set(r.track_id, (m.get(r.track_id) || 0) + 1);
-    return m;
-  };
-  const plCount = tally(plRows);
-  const dsCount = tally(dsRows);
-  const reported = new Set(reportedIds);
-
-  return {
-    tracks: (tracks ?? []).map((t) => ({
-      ...t,
-      playlistCount: plCount.get(t.id) || 0,
-      zikleDays: dsCount.get(t.id) || 0,
-      reported: reported.has(t.id),
-    })),
-    count: count ?? 0,
-    page,
-    pageSize: PAGE_SIZE,
-    q,
-    sort,
-    filter,
-    kpis: {
-      total,
-      pinned,
-      nopin: total - pinned,
-      nopreview: noPreview,
-      reported: reportedIds.length,
-      answers,
-    },
-    error: err?.message || null,
-  };
+  const query = catalogueQuery(url.searchParams);
+  return { ...query, pageSize: PAGE_SIZE, ...(await cataloguePage(query)) };
 }
 
 export const actions = adminActions({
+  addToPlaylist: async ({ request, locals }) => {
+    const fd = await request.formData();
+    const playlistId = fd.get("playlist_id");
+    const ids = fd.getAll("track_id");
+    const r = await addTracksToPlaylist(playlistId, ids);
+    if (r.error) return { success: false, error: r.error };
+    await logAdminAction(locals.adminId, "add_tracks", playlistId, "playlist", {
+      added: r.added,
+      already: r.already,
+      track_ids: r.ids,
+    });
+    return { success: true, lot: { added: r.added, already: r.already } };
+  },
+
   editTrack: async ({ request, locals }) => {
     const fd = await request.formData();
     const id = fd.get("id");

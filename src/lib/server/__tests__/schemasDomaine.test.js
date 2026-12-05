@@ -83,6 +83,8 @@ const LINKS = new Set([
 const LINK_NAMES = new Set([...LINKS].map((l) => l.split(".")[1]));
 // Fonctions SQL appelées par .rpc, rangées hors de public
 const RPC_SCHEMA = {
+  admin_track_page: "catalog",
+  admin_track_counts: "catalog",
   card_settle: "cards",
   cards_leaderboard: "cards",
   cards_leaderboard_my_rank: "cards",
