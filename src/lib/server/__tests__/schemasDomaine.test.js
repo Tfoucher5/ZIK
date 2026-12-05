@@ -27,6 +27,7 @@ const SCHEMA_OF = {
   salon_players: "salon",
   pro_subscriptions: "salon",
   calls: "salon",
+  events: "salon",
   achievements: "play",
   daily_results: "play",
   daily_songs: "play",
