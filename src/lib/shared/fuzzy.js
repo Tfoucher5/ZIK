@@ -1,4 +1,10 @@
-import { createMatcher, levenshtein, normalize, search } from "fuzzy-toolkit";
+import {
+  createIndex,
+  createMatcher,
+  levenshtein,
+  normalize,
+  search,
+} from "fuzzy-toolkit";
 
 // Couche unique autour de fuzzy-toolkit, côté serveur comme côté navigateur.
 // Les scores vont de 0 à 100.
@@ -32,4 +38,22 @@ export function fuzzyFilter(items, query, keys) {
     search(q, texts, { preset: "search", acronyms: false }).map((h) => h.index),
   );
   return items.filter((_, i) => hits.has(i) || texts[i].includes(q));
+}
+
+// Recherche classée, meilleurs résultats d'abord (Ctrl+K de l'admin). L'index
+// se construit une fois pour une liste ; les passages au milieu d'un mot
+// viennent après les résultats tolérants.
+export function rankedSearch(items, keys) {
+  const texts = items.map((item) =>
+    normalize(keys.map((k) => item[k] ?? "").join(" ")),
+  );
+  const index = createIndex(texts, { preset: "search", acronyms: false });
+  return (query, limit = 5) => {
+    const q = normalize(query || "");
+    if (!q) return [];
+    const hits = new Set(index.search(q, { limit }).map((h) => h.index));
+    for (let i = 0; i < texts.length && hits.size < limit; i++)
+      if (texts[i].includes(q)) hits.add(i);
+    return [...hits].map((i) => items[i]);
+  };
 }

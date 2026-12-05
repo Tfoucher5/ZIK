@@ -2,6 +2,10 @@
 
 Décisions du board (`/board`) et de Théo, la plus récente en haut. Chaque entrée garde son critère d'arrêt pour qu'on sache quand revenir dessus.
 
+## 05/12/2026 — Bac du disquaire : candidats du son préparés par Deezer seul
+
+**Décision de Théo** : la préparation de nuit des candidats du son (admin, poste « Choisir le son ») tourne sur le serveur, la nuit et hors soirée, avec Deezer seul. Plus aucun candidat YouTube préparé : yt-dlp sort de la prod (lot 7). Critère d'arrêt : trop de titres sans extrait Deezer pour remplir une soirée.
+
 ## 05/12/2026 — Soirée Pro : pas d'invitation à organiser sur les téléphones
 
 **Décision de Théo** : dans une soirée ZIK Pro, la carte « Organiser ma soirée » est coupée par défaut sur les téléphones des joueurs (fin de partie et fin de soirée) ; un salon qui devient Pro en cours de soirée la retire aussi. Le lieu paie pour sa soirée, pas pour notre promo. Critère d'arrêt : un lieu Pro qui demande à l'allumer (réglage du lieu, avec migration).
