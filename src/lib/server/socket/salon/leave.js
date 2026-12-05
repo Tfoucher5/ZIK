@@ -28,6 +28,7 @@ export function scheduleDeparture(
 ) {
   const player = salon.players[username];
   player._disconnected = true;
+  player._offlineAt ??= Date.now();
   player.socketId = null;
   clearTimeout(player._dcTimer);
   player._dcTimer = setTimeout(() => {

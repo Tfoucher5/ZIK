@@ -250,6 +250,7 @@ export function joinPlayer(
     clearTimeout(existing._dcTimer);
     existing._dcTimer = null;
     existing._disconnected = false;
+    existing._offlineAt = null;
     existing.socketId = socket.id;
     if (userId) existing.userId = userId;
 

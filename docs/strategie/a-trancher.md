@@ -15,6 +15,15 @@ Les questions qui attendent Théo, affichées dans le QG (`/qg`, bouton « À tr
 
 Une décision tranchée est retirée d'ici et notée dans `decisions.md`. La plus urgente en haut.
 
+## /admin/coeur : à côté de /admin/salons ou à sa place ?
+
+- **Chantier** : Vague 2, lot 2b (question 2 de la fiche moteur)
+- **Depuis** : 05/12
+- **Question** : le cœur (un salon en direct : phase, écrans, minuteurs, fil du journal) remplace-t-il le direct de /admin/salons, pour n'avoir qu'une page de dépannage, ou vient-il à côté ?
+- **Options** : (a) à côté : /admin/salons garde la liste, les hôtes et le dépannage (pause, passer, chat), le cœur est la vue détaillée d'un salon ; (b) à la place : les actions de dépannage passent dans le cœur et le direct de /admin/salons disparaît
+- **Recommandation** : (a), fait ainsi dans le lot 2b, rien à défaire. (b) se fera plus simplement avec l'admin en 9 espaces (lot 5)
+- **Lien** : /mnt/project-files/vague2/moteur/fiche.md
+
 ## Fonction Supabase `send-contact` : la supprimer ?
 
 - **Chantier** : SEO lot 1 (retrait de /portfolio, PR #632)

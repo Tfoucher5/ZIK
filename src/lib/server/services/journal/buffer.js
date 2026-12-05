@@ -40,6 +40,7 @@ async function write(db, rows) {
       if (error) throw new Error(error.message);
       sent += lot.length;
       salonJournal.lastError = null;
+      salonJournal.lastFlushAt = Date.now();
     } catch (e) {
       salonJournal.dropped += lot.length;
       salonJournal.lastError = String(e?.message ?? e).slice(0, 200);

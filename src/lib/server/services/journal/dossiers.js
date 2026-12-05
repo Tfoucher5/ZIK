@@ -37,10 +37,9 @@ export async function listCalls() {
   return data.map(toCall);
 }
 
-// Le journal de la fenêtre du dossier, par pages : l'API rend 1000 lignes au
-// plus. Au-delà de MAX_EVENTS, le dossier le dit (truncated).
-async function windowEvents(call) {
-  const { from, to } = callWindow(call);
+// Le journal d'un salon, par pages : l'API rend 1000 lignes au plus.
+// Au-delà de MAX_EVENTS, le dossier le dit (truncated).
+async function salonEvents(salonId, window = null) {
   const out = [];
   let truncated = false;
   for (let start = 0; ; start += PAGE) {
@@ -48,11 +47,14 @@ async function windowEvents(call) {
       truncated = true;
       break;
     }
-    const { data, error } = await events()
+    let q = events()
       .select("seq, at, type, text, data")
-      .eq("salon_id", call.salonId)
-      .gte("at", new Date(from).toISOString())
-      .lte("at", new Date(to).toISOString())
+      .eq("salon_id", salonId);
+    if (window)
+      q = q
+        .gte("at", new Date(window.from).toISOString())
+        .lte("at", new Date(window.to).toISOString());
+    const { data, error } = await q
       .order("seq")
       .order("id")
       .range(start, start + PAGE - 1);
@@ -71,7 +73,7 @@ export async function loadDossier(id) {
   if (error) throw new Error(error.message);
   if (!data) return null;
   const call = toCall(data);
-  return { call, ...(await windowEvents(call)) };
+  return { call, ...(await salonEvents(call.salonId, callWindow(call))) };
 }
 
 async function update(id, patch) {
@@ -89,13 +91,9 @@ export const setCallStatus = (id, status) =>
     handled_at: status === "classe" ? new Date().toISOString() : null,
   });
 
-/**
- * Le dossier pour un test de régression : pseudos remplacés (J1, J2…), sans
- * texte libre (chat, notes, message, brouillon), qui resteraient dans le dépôt.
- */
-export async function exportDossier(id) {
-  const dossier = await loadDossier(id);
-  if (!dossier) return null;
+// Pour un test de régression : pseudos remplacés (J1, J2…), sans texte libre
+// (chat, notes, message, brouillon), qui resteraient dans le dépôt
+function anonymize(events) {
   const alias = new Map();
   const anon = (p) => {
     if (!alias.has(p)) alias.set(p, `J${alias.size + 1}`);
@@ -108,15 +106,23 @@ export async function exportDossier(id) {
     if (out.podium) out.podium = out.podium.map(([p, s]) => [anon(p), s]);
     return out;
   };
+  return events.map((e) => ({ ...e, text: null, data: scrub(e.data) }));
+}
+
+export async function exportDossier(id) {
+  const dossier = await loadDossier(id);
+  if (!dossier) return null;
   return {
     call: { ...dossier.call, message: undefined, draft: undefined },
     truncated: dossier.truncated,
-    events: dossier.events.map((e) => ({
-      ...e,
-      text: null,
-      data: scrub(e.data),
-    })),
+    events: anonymize(dossier.events),
   };
+}
+
+/** Tout le journal d'un salon (/admin/coeur), anonymisé de la même façon. */
+export async function exportSalon(salonId, code) {
+  const { events: rows, truncated } = await salonEvents(salonId);
+  return { salon: code, truncated, events: anonymize(rows) };
 }
 
 /**

@@ -101,6 +101,24 @@ describe("changer de salon", () => {
     expect(salonRooms[AUTRE].players.Ana.socketId).toBe("tel");
   });
 
+  it("l'heure du décrochage est gardée pour l'admin, effacée au retour", async () => {
+    salonRooms[CODE].game.phase = "summary";
+    const s = socket("tel");
+    await s.handlers.salon_join_player({ code: CODE, username: "Ana" });
+    await s.handlers.salon_join_player({ code: AUTRE, username: "Ana" });
+    const ana = salonRooms[CODE].players.Ana;
+    expect(ana._offlineAt).toBe(Date.now());
+    vi.advanceTimersByTime(5000);
+    const t = socket("tel2");
+    await t.handlers.salon_join_player({
+      code: CODE,
+      username: "Ana",
+      token: ana.token,
+    });
+    expect(ana._disconnected).toBe(false);
+    expect(ana._offlineAt).toBeNull();
+  });
+
   it("un autre pseudo dans le même salon libère le premier dans le lobby", async () => {
     const s = socket("tel");
     await s.handlers.salon_join_player({ code: CODE, username: "Ana" });

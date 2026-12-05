@@ -11,6 +11,7 @@ const {
   setCallStatus,
   unansweredCount,
   exportDossier,
+  exportSalon,
 } = await import("../dossiers.js");
 
 const ROW = {
@@ -161,6 +162,37 @@ describe("dossiers d'appel", () => {
       },
     ]);
     expect(JSON.stringify(out)).not.toMatch(/Lou|Sam|plus de son/);
+  });
+
+  it("export d'un salon ouvert : tout son journal, sans fenêtre, anonymisé", async () => {
+    rows.events = () => ({
+      data: [
+        {
+          seq: 1,
+          at: ROW.requested_at,
+          type: "ecran_arrive",
+          text: null,
+          data: { pseudo: "Lou" },
+        },
+        {
+          seq: 2,
+          at: ROW.requested_at,
+          type: "note",
+          text: "Lou bloque",
+          data: {},
+        },
+      ],
+      error: null,
+    });
+    const out = await exportSalon("s1", "K7P2QX");
+    expect(out).toMatchObject({ salon: "K7P2QX", truncated: false });
+    expect(out.events.map((e) => [e.data, e.text])).toEqual([
+      [{ pseudo: "J1" }, null],
+      [{}, null],
+    ]);
+    const q = m.db.of("events")[0];
+    expect(q.has("eq", "salon_id", "s1")).toBe(true);
+    expect(q.has("gte", "at")).toBe(false);
   });
 
   it("brouillon, classement et réouverture ; dossier inconnu refusé", async () => {
