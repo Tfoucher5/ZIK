@@ -49,6 +49,7 @@ export function salonEnManche() {
       roundDuration: 30,
       teams: [{ id: 0, name: "R" }],
       title: "Quiz du jeudi",
+      sharePlaylists: true,
     },
     players: {},
     banned: new Set(["troll", "jeton-banni"]),

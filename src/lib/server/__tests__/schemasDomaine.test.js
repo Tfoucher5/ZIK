@@ -28,6 +28,7 @@ const SCHEMA_OF = {
   pro_subscriptions: "salon",
   calls: "salon",
   events: "salon",
+  shared_playlists: "salon",
   achievements: "play",
   daily_results: "play",
   daily_songs: "play",
