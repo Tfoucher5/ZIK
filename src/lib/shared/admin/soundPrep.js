@@ -1,3 +1,4 @@
+// @ts-check
 const STOPS = {
   playing: "arrêté : une manche a commencé",
   deezer: "arrêté : Deezer ne répond pas",

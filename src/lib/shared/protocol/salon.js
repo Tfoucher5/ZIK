@@ -1,3 +1,4 @@
+// @ts-check
 // Contrat de ZIK Soirée entre le serveur et les écrans (TV, régie, téléphones).
 // Un nom de message qui n'est pas ici casse la CI (contrat.test.js) au lieu de
 // partir dans le vide en soirée.

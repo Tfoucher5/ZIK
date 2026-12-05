@@ -1,3 +1,4 @@
+// @ts-check
 // Contenu affiché sur la fiche publique d'une room.
 // On n'expose jamais les titres des morceaux : ce sont les réponses du blind test.
 

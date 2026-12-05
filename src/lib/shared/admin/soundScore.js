@@ -1,3 +1,4 @@
+// @ts-check
 import { similarity } from "../fuzzy.js";
 
 // Score de confiance d'un extrait candidat (bac du disquaire), de 0 à 100,

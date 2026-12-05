@@ -1,3 +1,4 @@
+// @ts-check
 // Enregistrement des handlers Socket.io : payload validé, exception attrapée.
 // Une exception non attrapée dans un handler fait tomber le process, donc
 // toutes les soirées en cours.

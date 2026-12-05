@@ -1,3 +1,4 @@
+// @ts-check
 // Réponses qui désignent une œuvre : la trouver vaut toute la manche, et c'est
 // elle qu'on affiche en premier (musique de film, générique de série…)
 // Ids de catalog.answer_types

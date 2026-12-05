@@ -1,3 +1,4 @@
+// @ts-check
 import { getAdminClient } from "../../config.js";
 import { salonRooms, salonSnapshots } from "../../state.js";
 import { noteEvent } from "../../services/health/opsEvents.js";

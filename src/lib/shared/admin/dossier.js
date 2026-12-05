@@ -1,3 +1,4 @@
+// @ts-check
 import { clock } from "./stats-utils.js";
 
 // Dossier d'un appel « Appeler un admin » : faits calculés depuis le journal

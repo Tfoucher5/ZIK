@@ -1,3 +1,4 @@
+// @ts-check
 import { salonRooms, salonJournal, healthProbes } from "../../state.js";
 import { salonLiveState } from "./admin.js";
 

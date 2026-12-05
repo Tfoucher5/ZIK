@@ -1,3 +1,4 @@
+// @ts-check
 import { randomBytes } from "crypto";
 import { supabase } from "../../config.js";
 import { userClient } from "../../middleware/auth.js";

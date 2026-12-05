@@ -1,3 +1,4 @@
+// @ts-check
 import { displayString } from "../services/music/trackText.js";
 import {
   findParts,

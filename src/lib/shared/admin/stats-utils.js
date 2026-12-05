@@ -1,3 +1,4 @@
+// @ts-check
 const val = (p) => (typeof p.n === "number" ? p.n : (p.y ?? 0));
 
 export function sumWindow(series, n, offset = 0) {

@@ -1,3 +1,4 @@
+// @ts-check
 // Classe les titres des radios Deezer des artistes de la playlist.
 // Un titre proposé par plusieurs radios colle à l'ensemble de la playlist,
 // pas à un seul artiste. La popularité (rank Deezer) départage : un titre

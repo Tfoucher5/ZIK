@@ -1,3 +1,4 @@
+// @ts-check
 const ID_RE = /^[\w-]{11}$/;
 const HOST_RE = /^(www\.|m\.|music\.)?(youtube\.com|youtube-nocookie\.com)$/;
 

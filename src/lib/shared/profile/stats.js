@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Calculs purs de la page de profil.
  *
@@ -25,7 +26,7 @@ export function fmtSince(iso) {
 export function fmtDate(iso, maintenant = new Date()) {
   if (!iso) return "";
   const d = new Date(iso);
-  const jours = Math.floor((maintenant - d) / 86400000);
+  const jours = Math.floor((+maintenant - +d) / 86400000);
   if (jours === 0)
     return `Auj. ${d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`;
   if (jours === 1) return "Hier";

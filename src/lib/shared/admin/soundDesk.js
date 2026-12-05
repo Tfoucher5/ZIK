@@ -1,3 +1,4 @@
+// @ts-check
 // Textes du poste « Choisir le son », partagés par l'écran et ses tests
 
 export const DESK_PAGE = 50;

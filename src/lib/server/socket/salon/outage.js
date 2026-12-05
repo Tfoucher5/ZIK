@@ -1,3 +1,4 @@
+// @ts-check
 import { alertAdminsSafe } from "../../services/admin/alerts.js";
 import { note } from "./journal.js";
 

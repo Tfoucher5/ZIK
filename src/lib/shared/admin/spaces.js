@@ -1,3 +1,4 @@
+// @ts-check
 import { ADMIN_SPACES } from "../../data/adminSpaces.js";
 
 const under = (path, href) =>

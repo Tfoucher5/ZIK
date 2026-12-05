@@ -1,3 +1,4 @@
+// @ts-check
 import { salonRooms, getIO } from "../../state.js";
 import { alertAdminsSafe } from "../../services/admin/alerts.js";
 import { optional, safe, str } from "../safe.js";

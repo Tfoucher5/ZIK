@@ -1,3 +1,4 @@
+// @ts-check
 // Niveaux de santé, du meilleur au pire : sondes serveur, /statut, /admin/statut
 export const LEVELS = ["ok", "suspect", "incident"];
 

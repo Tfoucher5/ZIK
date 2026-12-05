@@ -1,3 +1,4 @@
+// @ts-check
 // Identifiant Deezer sûr d'un titre : complété en base, ou celui d'un import Deezer
 export const deezerIdOf = (track) =>
   track.deezer_id ||

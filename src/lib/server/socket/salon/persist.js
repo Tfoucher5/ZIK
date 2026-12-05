@@ -1,3 +1,4 @@
+// @ts-check
 import { getAdminClient } from "../../config.js";
 import { gamePlayers } from "./departed.js";
 import { roundsTotal } from "./session.js";

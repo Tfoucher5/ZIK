@@ -1,3 +1,4 @@
+// @ts-check
 import { randomBytes } from "crypto";
 import { FREE_MAX_PLAYERS } from "../../../data/proPlans.js";
 import { alertAdminsSafe } from "../../services/admin/alerts.js";
