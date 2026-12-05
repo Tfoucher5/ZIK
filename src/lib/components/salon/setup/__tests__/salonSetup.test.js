@@ -104,3 +104,42 @@ describe("création de soirée : aucune playlist cochée d'office", () => {
     expect(s.teamCount).toBe(2);
   });
 });
+
+describe("arrivée après une partie (?depuis=<code>)", () => {
+  const reponse = (ids, ok = true) =>
+    m.fetch.mockResolvedValue({ ok, json: async () => ({ playlistIds: ids }) });
+
+  it("coche les playlists partagées par l'hôte, celles qu'on peut lire", async () => {
+    reponse(["b", "privee"]);
+    const s = page("ref=invite&depuis=K7P2QX");
+    s.restore();
+    await s.load(null);
+    expect(m.fetch).toHaveBeenCalledWith("/api/salon/depuis?code=K7P2QX");
+    expect(s.fromParty).toBe(true);
+    expect(s.selectedIds).toEqual(["b"]);
+    expect(s.sharedIds).toEqual(["b", "privee"]);
+  });
+
+  it("rien de partagé ou serveur en panne : la création habituelle", async () => {
+    reponse([]);
+    const s = page("depuis=K7P2QX&playlist=a");
+    await s.load(null);
+    expect(s.selectedIds).toEqual(["a"]);
+    m.fetch.mockRejectedValue(new TypeError("réseau"));
+    const t = page("depuis=K7P2QX");
+    await t.load(null);
+    expect(t.selectedIds).toEqual([]);
+    reponse(["b"], false);
+    const u = page("depuis=K7P2QX");
+    await u.load(null);
+    expect(u.selectedIds).toEqual([]);
+  });
+
+  it("sans depuis : aucun appel, création habituelle, partage coupé", async () => {
+    const s = page();
+    await s.load(null);
+    expect(m.fetch).not.toHaveBeenCalled();
+    expect(s.fromParty).toBe(false);
+    expect(s.settings().sharePlaylists).toBe(false);
+  });
+});

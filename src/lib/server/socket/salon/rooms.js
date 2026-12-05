@@ -65,6 +65,7 @@ export async function createSalonRoom({
       pro ? settings.teamCount : Math.min(settings.teamCount, FREE_MAX_TEAMS),
     ),
     title: cleanTitle(settings.title),
+    sharePlaylists: settings.sharePlaylists === true,
   };
   // Clé de la régie : seul celui qui a créé le salon peut le piloter
   const adminKey = randomBytes(9).toString("base64url");
@@ -191,6 +192,11 @@ export function applySettings(code, patch, io, allow) {
     (k) => k in patch,
   );
   for (const k of sons) s[k] = patch[k] !== false;
+  // Partage des playlists avec les joueurs : pour tous, à tout moment
+  if ("sharePlaylists" in patch) {
+    s.sharePlaylists = patch.sharePlaylists === true;
+    sons.push("sharePlaylists");
+  }
   if (sons.length && sons.length === Object.keys(patch).length) {
     saveSnapshot(salon);
     return io

@@ -95,6 +95,16 @@
     </div>
     <small>Points doubles, intro éclair, sprint : environ une manche sur quatre.</small>
   </div>
+  {#if !s.pro}
+    <div class="reg">
+      <span>Les joueurs peuvent reprendre mes playlists</span>
+      <div class="seg" role="radiogroup" {@attach radioGroup} aria-label="Les joueurs peuvent reprendre mes playlists">
+        <button type="button" role="radio" aria-checked={!s.sharePlaylists} onclick={() => (s.sharePlaylists = false)}>Non</button>
+        <button type="button" role="radio" aria-checked={s.sharePlaylists} onclick={() => (s.sharePlaylists = true)}>Oui</button>
+      </div>
+      <small>Un joueur qui lance sa propre soirée après la tienne retrouve tes playlists publiques déjà cochées. Ni ton nom ni celui du lieu.</small>
+    </div>
+  {/if}
 </details>
 
 <style>

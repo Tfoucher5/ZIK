@@ -76,6 +76,7 @@ const ALLOWED = {
   roundDuration: SALON_DURATIONS,
   showAnswerDuration: SALON_REVEALS,
   answerMode: ["free", "multiple", "buzzer"],
+  sharePlaylists: [true, false],
 };
 
 // Réglages repris pour cet hôte : une valeur hors des choix proposés, ou que l'offre

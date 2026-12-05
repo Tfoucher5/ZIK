@@ -54,7 +54,7 @@
 <main class="cr-page">
   <div class="cr">
     <section class="cr-tete">
-      <SetupHero />
+      <SetupHero fromParty={s.fromParty} shared={s.sharedIds.some((id) => s.selectedIds.includes(id))} />
       <SetupPro user={zik.user} pro={s.pro} proRow={s.proRow} portalBusy={s.portalBusy} onPortal={() => s.openPortal()} onLogin={() => login('login')} />
     </section>
 

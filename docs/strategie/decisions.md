@@ -2,6 +2,10 @@
 
 Décisions du board (`/board`) et de Théo, la plus récente en haut. Chaque entrée garde son critère d'arrêt pour qu'on sache quand revenir dessus.
 
+## 05/12/2026 — Soirée Pro : pas d'invitation à organiser sur les téléphones
+
+**Décision de Théo** : dans une soirée ZIK Pro, la carte « Organiser ma soirée » est coupée par défaut sur les téléphones des joueurs (fin de partie et fin de soirée) ; un salon qui devient Pro en cours de soirée la retire aussi. Le lieu paie pour sa soirée, pas pour notre promo. Critère d'arrêt : un lieu Pro qui demande à l'allumer (réglage du lieu, avec migration).
+
 ## 05/12/2026 — Vague 2 : maquettes validées, révélation et boucle tranchées
 
 **Décision de Théo** : maquettes moteur (avec le dossier d'appel), admin et révélation sans clip validées. Quand personne n'a trouvé, la TV montre le **pseudo seul** du joueur le plus proche, jamais ce qu'il a tapé. Boucle joueur → organisateur : rien sur la TV d'une soirée gratuite, l'invitation passe seulement par les téléphones. Texte de /confidentialite sur le journal des soirées validé. Critère d'arrêt : un joueur gêné d'être nommé « le plus proche » ; un organisateur qui veut l'invitation sur sa TV.

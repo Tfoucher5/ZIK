@@ -7,6 +7,12 @@ import { track } from "../../services/analytics/track.js";
 // compte et le salon ne doit pas compter dans les classements. La partie, son
 // nombre de joueurs et leurs scores (salon_players, pour l'admin) sont gardés.
 
+// Playlists que l'hôte laisse reprendre aux joueurs (arrivée « Après ta partie »)
+const shared = (salon) =>
+  salon.settings.sharePlaylists
+    ? (salon.settings.playlistIds ?? []).slice(0, 50)
+    : null;
+
 export async function recordSalonGameStart(salon) {
   salon.game.dbGameId = null;
   if (salon.nightGames) track("soiree_relancee", { parties: salon.nightGames });
@@ -21,6 +27,7 @@ export async function recordSalonGameStart(salon) {
         source: "salon",
         origin: salon.origin,
         host_id: salon.hostUserId,
+        shared_playlist_ids: shared(salon),
       })
       .select("id")
       .single();
@@ -74,6 +81,7 @@ export function recordSalonGameEnd(salon) {
       player_count: gamePlayers(salon).length,
       limit_hits: limitHits,
       rounds_played: salon.game.history.length,
+      shared_playlist_ids: shared(salon),
     })
     .eq("id", id)
     .then(({ error }) => {
