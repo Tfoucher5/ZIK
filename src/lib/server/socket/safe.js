@@ -5,6 +5,7 @@
 
 import { salonRooms } from "../state.js";
 import { record } from "./salon/journal.js";
+import { journalRefusal, refusedIn } from "./salon/phases.js";
 
 const MAX_STRING = 500;
 
@@ -59,6 +60,19 @@ export function safe(socket, name, schema, fn) {
     const data = validate(schema, args[0]);
     if (data === null) return reply({ ok: false, code: "invalid_payload" });
     try {
+      // Commande de soirée hors de sa phase (salon/phases.js) : refusée comme
+      // son handler l'aurait fait, journalisée si la régie ou la TV l'envoie
+      const salon = salonRooms[socket.salonCode];
+      const phase = salon ? refusedIn(name, salon) : null;
+      if (phase) {
+        if (journalRefusal(name) && socket.salonAdmin === salon.code)
+          record(salon, "refus", {
+            handler: name,
+            phase,
+            role: socket.salonRole,
+          });
+        return reply(null);
+      }
       await fn(data, reply);
     } catch (err) {
       console.error(`[socket] ${name}`, err?.stack ?? err);

@@ -88,6 +88,22 @@ describe("cœur d'un salon", () => {
     expect(h.timers).toEqual([{ label: "Filet du chrono", at: NOW + 12_000 }]);
   });
 
+  it("frise lue sur la table des phases : revanche, recherche, panne", () => {
+    const etape = (game) => {
+      salonRooms.AB12 = salon("AB12", game);
+      return salonHeart("AB12", NOW).step;
+    };
+    expect(etape({ phase: "gameover", _starting: true })).toBe("starting");
+    expect(etape({ phase: "summary", gen: 2, _resolving: { gen: 2 } })).toBe(
+      "media",
+    );
+    expect(etape({ phase: "summary", videoOutage: true })).toBe("media");
+    expect(etape({ phase: "summary", paused: true })).toBe("summary");
+    expect(etape({ phase: "round", paused: true, timerActive: false })).toBe(
+      "round",
+    );
+  });
+
   it("décompte et minuteurs de départ : échéance si connue, sinon le nom", () => {
     salonRooms.AB12 = salon(
       "AB12",
