@@ -19,7 +19,7 @@
     display: flex;
     gap: 4px;
     margin: 0 -16px;
-    padding: 10px 16px 0;
+    padding: 12px 16px 0;
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -35,7 +35,7 @@
     color: var(--a-muted);
   }
   a:hover { color: var(--a-fg); background: var(--a-surface); }
-  a.on { color: var(--a-fg); background: var(--a-surface2); }
+  a.on { color: #000; background: var(--a-fg); }
   @media (min-width: 900px) {
     .adm-subnav { margin: 0 -28px; padding: 14px 28px 0; }
   }

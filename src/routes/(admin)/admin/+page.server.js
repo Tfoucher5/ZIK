@@ -1,23 +1,23 @@
 import { adminLoad } from "#lib/server/middleware/adminActions.js";
-import { getAdminClient } from "#lib/server/config.js";
+import { getTodo, liveCounts } from "#lib/server/services/admin/board.js";
 import {
-  getTodo,
-  getJournal,
-  liveCounts,
-} from "#lib/server/services/admin/board.js";
+  cockpitStats,
+  liveSalons,
+  servicesState,
+} from "#lib/server/services/admin/cockpit.js";
 
-async function chargerPage() {
-  const [{ items }, journal, pro] = await Promise.all([
-    getTodo(),
-    getJournal(2, 15),
-    getAdminClient()
-      .schema("salon")
-      .from("pro_subscriptions")
-      .select("plan", { count: "exact", head: true })
-      .eq("status", "active")
-      .gt("current_period_end", new Date().toISOString()),
-  ]);
-  return { todo: items, journal, live: liveCounts(), pro: pro.count ?? 0 };
+async function chargerPage({ url }) {
+  const days = url.searchParams.get("j") === "30" ? 30 : 7;
+  const [{ items }, stats] = await Promise.all([getTodo(), cockpitStats(days)]);
+  return {
+    days,
+    todo: items,
+    stats,
+    salons: liveSalons(),
+    live: liveCounts(),
+    services: servicesState(),
+    now: Date.now(),
+  };
 }
 
 export const load = adminLoad(chargerPage);

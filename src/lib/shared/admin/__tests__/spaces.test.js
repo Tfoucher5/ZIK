@@ -14,7 +14,11 @@ describe("admin en 9 espaces", () => {
     const dirs = readdirSync("src/routes/(admin)/admin", {
       withFileTypes: true,
     })
-      .filter((d) => d.isDirectory() && !["connexion", "plus"].includes(d.name))
+      .filter(
+        (d) =>
+          d.isDirectory() &&
+          !["connexion", "plus", "__tests__"].includes(d.name),
+      )
       .map((d) => `/admin/${d.name}`);
     for (const href of dirs) expect(placeOf(href), href).not.toBeNull();
   });
