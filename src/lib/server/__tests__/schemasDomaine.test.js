@@ -151,6 +151,10 @@ const QUERY =
   /(?:\.schema\(\s*["'`](\w+)["'`]\s*\)\s*)?\.from\(\s*["'`](\w+)["'`]\s*\)(?:(?:(?!\.from\()[\s\S])*?\.select\(\s*(?:"([^"]*)"|'([^']*)'|`([^`]*)`))?/g;
 const EMBED = /(?:\w+:)?(\w+)(?:!\w+)?\s*\(/g;
 
+// Même nom dans deux schémas : salon.events (journal des soirées) et
+// ops.events (mesure d'audience)
+const ALSO = { events: ["ops"] };
+
 function wrongSchemaCalls(source) {
   const bad = [];
   for (const [, schema = "public", table, ...selects] of source.matchAll(
@@ -158,7 +162,7 @@ function wrongSchemaCalls(source) {
   )) {
     const want = SCHEMA_OF[table];
     if (!want) continue;
-    if (want !== schema) bad.push(table);
+    if (want !== schema && !ALSO[table]?.includes(schema)) bad.push(table);
     const cols = selects.find((c) => c !== undefined) ?? "";
     for (const [, name] of cols.matchAll(EMBED)) {
       const cross = SCHEMA_OF[name]

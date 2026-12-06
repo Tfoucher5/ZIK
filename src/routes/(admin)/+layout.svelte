@@ -93,9 +93,7 @@
 <svelte:head>
   <title>ZIK Admin</title>
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#0b0a10">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <meta name="theme-color" content="#050507">
   {#each ["blocks", "layout"] as f (f)}<link rel="stylesheet" href="/css/admin/{f}.css?v={version}">{/each}
 </svelte:head>
 
@@ -118,37 +116,42 @@
 <style>
   :global(*, *::before, *::after) { box-sizing: border-box; margin: 0; padding: 0; }
   :global(body) {
-    background: #0b0a10;
-    color: #c9cdd8;
+    background: #050507;
+    color: #d6d7e4;
     font-family: 'Barlow', system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
   :global(a) { text-decoration: none; color: inherit; }
 
   .adm-root {
-    --a-bg: #0b0a10;
-    --a-surface: #15131c;
-    --a-surface2: #1e1b28;
-    --a-line: #2a2636;
-    --a-fg: #f4f2f8;
-    --a-muted: #9a95a8;
-    --a-dim: #6b6578;
-    --a-accent: #ff3df0;
-    --a-accent-soft: rgba(255, 61, 240, 0.14);
-    --a-cyan: #22d3ee;
-    --a-violet: #a78bfa;
-    --a-good: #4ade80;
-    --a-warn: #fbbf24;
+    --a-bg: #050507;
+    --a-surface: #0b0b12;
+    --a-surface2: #14141f;
+    --a-line: rgba(255, 255, 255, 0.08);
+    --a-line2: rgba(255, 255, 255, 0.16);
+    --a-fg: #fafafa;
+    --a-muted: #a3a6ba;
+    --a-dim: #6e7088;
+    --a-accent: #ff00ff;
+    --a-accent-soft: rgba(255, 0, 255, 0.14);
+    --a-accent-tint: #ff9cf7;
+    --a-cyan: #2fb8ff;
+    --a-violet: #7b5cff;
+    --a-good: #3ddc84;
+    --a-warn: #ffb347;
     --a-bad: #f87171;
-    --a-good-soft: rgba(74, 222, 128, 0.13);
-    --a-warn-soft: rgba(251, 191, 36, 0.13);
-    --a-bad-soft: rgba(248, 113, 113, 0.14);
+    --a-good-soft: rgba(61, 220, 132, 0.1);
+    --a-warn-soft: rgba(255, 179, 71, 0.1);
+    --a-bad-soft: rgba(248, 113, 113, 0.11);
+    --a-grad: linear-gradient(90deg, #7b5cff, #ff00ff);
+    --a-edge: linear-gradient(170deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.025));
     --a-display: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+    --a-mono: 'JetBrains Mono', ui-monospace, monospace;
     --a-tabs-h: 64px;
     min-height: 100vh;
   }
 
-  .adm-wait { padding: 40vh 16px 0; text-align: center; color: #9a95a8; }
+  .adm-wait { padding: 40vh 16px 0; text-align: center; color: #a3a6ba; }
 
   .adm-main {
     padding: 0 16px calc(var(--a-tabs-h) + 24px + env(safe-area-inset-bottom, 0px));

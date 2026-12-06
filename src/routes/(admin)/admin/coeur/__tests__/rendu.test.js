@@ -2,6 +2,9 @@ import { describe, it, expect, vi } from "vitest";
 import { render } from "svelte/server";
 
 vi.mock("$app/navigation", () => ({ invalidateAll: vi.fn() }));
+vi.mock("$app/state", () => ({
+  page: { url: new URL("http://x/admin/coeur") },
+}));
 const { default: Page } = await import("../+page.svelte");
 
 const texte = (data) =>
