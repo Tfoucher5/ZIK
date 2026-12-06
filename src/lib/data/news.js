@@ -5,6 +5,25 @@
 
 export const NEWS = [
   {
+    date: "2026-12-06",
+    version: "3.38.0",
+    tag: "Nouveauté",
+    title: "Une révélation qui claque, même sans clip",
+    summary:
+      "ZIK Soirée : quand un titre n'a pas de clip, la TV sort le disque de la pochette et l'extrait repart du début.",
+    items: [
+      "Titre sans clip : la TV sort le disque de sa pochette, rejoue l'extrait depuis le début et dit qui a trouvé, le plus rapide et les séries.",
+      "Quand personne n'a trouvé, la TV donne le pseudo du joueur passé le plus près.",
+      "En fin de partie, chaque joueur voit sur son téléphone comment organiser sa propre soirée. Rien ne s'affiche sur la TV.",
+      "L'hôte peut accepter, dans les réglages, que les joueurs retrouvent ses playlists publiques en lançant leur propre soirée. C'est coupé par défaut.",
+      "Après une mise à jour de ZIK, la TV et la régie restées ouvertes se remettent à jour toutes seules, seulement à l'accueil et jamais en plein écran.",
+    ],
+    proItems: [
+      "Pas d'invitation sur les téléphones pendant tes soirées Pro, et le partage des playlists reste fermé.",
+      "Quand tu appelles un admin pendant une soirée, il voit tout de suite ce qui s'est passé juste avant ton appel, pour t'aider plus vite.",
+    ],
+  },
+  {
     date: "2026-12-05",
     version: "3.37.0",
     tag: "Amélioration",

@@ -102,6 +102,6 @@
 
   <div class="footer-bottom">
     <span class="footer-copy">© 2026 ZIK · par Theo Foucher</span>
-    <span class="footer-version-tag">v3.37.0</span>
+    <span class="footer-version-tag">v3.38.0</span>
   </div>
 </footer>
