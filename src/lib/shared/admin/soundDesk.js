@@ -27,9 +27,12 @@ export function currentSound(t) {
   return "aucun";
 }
 
+const issueCount = (issues) =>
+  (issues ?? []).reduce((s, i) => s + (i.count ?? 1), 0);
+
 export function issueText(issues) {
   if (!issues?.length) return "";
-  const n = issues.reduce((s, i) => s + (i.count ?? 1), 0);
+  const n = issueCount(issues);
   const note = issues.find((i) => i.note)?.note;
   return `Signalé ×${n}${note ? ` : « ${note} »` : ""}.`;
 }
@@ -43,4 +46,11 @@ export function deskTitle(file, count) {
   return file === "sure"
     ? `${nb} son${s} à confirmer`
     : `${nb} titre${s} à remettre en état`;
+}
+
+/** Pourquoi le titre est dans la file, en deux mots (bac du poste). */
+export function queueReason(t) {
+  if (t.issues?.length) return `signalé ${issueCount(t.issues)}×`;
+  if (t.candidates?.[0]?.score >= 90) return "candidat sûr";
+  return "pas de son";
 }

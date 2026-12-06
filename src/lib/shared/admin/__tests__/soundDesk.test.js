@@ -5,6 +5,7 @@ import {
   currentSound,
   issueText,
   deskTitle,
+  queueReason,
 } from "../soundDesk.js";
 
 describe("textes du poste du son", () => {
@@ -49,5 +50,15 @@ describe("textes du poste du son", () => {
     expect(deskTitle("sure", 1234)).toBe("1\u202f234 sons à confirmer");
     expect(deskTitle("sure", 0)).toBe("Rien à reprendre ici");
     expect(deskTitle("reported", undefined)).toBe("Rien à reprendre ici");
+  });
+
+  it("raison d'un titre dans le bac", () => {
+    const c = (score) => ({ candidates: [{ score }] });
+    expect(queueReason({ issues: [{ count: 2 }, {}], ...c(98) })).toBe(
+      "signalé 3×",
+    );
+    expect(queueReason({ issues: [], ...c(90) })).toBe("candidat sûr");
+    expect(queueReason({ issues: [], ...c(89) })).toBe("pas de son");
+    expect(queueReason({ issues: [], candidates: [] })).toBe("pas de son");
   });
 });

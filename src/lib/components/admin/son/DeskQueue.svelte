@@ -1,12 +1,12 @@
 <script>
+  import { queueReason } from '#lib/shared/admin/soundDesk.js';
+
   /** Le bac : les titres qui attendent, celui en cours en tête, et l'avancement. */
   let { queue, done, total } = $props();
 
   const MAX = 7;
   const shown = $derived(queue.slice(0, MAX));
   const pct = $derived(total ? Math.round((100 * done) / total) : 0);
-  const why = (t) =>
-    t.issues?.length ? `signalé ${t.issues.reduce((s, i) => s + (i.count ?? 1), 0)}×` : t.deezer_id ? 'son à confirmer' : 'pas de son';
 </script>
 
 <section class="bac" aria-label="Titres de la file">
@@ -16,7 +16,7 @@
         {#if t.cover_url}<img src={t.cover_url} alt="" width="44" height="44" loading="lazy" />{:else}<span class="cover">{t.title.slice(0, 1)}</span>{/if}
         <span class="txt">
           <b>{t.title}</b>
-          <small>{t.artist} · {why(t)}</small>
+          <small>{t.artist} · {queueReason(t)}</small>
         </span>
       </li>
     {/each}

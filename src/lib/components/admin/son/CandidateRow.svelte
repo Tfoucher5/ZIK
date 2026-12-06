@@ -11,7 +11,7 @@
   <button class="pick" type="button" aria-pressed={selected} onclick={onselect}>
     <kbd class="n">{n}</kbd>
     <span class="main">
-      <span class="t">{cand.title}{#if cand.version}{' '}<em>{cand.version}</em>{/if} <span class="a-tag {tone}">{label}</span></span>
+      <span class="t">{cand.title}{#if cand.version}<em>{cand.version}</em>{/if} <span class="a-tag {tone}">{label}</span></span>
       <span class="sub">Deezer · {cand.artist}{#if duration(cand.duration)} · {duration(cand.duration)}{/if}</span>
       {#if cand.reasons.length}
         <span class="why">
@@ -19,7 +19,7 @@
         </span>
       {/if}
     </span>
-    <span class="score" aria-label="Score {cand.score} sur 100">{cand.score}</span>
+    <span class="score">{cand.score}<small class="sr">sur 100</small></span>
   </button>
   <button
     class="play"
@@ -28,10 +28,11 @@
     onclick={selected ? ontoggle : onselect}
     disabled={!cand.has_preview}
     aria-label={playing ? 'Arrêter' : `Écouter le candidat ${n} depuis 0:00`}
+    title={playing ? 'Arrêter' : 'Écouter depuis 0:00'}
   >
     {#if playing}<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" /></svg>
     {:else}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg>{/if}
-    {#if selected}<span class="lbl">{playing ? 'Stop' : 'Écoute'}</span>{/if}
+    {#if selected}<span class="lbl" aria-hidden="true">{playing ? 'Arrêter' : 'Écoute'}</span>{/if}
   </button>
 </div>
 
@@ -46,7 +47,7 @@
     border-radius: 18px;
     background: var(--a-surface);
   }
-  .cand.on { border-color: rgba(255, 0, 255, 0.55); background: linear-gradient(90deg, rgba(255, 0, 255, 0.14), rgba(255, 0, 255, 0.04)); }
+  .cand.on { border-color: rgba(255, 0, 255, 0.55); background: linear-gradient(90deg, var(--a-accent-soft), transparent); }
   .pick {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
@@ -75,7 +76,7 @@
   .on .n { background: var(--a-fg); color: var(--a-bg); }
   .main { display: grid; gap: 4px; min-width: 0; }
   .t { font-weight: 600; overflow-wrap: anywhere; }
-  .t em { font-style: normal; color: var(--a-warn); }
+  .t em { margin-left: 0.3em; font-style: normal; color: var(--a-warn); }
   .t .a-tag { margin-left: 4px; vertical-align: 1px; }
   .sub { color: var(--a-muted); font-size: 0.9rem; }
   .why { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -105,11 +106,12 @@
     text-transform: uppercase;
     cursor: pointer;
   }
-  .play.live { border-color: var(--a-accent); background: var(--a-accent); }
+  .play.live { border-color: var(--a-fg); background: var(--a-fg); color: var(--a-bg); }
   .play:disabled { opacity: 0.4; cursor: not-allowed; }
   .play svg { width: 18px; height: 18px; fill: currentColor; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   @media (max-width: 599px) {
     .lbl { display: none; }
-    .why { display: none; }
+    .why .a-tag { font-size: 0.72rem; }
   }
 </style>

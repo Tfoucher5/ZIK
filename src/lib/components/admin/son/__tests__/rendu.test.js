@@ -70,8 +70,9 @@ describe("bac des titres", () => {
   it("le premier est en cours, la raison de chacun, le reste compté", () => {
     const queue = [
       track(1, { issues: [{ count: 2 }] }),
-      track(2, { deezer_id: "9" }),
-      ...Array.from({ length: 7 }, (_, i) => track(i + 3)),
+      track(2),
+      track(3, { candidates: [cand("1", { score: 71 })] }),
+      ...Array.from({ length: 6 }, (_, i) => track(i + 4)),
     ];
     const html = render(DeskQueue, {
       props: { queue, done: 3, total: 12 },
@@ -79,7 +80,7 @@ describe("bac des titres", () => {
     const t = text(html);
     expect(html.match(/aria-current="true"/g)).toHaveLength(1);
     expect(t).toContain("JuL · signalé 2×");
-    expect(t).toContain("JuL · son à confirmer");
+    expect(t).toContain("JuL · candidat sûr");
     expect(t).toContain("JuL · pas de son");
     expect(t).toContain("et 2 autres");
     expect(t).toContain("3 / 12 traités");
@@ -103,7 +104,7 @@ describe("candidat", () => {
   it("en lecture : stop ; sans extrait : bouton coupé", () => {
     expect(
       text(row({ cand: cand("1"), selected: true, playing: true })),
-    ).toContain("Stop");
+    ).toContain("Arrêter");
     expect(
       row({
         cand: cand("1", { has_preview: false }),

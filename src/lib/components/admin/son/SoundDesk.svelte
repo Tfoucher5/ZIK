@@ -9,11 +9,15 @@
   import { currentSound, issueText, DESK_PAGE } from '#lib/shared/admin/soundDesk.js';
 
   /** Poste « Choisir le son » sur une file : un titre à la fois, au clavier. */
-  let { tracks } = $props();
+  let { tracks, done = $bindable(0) } = $props();
   // svelte-ignore state_referenced_locally
   const desk = new Desk(tracks);
   const t = $derived(desk.current);
   const pct = $derived(desk.total ? Math.round((100 * desk.done) / desk.total) : 0);
+
+  $effect(() => {
+    done = desk.done;
+  });
 
   function onkey(e) {
     if (deskKey(e, desk)) e.preventDefault();
@@ -35,7 +39,7 @@
 
   <div class="cols">
     <div class="left">
-      <DeskQueue queue={desk.queue} done={desk.done} total={desk.total} />
+      <div class="queue"><DeskQueue queue={desk.queue} done={desk.done} total={desk.total} /></div>
       {#if desk.session.length}
         <section class="a-card session">
           <h3 class="a-label-dot">Cette session</h3>
@@ -73,7 +77,7 @@
         {#if issueText(t.issues)}<p class="note">{issueText(t.issues)}</p>{/if}
 
         {#if desk.error}<p class="a-err" role="alert">{desk.error}</p>{/if}
-        {#if desk.audioErr}<p class="a-err" role="alert">{desk.audioErr} <button class="a-btn small" type="button" onclick={() => desk.move(1)}>Candidat suivant</button></p>{/if}
+        {#if desk.audioErr}<p class="a-err" role="alert">{desk.audioErr} <button class="a-btn" type="button" onclick={() => desk.move(1)}>Candidat suivant</button></p>{/if}
 
         {#if desk.candidates.length}
           <div class="list">
@@ -106,7 +110,10 @@
   .mprog .bar { flex: 1; height: 5px; overflow: hidden; border-radius: 3px; background: var(--a-line); }
   .mprog i { display: block; height: 100%; background: var(--a-grad); }
   .cols { display: grid; gap: 16px; }
-  .left { display: none; }
+  /* Téléphone : le bac est caché, « Cette session » passe sous le poste */
+  .left { display: contents; }
+  .queue { display: none; }
+  .session { order: 2; }
   .work, .list, .left { align-content: start; gap: 12px; }
   .work, .list { display: grid; }
   .head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; }
@@ -140,15 +147,16 @@
     background: color-mix(in srgb, var(--a-bg) 92%, transparent);
     backdrop-filter: blur(10px);
   }
-  .actions .go { order: 3; padding: 0 12px; font-size: 1.05rem; }
-  .actions .a-btn { min-height: 56px; padding-inline: 14px; white-space: nowrap; }
-  .ghost { padding-inline: 8px; border-color: transparent; background: none; font-size: 0.9rem; }
-  .actions .go { min-width: 0; letter-spacing: 0.02em; }
+  .actions .a-btn { min-height: 56px; padding-inline: 14px; }
+  .actions .go { order: 3; min-width: 0; padding-inline: 12px; font-size: 1.05rem; letter-spacing: 0.02em; }
+  .actions .ghost { padding-inline: 8px; border-color: transparent; background: none; font-size: 0.9rem; }
   @media (min-width: 900px) {
     .desk { padding-bottom: 0; }
     .mprog { display: none; }
     .cols { grid-template-columns: 320px minmax(0, 1fr); gap: 20px; }
     .left { display: grid; }
+    .queue { display: block; }
+    .session { order: 0; }
     .work {
       padding: 24px;
       border: 1px solid transparent;
@@ -160,6 +168,6 @@
     .head img, .cover { width: 120px; height: 120px; }
     .actions { position: static; display: flex; flex-wrap: wrap; align-items: center; padding: 8px 0 0; border: 0; background: none; backdrop-filter: none; }
     .actions .go { order: 0; }
-    .actions .a-btn { min-height: 52px; padding-inline: 22px; }
+    .actions .a-btn, .actions .go, .actions .ghost { min-height: 52px; padding-inline: 22px; }
   }
 </style>
