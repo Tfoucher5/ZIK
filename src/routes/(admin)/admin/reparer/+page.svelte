@@ -5,6 +5,7 @@
   import VideoFixer from '#lib/components/admin/VideoFixer.svelte';
   import TrackAudioDebugger from '#lib/components/admin/audio/TrackAudioDebugger.svelte';
   import IssueRow from '#lib/components/admin/reparer/IssueRow.svelte';
+  import { IssuesFeed } from '#lib/components/admin/reparer/issuesFeed.svelte.js';
   import { ago } from '#lib/shared/admin/stats-utils.js';
   import { issueTally, hiddenText, issuesHeader, issueWhere, ISSUE_KINDS as KINDS, ISSUE_SOURCES as SOURCES } from '#lib/shared/admin/issueTally.js';
 
@@ -14,11 +15,10 @@
 
   let view = $state('open');
   let kind = $state('all');
-  let issues = $state(null);
-  let totals = $state(null);
-  let loadedView = $state(null);
-  let seq = 0;
-  let err = $state('');
+  const feed = new IssuesFeed();
+  const issues = $derived(feed.issues);
+  const totals = $derived(feed.totals);
+  const err = $derived(feed.err);
   let current = $state(null);
   let sheetOpen = $state(false);
   let busy = $state(false);
@@ -31,33 +31,12 @@
   const tally = $derived(issueTally(issues, totals, kind));
   const counts = $derived(tally.counts);
   const shown = $derived((issues ?? []).filter((i) => kind === 'all' || i.kind === kind));
-  const head = $derived(issuesHeader({ view, loaded: !!issues && loadedView === view, err, totals }));
-
-  // Une réponse d'une vue quittée entre-temps est ignorée
-  async function load() {
-    if (!token) return;
-    const turn = ++seq;
-    const want = view;
-    err = '';
-    let r, d;
-    try {
-      r = await fetch(`/api/admin/issues?status=${want}&token=${encodeURIComponent(token)}`);
-      d = await r.json();
-    } catch {
-      r = { ok: false };
-      d = {};
-    }
-    if (turn !== seq) return;
-    loadedView = want;
-    if (!r.ok) { err = d.error || 'Chargement impossible.'; issues = []; totals = null; return; }
-    issues = d.issues;
-    totals = d.counts ?? null;
-  }
+  const head = $derived(issuesHeader({ view, loaded: !!issues, err, totals }));
+  // Sans les totaux du serveur, la liste plafonnée ne fait pas un compte
+  const exact = $derived(!!issues && (!!totals || view === 'done'));
+  const load = () => feed.load(view, token);
 
   $effect(() => {
-    view;
-    issues = null;
-    totals = null;
     load();
   });
 
@@ -98,7 +77,6 @@
     current.track.title = title.trim();
     metaMsg = 'Titre corrigé.';
   }
-
 </script>
 
 <div class="adm-page">
@@ -111,9 +89,9 @@
 
   <div class="a-stack">
     <div class="a-seg kinds" role="group" aria-label="Type de problème">
-      <button type="button" aria-pressed={kind === 'all'} onclick={() => (kind = 'all')}>Tout{#if issues}<b>{counts.all}</b>{/if}</button>
+      <button type="button" aria-pressed={kind === 'all'} onclick={() => (kind = 'all')}>Tout{#if exact}<b>{counts.all}</b>{/if}</button>
       {#each Object.entries(KINDS) as [k, v] (k)}
-        <button type="button" aria-pressed={kind === k} title={v.hint} onclick={() => (kind = k)}>{v.label}{#if issues && counts[k]}<b>{counts[k]}</b>{/if}</button>
+        <button type="button" aria-pressed={kind === k} title={v.hint} onclick={() => (kind = k)}>{v.label}{#if exact && counts[k]}<b>{counts[k]}</b>{/if}</button>
       {/each}
     </div>
 
@@ -206,7 +184,12 @@
       linear-gradient(170deg, color-mix(in srgb, var(--a-accent) 55%, transparent), rgba(255, 255, 255, 0.04)) border-box;
     color: var(--a-fg);
   }
-  .chain:hover, .chain:focus-visible { background: linear-gradient(90deg, color-mix(in srgb, var(--a-accent) 24%, transparent), var(--a-surface)) padding-box, linear-gradient(170deg, var(--a-accent), rgba(255, 255, 255, 0.06)) border-box; }
+  .chain:hover,
+  .chain:focus-visible {
+    background:
+      linear-gradient(90deg, color-mix(in srgb, var(--a-accent) 24%, transparent), var(--a-surface)) padding-box,
+      linear-gradient(170deg, var(--a-accent), rgba(255, 255, 255, 0.06)) border-box;
+  }
   .chain b { font-family: var(--a-display); font-size: 1.3rem; font-weight: 800; text-transform: uppercase; }
   .list { display: grid; gap: 10px; list-style: none; }
   @media (min-width: 1100px) { .list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

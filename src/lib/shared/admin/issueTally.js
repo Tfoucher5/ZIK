@@ -73,11 +73,10 @@ export function issuesHeader({ view, loaded, err, totals }) {
 /**
  * Titre de la page selon la vue et le total à faire.
  * @param {"open" | "done"} view
- * @param {number | null} n total ouvert, null pendant le chargement
+ * @param {number} n total ouvert
  */
 export function issuesTitle(view, n) {
   if (view === "done") return "Réglés récemment";
-  if (n == null) return "Signalements";
   if (!n) return "Rien à réparer";
   const nb = n.toLocaleString("fr-FR");
   return `${nb} problème${n > 1 ? "s" : ""} à régler`;

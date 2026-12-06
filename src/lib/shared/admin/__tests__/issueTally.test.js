@@ -49,7 +49,6 @@ describe("issueTally", () => {
 
 describe("textes de Réparer › Signalements", () => {
   it("titre selon la vue et le total", () => {
-    expect(issuesTitle("open", null)).toBe("Signalements");
     expect(issuesTitle("open", 0)).toBe("Rien à réparer");
     expect(issuesTitle("open", 1)).toBe("1 problème à régler");
     expect(issuesTitle("open", 1421)).toBe("1 421 problèmes à régler");
