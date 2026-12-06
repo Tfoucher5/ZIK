@@ -19,10 +19,9 @@ export async function GET({ url }) {
   const today = new Date().toLocaleDateString("sv-SE", {
     timeZone: "Europe/Paris",
   });
-  const [pulse, weekly, signups, players, games, zikle, song, results] =
+  const [pulse, signups, players, games, zikle, song, results] =
     await Promise.all([
       sb.schema("ops").rpc("admin_pulse", { p_days: days }),
-      sb.schema("ops").rpc("admin_weekly_kpis", { p_weeks: 8 }),
       sb.schema("ops").rpc("admin_signups_per_day", { p_days: 14 }),
       sb.schema("ops").rpc("admin_active_players_per_day", { p_days: 14 }),
       sb.schema("ops").rpc("admin_games_per_day", { p_days: 14 }),
@@ -77,15 +76,6 @@ export async function GET({ url }) {
 
   const data = {
     days,
-    north: {
-      value: Number(p.north_7d),
-      delta: Number(p.north_7d) - Number(p.north_prev_7d),
-      target: 60,
-      weeks: (weekly.data ?? []).map((w) => ({
-        week: w.week,
-        n: Number(w.rooms_multi) + Number(w.salons_multi),
-      })),
-    },
     week: {
       signups: rolling(signups.data),
       players: rolling(players.data),

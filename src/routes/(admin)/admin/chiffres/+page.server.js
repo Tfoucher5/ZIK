@@ -1,5 +1,6 @@
 import { adminLoad } from "#lib/server/middleware/adminActions.js";
 import { getAdminClient } from "#lib/server/config.js";
+import { cockpitStats } from "#lib/server/services/admin/cockpit.js";
 
 const rows = ({ data }) => data ?? [];
 
@@ -17,6 +18,7 @@ async function chargerPage({ url }) {
     landings,
     cohorts,
     breakdown,
+    stats,
   ] = await Promise.all([
     sb
       .schema("ops")
@@ -38,6 +40,7 @@ async function chargerPage({ url }) {
       .rpc("admin_retention_cohorts", { p_activity: "blindtest", p_weeks: 8 })
       .then(rows),
     sb.schema("ops").rpc("admin_activity_breakdown", { p_weeks: 8 }).then(rows),
+    cockpitStats(days),
   ]);
 
   const byMedium = {};
@@ -46,6 +49,7 @@ async function chargerPage({ url }) {
 
   return {
     days,
+    vision: stats?.vision ?? null,
     audience,
     actives,
     signups,

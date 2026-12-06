@@ -1,12 +1,6 @@
 // Textes et formats de l'écran Chiffres de l'admin.
 
 export const INFO = {
-  north: {
-    title: "Étoile polaire",
-    what: "Les parties terminées avec au moins 2 joueurs sur les 7 derniers jours, rooms en ligne et salons confondus. Le graphique montre les semaines du lundi au dimanche, la semaine en cours en pointillés.",
-    how: "Rooms : parties finies avec 2 joueurs ou plus dans game_players. Salons : parties finies avec player_count de 2 ou plus.",
-    goal: "60 par semaine. C'est la preuve que ZIK est joué comme un jeu à plusieurs.",
-  },
   activation: {
     title: "Inscrits qui jouent",
     what: "Part des inscrits de la période qui ont terminé au moins une partie ou un Zikle.",

@@ -2,6 +2,7 @@
   import { getContext } from 'svelte';
   import PageHeader from '#lib/components/admin/PageHeader.svelte';
   import Sheet from '#lib/components/admin/Sheet.svelte';
+  import VisionTiles from '#lib/components/admin/cockpit/VisionTiles.svelte';
   import PulsePanel from '#lib/components/admin/stats/PulsePanel.svelte';
   import AudienceStats from '#lib/components/admin/stats/AudienceStats.svelte';
   import TrafficStats from '#lib/components/admin/stats/TrafficStats.svelte';
@@ -31,6 +32,10 @@
   </PageHeader>
 
   <div class="stack">
+    {#if data.vision}
+      <VisionTiles vision={data.vision} {days} />
+    {/if}
+
     <PulsePanel {days} {token} onExplain={explain} />
 
     <AudienceStats {data} {days} />
