@@ -32,6 +32,13 @@ export const PHASES = Object.freeze([
 ]);
 
 /**
+ * Le média de la manche se cherche : rien ne doit la jouer ni la révéler
+ * @param {import("./shape.js").Game} g
+ */
+export const searching = (g) =>
+  Boolean(g._resolving && g._resolving.gen === g.gen);
+
+/**
  * @param {import("./shape.js").Salon} salon
  * @returns {Phase}
  */
@@ -41,13 +48,15 @@ export function phaseOf(salon) {
     // Panne : la manche ratée attend son nouvel essai, même en pause
     if (awaitsRetry(g)) return "outage";
     if (g.paused) return g.buzzer ? "buzz" : "paused";
-    return g.timerActive ? "round" : "media";
+    if (g.timerActive) return "round";
+    // Titre remplacé en pleine manche : son remplaçant se cherche
+    return searching(g) ? "resolving" : "media";
   }
   if (g.phase === "summary" && g.paused) return "summaryPaused";
   // Décompte, recherche et panne gardent la phase d'où ils partent (accueil,
   // réponse affichée ou podium pour une revanche)
   if (g._starting) return "starting";
-  if (g._resolving && g._resolving.gen === g.gen) return "resolving";
+  if (searching(g)) return "resolving";
   if (g.phase === "gameover") return "gameover";
   if (g.videoOutage) return "outage";
   if (g.phase === "lobby") return salon.intermission ? "intermission" : "lobby";
@@ -78,7 +87,7 @@ const IDLE = [
 // d'états impossibles (fermer le QR, reprendre) reste hors de la table.
 /** @type {Partial<Record<string, readonly Phase[]>>} */
 export const ALLOWED = Object.freeze({
-  salon_start: ["lobby", "intermission", "resolving", "outage"],
+  salon_start: ["lobby", "intermission", "outage"],
   salon_music_ready: ["media"],
   salon_video_failed: ["media", "paused", "buzz"],
   salon_submit_guess: ["round"],

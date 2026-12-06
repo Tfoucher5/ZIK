@@ -15,6 +15,7 @@ import { track } from "../../services/analytics/track.js";
 import { syncShared } from "../../services/rooms/sharedPlaylists.js";
 import { now, random } from "./clock.js";
 import { armed } from "./alarms.js";
+import { searching } from "./phases.js";
 import { newGame } from "./shape.js";
 
 const TROP_COURTES =
@@ -261,7 +262,9 @@ export function applySettings(code, patch, io, allow) {
     game.phase === "summary" &&
     !s.manualNext &&
     !armed(game, "break") &&
-    !game.paused
+    !game.paused &&
+    // Manche suivante déjà en recherche : un second décompte en sauterait une
+    !searching(game)
   )
     armNext(code, io, s.showAnswerDuration);
   saveSnapshot(salon);

@@ -8,6 +8,7 @@ import { applySettings } from "./rooms.js";
 import { supportView } from "./support.js";
 import { departed } from "./departed.js";
 import { awaitsRetry } from "./alarms.js";
+import { searching } from "./phases.js";
 import { roundsTotal } from "./session.js";
 
 // Dépannage à distance depuis /admin/salons : mêmes fonctions que la régie.
@@ -111,6 +112,8 @@ export function supportSkip(code) {
   if (salon.game.phase === "round") {
     if (awaitsRetry(salon.game))
       throw new Error("Musique en panne : la partie réessaie seule.");
+    if (searching(salon.game))
+      throw new Error("Titre en cours de recherche, réessaie dans un instant.");
     revealRound(code, "Titre passé par le support ZIK", io);
     return "revealed";
   }
