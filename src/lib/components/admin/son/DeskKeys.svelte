@@ -1,18 +1,17 @@
-<section class="a-card keys" aria-label="Raccourcis clavier">
-  <h3 class="a-h2">Clavier</h3>
-  <dl>
-    <dt><kbd>1</kbd>…<kbd>6</kbd></dt><dd>choisir et écouter</dd>
-    <dt><kbd>Espace</kbd></dt><dd>écouter depuis 0:00, arrêter</dd>
-    <dt><kbd>↵</kbd></dt><dd>valider et suivant</dd>
-    <dt><kbd>S</kbd> <kbd>I</kbd></dt><dd>passer, ignorer jusqu'à la prochaine recherche</dd>
-    <dt><kbd>Ctrl</kbd> <kbd>Z</kbd></dt><dd>annuler le dernier</dd>
-  </dl>
-</section>
+<dl class="keys" aria-label="Raccourcis clavier">
+  <div><dt><kbd>1-6</kbd></dt><dd>choisir et écouter</dd></div>
+  <div><dt><kbd>Espace</kbd></dt><dd>écouter, arrêter</dd></div>
+  <div><dt><kbd>↵</kbd></dt><dd>valider</dd></div>
+  <div><dt><kbd>S</kbd> <kbd>I</kbd></dt><dd>passer, ignorer</dd></div>
+  <div><dt><kbd>Ctrl Z</kbd></dt><dd>annuler</dd></div>
+</dl>
 
 <style>
   .keys { display: none; }
-  dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; margin: 0; align-items: center; }
-  dd { margin: 0; color: var(--a-muted); }
-  kbd { padding: 2px 6px; border: 1px solid var(--a-line); border-radius: 5px; font-size: 0.85em; }
-  @media (min-width: 1024px) and (hover: hover) { .keys { display: block; } }
+  div { display: flex; align-items: center; gap: 6px; }
+  dd { color: var(--a-muted); font-size: 0.85rem; }
+  kbd { padding: 3px 7px; border: 1px solid var(--a-line2); border-radius: 6px; font-family: var(--a-mono); font-size: 0.78rem; }
+  @media (min-width: 1024px) and (hover: hover) {
+    .keys { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-left: auto; }
+  }
 </style>
