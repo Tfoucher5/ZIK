@@ -31,7 +31,7 @@ import { emitGameOver, emitRoundEnd } from "./phoneView.js";
 import { note, record, recordGameOver, recordRoundEnd } from "./journal.js";
 import { armNext, clearPause, scheduleCleanup, startTimer } from "./timers.js";
 import { random } from "./clock.js";
-import { arm, disarm } from "./alarms.js";
+import { arm, awaitsRetry, disarm } from "./alarms.js";
 
 export function checkEveryoneDone(code, io) {
   const salon = salonRooms[code];
@@ -281,6 +281,7 @@ export async function startNextRound(code, io) {
 export function skipTrack(code, io) {
   const salon = salonRooms[code];
   const game = salon.game;
+  if (awaitsRetry(game)) return;
   disarm(game, "musicReady");
   // Chrono déjà lancé par le filet : il couperait la manche suivante
   clearInterval(game.interval);

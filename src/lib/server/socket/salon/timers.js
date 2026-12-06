@@ -8,7 +8,7 @@ import { recordSalonGameEnd } from "./persist.js";
 import { track } from "../../services/analytics/track.js";
 import { closeJournal, record } from "./journal.js";
 import { now as nowMs } from "./clock.js";
-import { arm, armed, disarm, disarmAll } from "./alarms.js";
+import { arm, armed, awaitsRetry, disarm, disarmAll } from "./alarms.js";
 
 const SALON_CLEANUP_DELAY = 30 * 60 * 1000; // 30 min
 
@@ -71,7 +71,8 @@ export function startTimer(code, io) {
     !salon ||
     salon.game.phase !== "round" ||
     salon.game.interval ||
-    salon.game.paused
+    salon.game.paused ||
+    awaitsRetry(salon.game)
   )
     return;
   const game = salon.game;
@@ -190,6 +191,7 @@ export function resumeGame(code, io) {
 }
 
 export function revealRound(code, reason, io) {
+  if (awaitsRetry(salonRooms[code].game)) return;
   clearPause(code, io);
   disarm(salonRooms[code].game, "musicReady");
   endRound(code, reason, io);

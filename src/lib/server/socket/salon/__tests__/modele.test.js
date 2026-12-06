@@ -4,8 +4,9 @@ import fc from "fast-check";
 // Test de modèle de ZIK Soirée : des suites de gestes tirées au hasard (régie,
 // TV, téléphones, temps qui passe, redémarrage du serveur) sur le vrai moteur.
 // Après chaque geste, les règles qui font une soirée réussie doivent tenir.
-// Seuls la base, YouTube et les extraits sont simulés. Un échec donne la plus
-// petite suite qui casse, rejouable avec le seed affiché.
+// Seuls la base, YouTube et les extraits sont simulés, le hasard du moteur
+// vient de fast-check : un échec donne la plus petite suite qui casse,
+// rejouable avec le seed affiché.
 vi.mock("../../../config.js", () => {
   const db = new Proxy(function () {}, {
     get: (_, prop) =>
@@ -28,6 +29,15 @@ vi.mock("../../../services/music/deezer.js", () => ({
   deezerPreviewMatch: async () => null,
   iTunesPreviewMatch: async () => null,
 }));
+vi.mock("../tracks.js", async (original) => {
+  const vrai = await original();
+  const knownVideo = async (...args) => {
+    const { recherche } = await import("./modeleGestes.js");
+    if (recherche.panne) throw new Error("fetch failed");
+    return vrai.knownVideo(...args);
+  };
+  return { ...vrai, knownVideo };
+});
 vi.mock("../../../services/music/trackIssues.js", async (original) => ({
   ...(await original()),
   reportTrackIssue: () => {},
@@ -55,162 +65,44 @@ const { salonRooms } = await import("../../../state.js");
 const { registerSalon, createSalonRoom } = await import("../index.js");
 const { serializeSalon, reviveSalon } = await import("../snapshot.js");
 const { cleanupNow } = await import("../timers.js");
-const { disarmAll } = await import("../alarms.js");
+const { clock } = await import("../clock.js");
 const { phaseOf, PHASES } = await import("../phases.js");
 const { undeclared } = await import("../shape.js");
-const { makeIo, makeSocket } = await import("./salonHarness.js");
+const { makeIo } = await import("./salonHarness.js");
+const { soiree, recherche, code, telephone, ouvreEcrans, GESTES, PSEUDOS } =
+  await import("./modeleGestes.js");
 
-const PSEUDOS = ["Ana", "Bob", "Cléo"];
 const MEDIA = /"(videoId|audioUrl|hostInfo|startSeconds)"|video\d/;
+// Manche pas encore révélée : ni titre ni artiste vers les téléphones
+const CACHEE = ["media", "round", "paused", "buzz", "outage"];
+let erreurs;
 
-let h, salon, ecrans, tels, erreurs;
-let n = 0;
-const id = (nom) => `${nom}-${++n}`;
-
-async function entre(id, evt, payload) {
-  const s = makeSocket(id, h.rooms);
-  s.recus = [];
-  s.emit = (event, p) => s.recus.push({ event, p });
-  h.io.sockets.sockets.set(id, s);
-  h.connecte(s);
-  if (evt) await s.handlers[evt](payload, () => {});
-  return s;
-}
-
-const code = () => salon.code;
-const regie = () => ecrans.regie;
-const tv = () => ecrans.tv;
-
-// Le téléphone se (re)connecte avec son jeton, comme après une coupure
-async function telephone(u) {
-  const avant = tels[u];
-  avant?.deconnecte();
-  const token = avant?.recus.findLast((r) => r.event === "salon_joined")?.p
-    ?.token;
-  tels[u] = await entre(id(`tel-${u}`), "salon_join_player", {
-    code: code(),
-    username: u,
-    token,
-  });
-}
-
-async function ouvreEcrans() {
-  const key = salon.adminKey;
-  ecrans = {
-    tv: await entre(id("tv"), "salon_join_host", { code: code(), key }),
-    regie: await entre(id("regie"), "salon_join_control", {
-      code: code(),
-      key,
-    }),
-  };
-}
-
-const geste = (nom, fn) => ({ nom, fn, toString: () => nom });
-const envoie = (socket, evt, payload = {}) =>
-  socket().handlers[evt]?.(payload, () => {});
-const joueur = fc.constantFrom(...PSEUDOS);
-
-const redemarre = async () => {
-  // Comme un déploiement : l'instantané passe par la base, le serveur repart
-  const vieux = salonRooms[code()];
-  if (!vieux) return;
-  const etat = JSON.parse(JSON.stringify(serializeSalon(vieux)));
-  clearInterval(vieux.game.interval);
-  disarmAll(vieux.game);
-  clearTimeout(vieux._cleanupTimer);
-  clearTimeout(vieux._hostDcTimer);
-  for (const p of Object.values(vieux.players)) clearTimeout(p._dcTimer);
-  salon = reviveSalon(etat);
-  salonRooms[code()] = salon;
-  for (const s of [tv(), regie(), ...Object.values(tels)]) s.deconnecte();
-  tels = {};
-  await ouvreEcrans();
-};
-
-const repondJuste = (u) => {
-  const t = salonRooms[code()]?.game.currentTrack;
-  if (!t || !tels[u]) return;
-  const guess = `${t.title} ${t.mainArtist ?? t.artist}`;
-  return tels[u].handlers.salon_submit_guess({ guess });
-};
-
-// La TV signale la vidéo qu'elle a reçue
-const illisible = () =>
-  envoie(tv, "salon_video_failed", {
-    videoId: salonRooms[code()]?.game.currentVideo?.id ?? "",
-  });
-
-const panne = async () => {
-  for (let i = 0; i < 4; i++) {
-    await illisible();
-    await vi.advanceTimersByTimeAsync(0);
-  }
-};
-const regieFait = (evt, payload) => () => envoie(regie, evt, payload);
-
-// Pondéré pour que les parties aillent souvent jusqu'au podium
-const GESTES = fc.oneof(
-  ...[
-    [2, "lancer", regieFait("salon_start")],
-    [5, "musique", () => envoie(tv, "salon_music_ready")],
-    [1, "vidéo illisible", illisible],
-    [1, "panne", panne],
-    [1, "révéler", regieFait("salon_reveal")],
-    [2, "suivante", regieFait("salon_next_round")],
-    [1, "pause", regieFait("salon_pause")],
-    [1, "reprise", regieFait("salon_resume")],
-    [1, "finir", regieFait("salon_end_game")],
-    [1, "revanche", regieFait("salon_restart")],
-    [1, "entracte", regieFait("salon_intermission", { minutes: 5 })],
-    [1, "manuel", regieFait("salon_update_settings", { manualNext: true })],
-    [1, "redémarrage", redemarre],
-  ].map(([weight, nom, fn]) => ({
-    weight,
-    arbitrary: fc.constant(geste(nom, fn)),
-  })),
-  ...[
-    [1, "arrivée", telephone],
-    [2, "buzz", (u) => tels[u]?.handlers.salon_buzz({})],
-    [5, "juste", repondJuste],
-    [1, "faux", (u) => tels[u]?.handlers.salon_submit_guess({ guess: "non" })],
-    [1, "coupure", (u) => tels[u]?.deconnecte()],
-  ].map(([weight, nom, fn]) => ({
-    weight,
-    arbitrary: joueur.map((u) => geste(`${nom} ${u}`, () => fn(u))),
-  })),
-  {
-    weight: 2,
-    arbitrary: fc
-      .boolean()
-      .map((correct) =>
-        geste(`jugé ${correct}`, regieFait("salon_buzz_judge", { correct })),
-      ),
-  },
-  {
-    weight: 3,
-    arbitrary: fc
-      .tuple(joueur, fc.integer({ min: 0, max: 3 }))
-      .map(([u, c]) =>
-        geste(`case ${c} ${u}`, () =>
-          tels[u]?.handlers.salon_submit_choice({ choiceIndex: c }, () => {}),
-        ),
-      ),
-  },
-  {
-    weight: 5,
-    arbitrary: fc
-      .integer({ min: 1, max: 40 })
-      .map((s) => geste(`${s} s`, () => vi.advanceTimersByTimeAsync(s * 1000))),
-  },
-);
-
-// Ce que les salles du salon et des joueurs ont reçu
+// Ce que les téléphones ont reçu pendant le geste : salles du salon et des
+// joueurs, envois directs
 function vuParTelephones(depuis) {
+  const { h, tels } = soiree;
   const ids = new Set(Object.values(tels).map((s) => s.id));
   const salles = [`salon:${code()}`, `salon:players:${code()}`];
-  return h.emissions
+  const salles_ = h.emissions
     .slice(depuis)
     .filter((e) => e.cibles.some((c) => salles.includes(c) || ids.has(c)));
+  const directs = Object.values(tels).flatMap((t) => t.recus.splice(0));
+  return [...salles_, ...directs];
+}
+
+function secrets(etape, vus) {
+  expect(JSON.stringify(vus), etape).not.toMatch(MEDIA);
+  const s = salonRooms[code()];
+  const t = s?.game.currentTrack;
+  // En QCM, les cases portent les titres : la bonne n'est jamais désignée
+  if (!t || !CACHEE.includes(phaseOf(s))) return;
+  const qcm = s.settings.answerMode === "multiple";
+  const cache = qcm
+    ? /correctChoiceIndex/
+    : new RegExp(`${t.title}|${t.artist}`);
+  for (const v of vus)
+    if (v.event !== "salon_round_end")
+      expect(JSON.stringify(v), `${etape} : ${v.event}`).not.toMatch(cache);
 }
 
 function regles(etape) {
@@ -241,6 +133,18 @@ function regles(etape) {
   expect(undeclared(relu), etape).toEqual([]);
 }
 
+// Titre injouable passé : journalisé exprès, ce n'est pas une panne du moteur
+const imprevues = () =>
+  erreurs.mock.calls.filter(([m]) => !String(m).startsWith("Salon skip"));
+
+// Hasard du moteur rejouable : suite tirée de la graine de fast-check
+const suite = (graine) => () => {
+  graine = (graine + 0x6d2b79f5) | 0;
+  let t = Math.imul(graine ^ (graine >>> 15), 1 | graine);
+  t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+
 beforeEach(async () => {
   vi.useFakeTimers();
   vi.spyOn(console, "log").mockImplementation(() => {});
@@ -257,39 +161,40 @@ describe("test de modèle de la soirée", () => {
     await fc.assert(
       fc.asyncProperty(
         fc.constantFrom("free", "multiple", "buzzer"),
+        fc.integer(),
         fc.array(GESTES, { minLength: 1, maxLength: 80, size: "max" }),
-        async (answerMode, gestes) => {
-          h = makeIo();
+        async (answerMode, graine, gestes) => {
+          const hasard = clock.random;
+          clock.random = suite(graine);
+          recherche.panne = false;
+          const h = (soiree.h = makeIo());
           registerSalon(h.io);
           const ouvert = await createSalonRoom({
             playlistIds: ["11111111-1111-1111-1111-111111111111"],
             settings: { maxRounds: 4 },
           });
-          salon = salonRooms[ouvert.code];
+          const salon = (soiree.salon = salonRooms[ouvert.code]);
           // Le buzzer est réservé au Pro : salon Pro pour tous les modes
           salon.pro = true;
           salon.settings.answerMode = answerMode;
-          tels = {};
+          soiree.tels = {};
           await ouvreEcrans();
           for (const u of PSEUDOS) await telephone(u);
           erreurs.mockClear();
           try {
             for (const [i, g] of gestes.entries()) {
-              const depuis = h.emissions.length;
+              const depuis = soiree.h.emissions.length;
               await g.fn();
               await vi.advanceTimersByTimeAsync(0);
               const etape = `geste ${i + 1} (${g.nom})`;
-              expect(erreurs, etape).not.toHaveBeenCalled();
-              const vus = [
-                vuParTelephones(depuis),
-                Object.values(tels).map((t) => t.recus),
-              ];
-              expect(JSON.stringify(vus), etape).not.toMatch(MEDIA);
+              expect(imprevues(), etape).toEqual([]);
+              secrets(etape, vuParTelephones(depuis));
               regles(etape);
             }
           } finally {
-            cleanupNow(code(), h.io);
+            cleanupNow(code(), soiree.h.io);
             vi.clearAllTimers();
+            clock.random = hasard;
           }
         },
       ),

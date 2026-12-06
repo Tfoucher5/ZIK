@@ -71,3 +71,16 @@ export const manche = (g, extra) =>
     startTime: Date.now(),
     ...extra,
   });
+
+// Panne de musique : la manche ratée attend son nouvel essai (outage.js)
+export const ATTENTE = {
+  phase: "round",
+  timerActive: false,
+  held: false,
+  _starting: false,
+  videoOutage: true,
+  currentVideo: null,
+  buzzer: null,
+  _resolving: null,
+  timers: [{ type: "outage", dueAt: 0 }],
+};

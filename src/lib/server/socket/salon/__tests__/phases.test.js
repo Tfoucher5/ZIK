@@ -39,7 +39,7 @@ vi.mock("../journal.js", async (original) => ({
 const { ROLES } = await import("../../../../shared/protocol/salon.js");
 const { LEGIT } = await import("../../__tests__/legit.js");
 const { PHASES, ALLOWED, phaseOf } = await import("../phases.js");
-const { photo, ouvreSalonPro, fermeSalonPro, manche } =
+const { photo, ouvreSalonPro, fermeSalonPro, manche, ATTENTE } =
   await import("./salonPro.js");
 const { salonRooms } = await import("../../../state.js");
 const { CODE } = await import("./salonHarness.js");
@@ -179,7 +179,8 @@ describe("table des phases", () => {
 
   // Tous les états croisés : chaque phase de départ, chaque drapeau que les
   // gardes regardent. Pour chaque commande, chaque état où la table la refuse
-  // est joué sans la table : le handler ne faisait déjà rien
+  // est joué sans la table : le handler ne faisait déjà rien. « attente » :
+  // manche ratée qui attend son nouvel essai pendant une panne de musique
   const DRAPEAUX = [
     "paused",
     "timerActive",
@@ -187,7 +188,8 @@ describe("table des phases", () => {
     "_starting",
     "videoOutage",
   ];
-  const etats = ["lobby", "round", "summary", "gameover"].flatMap((base) =>
+  const BASES = ["lobby", "round", "summary", "gameover", "attente"];
+  const etats = BASES.flatMap((base) =>
     Array.from({ length: 2 ** (DRAPEAUX.length + 4) }, (_, n) => {
       const bit = (i) => Boolean(n & (1 << i));
       const flags = Object.fromEntries(DRAPEAUX.map((d, i) => [d, bit(i)]));
@@ -213,6 +215,7 @@ describe("table des phases", () => {
       _resolving: resolving ? { gen: 3 } : null,
       buzzer: buzzer ? { username: "Julie", at: 1 } : null,
       ...(e.paused && { pausedAt: Date.now() }),
+      ...(base === "attente" && ATTENTE),
     });
   };
 

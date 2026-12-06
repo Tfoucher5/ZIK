@@ -7,6 +7,7 @@ import { nextRound, pauseGame, resumeGame, revealRound } from "./timers.js";
 import { applySettings } from "./rooms.js";
 import { supportView } from "./support.js";
 import { departed } from "./departed.js";
+import { awaitsRetry } from "./alarms.js";
 import { roundsTotal } from "./session.js";
 
 // Dépannage à distance depuis /admin/salons : mêmes fonctions que la régie.
@@ -107,6 +108,8 @@ export function supportSkip(code) {
   // Manche tenue par une pause : rien à révéler, la reprise la relance
   if (salon.game.held)
     throw new Error("Manche en attente : reprends la partie.");
+  if (awaitsRetry(salon.game))
+    throw new Error("Musique en panne : la partie réessaie seule.");
   if (salon.game.phase === "round") {
     revealRound(code, "Titre passé par le support ZIK", io);
     return "revealed";
