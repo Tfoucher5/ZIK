@@ -1,9 +1,10 @@
 // @ts-check
 
-// Forme de l'état d'un salon, déclarée en un seul endroit. Un champ qui n'est
-// pas listé ici fait échouer les tests (__tests__/forme.test.js) : on le
-// déclare avant de l'écrire. Les champs « _ » ne partent pas dans l'instantané
-// (snapshot.js) ; les autres doivent rester sérialisables.
+// Forme de l'état d'un salon, déclarée en un seul endroit : on déclare un
+// champ avant de l'écrire. Gardé par les tests : forme.test.js (écritures
+// « salon.x », « game.x » du moteur) et forme.setup.js (tout salon posé dans
+// salonRooms pendant n'importe quel test, vérifié à la fin du test). Les champs
+// « _ » et ceux de SKIP (snapshot.js) ne partent pas dans l'instantané.
 
 /**
  * @typedef {object} SalonSettings
@@ -44,7 +45,7 @@
  * @property {number} [pausedAt]
  * @property {number} [remainingMs]
  * @property {string | null} firstFinder
- * @property {number} [firstFinderS]
+ * @property {number | null} [firstFinderS]
  * @property {{ username: string, at: number } | null} [buzzer]
  * @property {object | null} [special] manche spéciale tirée (specials.js)
  * @property {object | null} [currentVideo]
@@ -55,7 +56,7 @@
  * @property {object | null} [lastRoundEnd]
  * @property {number} [skipStreak]
  * @property {boolean} [held]
- * @property {boolean} [videoOutage]
+ * @property {boolean | null} [videoOutage]
  * @property {number} [gen] numéro de manche, change à chaque titre lancé
  * @property {"manche" | "resume"} [restored]
  * @property {string | null} [dbGameId]
@@ -82,8 +83,8 @@
  * @property {number | null} team
  * @property {boolean} foundArtist
  * @property {boolean} foundTitle
- * @property {string[]} foundFeats
- * @property {string[]} foundExtras
+ * @property {boolean[]} foundFeats
+ * @property {boolean[]} foundExtras
  * @property {boolean} [encore]
  * @property {boolean} _fullFoundCounted
  * @property {number | null} _choiceIndex
@@ -95,6 +96,11 @@
  * @property {number | null} [_offlineAt]
  * @property {number | null} [_closeAt]
  * @property {*} [_dcTimer]
+ */
+
+/**
+ * Joueur parti, gardé pour le classement et son retour (departed.js)
+ * @typedef {Partial<Player> & { inGame: boolean, left: true }} Departed
  */
 
 /**
@@ -110,7 +116,7 @@
  * @property {Record<string, Player>} players
  * @property {Set<string>} banned
  * @property {Game} game
- * @property {Record<string, object>} [departed] joueurs partis, par jeton
+ * @property {Record<string, Departed>} [departed] joueurs partis, par jeton
  * @property {object[]} [waiting] file d'attente (queue.js)
  * @property {object} [support] appel à un admin (support.js)
  * @property {{ until: number | null } | null} [intermission]
@@ -209,14 +215,17 @@ export function newGame(fullPlaylist) {
  */
 export function undeclared(salon) {
   const out = [];
+  const fields = { ...FIELDS, departed: [...FIELDS.player, "inGame", "left"] };
   const check = (obj, kind, where = kind) => {
     for (const k of Object.keys(obj ?? {}))
-      if (!FIELDS[kind].includes(k)) out.push(`${where}.${k}`);
+      if (!fields[kind].includes(k)) out.push(`${where}.${k}`);
   };
   check(salon, "salon");
   check(salon.settings, "settings");
   check(salon.game, "game");
   for (const [u, p] of Object.entries(salon.players ?? {}))
     check(p, "player", `players.${u}`);
+  for (const [t, p] of Object.entries(salon.departed ?? {}))
+    check(p, "departed", `departed.${t}`);
   return out;
 }
