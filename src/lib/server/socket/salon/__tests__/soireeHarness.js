@@ -1,8 +1,10 @@
+import { expect } from "vitest";
 import { createServer } from "http";
 import { Server } from "socket.io";
 import { salonRooms } from "../../../state.js";
 import { registerSalon, createSalonRoom } from "../index.js";
 import { cleanupNow } from "../timers.js";
+import { undeclared } from "../shape.js";
 import { pause, vraiClient } from "../../__tests__/vraiClient.js";
 
 export { pause };
@@ -44,6 +46,8 @@ export function soiree() {
       for (const c of clients.splice(0)) c.socket.disconnect();
       await pause(20);
       for (const c of Object.keys(salonRooms)) {
+        // Après la soirée jouée, aucun champ né hors de shape.js
+        expect(undeclared(salonRooms[c])).toEqual([]);
         for (const p of Object.values(salonRooms[c].players))
           clearTimeout(p._dcTimer);
         clearTimeout(salonRooms[c]._hostDcTimer);
