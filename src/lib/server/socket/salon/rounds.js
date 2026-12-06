@@ -30,6 +30,7 @@ import { emitGameOver, emitRoundEnd, emitRoundStart } from "./phoneView.js";
 import { note, record, recordGameOver, recordRoundEnd } from "./journal.js";
 import { armNext, clearPause, scheduleCleanup, startTimer } from "./timers.js";
 import { arm, awaitsRetry, disarm } from "./alarms.js";
+import { searching } from "./phases.js";
 
 export function checkEveryoneDone(code, io) {
   const salon = salonRooms[code];
@@ -158,12 +159,11 @@ export async function startNextRound(code, io) {
   if (!salon) return;
   const game = salon.game;
   // Un second « suivant » pendant la recherche ne doit pas consommer un titre
-  if (game._resolving && game._resolving.gen === game.gen) return;
+  if (searching(game)) return;
   // Une manche lancée remplace le nouvel essai d'une panne et tout décompte
   // encore armé : sinon deux manches partent l'une derrière l'autre
   disarm(game, "outage");
   disarm(game, "break");
-  game._starting = false;
   if (
     game.currentRound >= salon.settings.maxRounds ||
     game.sessionPlaylist.length === 0

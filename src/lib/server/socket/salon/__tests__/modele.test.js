@@ -75,7 +75,7 @@ const { soiree, recherche, code, telephone, ouvreEcrans, GESTES, PSEUDOS } =
 
 const MEDIA = /"(videoId|audioUrl|hostInfo|startSeconds)"|video\d/;
 // Manche pas encore révélée : ni titre ni artiste vers les téléphones
-const CACHEE = ["media", "round", "paused", "buzz", "outage"];
+const CACHEE = ["media", "round", "paused", "buzz", "outage", "resolving"];
 let erreurs;
 
 // Ce que les téléphones ont reçu pendant le geste : salles du salon et des

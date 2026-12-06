@@ -143,7 +143,7 @@ export function pauseGame(code, io) {
 // commencé, elle repart à la reprise. Sinon la TV jouerait la musique pendant
 // que tout le monde voit « pause ». Gardé dans l'instantané (held).
 function holdRound(game) {
-  if (game._resolving && game._resolving.gen === game.gen) {
+  if (searching(game)) {
     // La recherche en cours devient périmée (stale() de startNextRound)
     game.gen = (game.gen ?? 0) + 1;
     game._resolving = null;
