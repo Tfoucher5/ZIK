@@ -1,6 +1,4 @@
 <script>
-  import { phaseLabel } from './phase.js';
-
   /**
    * Ce que la salle voit, en grand : étape, chrono, titre en cours (l'admin
    * seul le voit ici), classement et frise des manches.
@@ -8,9 +6,10 @@
   let { s } = $props();
 
   const rounds = $derived(s.rounds ?? s.maxRounds ?? 0);
-  const top = $derived(s.roster.filter((p) => !p.left).slice(0, 6));
+  const top = $derived(s.roster.slice(0, 6));
+  const max = $derived(s.timerMax ?? s.settings.roundDuration);
   const ring = $derived(
-    s.timer != null && s.settings.roundDuration ? Math.max(0, Math.min(1, s.timer / s.settings.roundDuration)) : null,
+    s.phase === 'round' && s.timer != null && max ? Math.max(0, Math.min(1, s.timer / max)) : null,
   );
   const title = $derived(
     s.phase === 'lobby'
@@ -35,7 +34,7 @@
 
 <section class="screen" aria-label="Écran du salon {s.code}">
   <div class="stage">
-    <span class="lbl">{phaseLabel(s)}</span>
+    <span class="lbl">Ce que la salle voit</span>
     <span class="h">{title}</span>
     {#if ring !== null}
       <span class="ring" style:--p={ring}><b>{s.timer}</b></span>
@@ -48,8 +47,9 @@
   <ol class="lb" aria-label="Classement">
     {#each top as p, i (p.username)}
       <li>
-        <i class:off={p.offline} title={p.offline ? 'Hors ligne' : 'En ligne'}></i>
+        <i class:off={p.offline || p.left} aria-hidden="true"></i>
         <span class="name">{i + 1}. {p.username}</span>
+        {#if p.left}<em class="tag">Parti</em>{:else if p.offline}<em class="tag">Hors ligne</em>{/if}
         <span class="pts">{p.score}</span>
       </li>
     {:else}
@@ -70,8 +70,8 @@
     gap: 18px;
     padding: 20px;
     border-radius: 16px;
-    background: radial-gradient(90% 80% at 30% 0%, #1b0a20, #060608 70%);
-    box-shadow: 0 0 0 5px #121219, 0 0 0 6px rgba(255, 255, 255, 0.13), 0 40px 90px -30px #000;
+    background: var(--a-screen);
+    box-shadow: 0 0 0 5px var(--a-bezel), 0 0 0 6px rgba(255, 255, 255, 0.13), 0 40px 90px -30px #000;
     color: var(--a-fg);
   }
   .stage { display: grid; align-content: start; gap: 10px; min-width: 0; }
@@ -120,6 +120,7 @@
   .lb i.off { background: var(--a-warn); }
   .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .pts { font-family: var(--a-display); font-size: 1.2rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .tag { flex: none; font-size: 0.72rem; font-style: normal; font-weight: 500; color: var(--a-warn); }
   .lb .none { color: var(--a-muted); font-weight: 500; }
   .frise { display: flex; gap: 3px; }
   .frise i { flex: 1; height: 16px; border-radius: 4px; background: rgba(255, 255, 255, 0.07); }

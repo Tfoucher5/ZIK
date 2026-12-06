@@ -73,7 +73,7 @@
 <div class="adm-page">
   <PageHeader title="Soirées en cours">
     {#if calls}<span class="a-tag bad">{calls} appel{calls > 1 ? 's' : ''} à l'aide</span>{/if}
-    <span class="a-tag">{data.live.length} ouverte{data.live.length > 1 ? 's' : ''}</span>
+    {#if data.live.length}<span class="a-tag">{data.live.length} ouverte{data.live.length > 1 ? 's' : ''}</span>{/if}
   </PageHeader>
 
   <div class="a-stack">

@@ -196,6 +196,13 @@ describe("dépannage d'un salon depuis l'admin", () => {
     expect(salon._journal[0].text).toBe("e39");
   });
 
+  it("donne la vraie durée de la manche (sprint = moitié)", () => {
+    const salon = salonRooms[CODE];
+    expect(salonLiveState(CODE).timerMax).toBe(salon.settings.roundDuration);
+    salon.game.timerMax = 15;
+    expect(salonLiveState(CODE).timerMax).toBe(15);
+  });
+
   it("renvoie null pour un salon inconnu", () => {
     expect(salonLiveState("NOPE00")).toBeNull();
   });

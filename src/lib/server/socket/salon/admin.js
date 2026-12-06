@@ -47,6 +47,7 @@ export function salonLiveState(code) {
     maxRounds: s.maxRounds,
     rounds: roundsTotal(salon),
     timer: g.timerActive ? g.timerValue : null,
+    timerMax: g.timerMax ?? s.roundDuration,
     screens,
     controls,
     hostConnected: screens + controls > 0,

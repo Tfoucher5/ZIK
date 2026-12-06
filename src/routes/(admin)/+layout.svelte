@@ -152,6 +152,8 @@
     --a-bad-soft: rgba(248, 113, 113, 0.11);
     --a-grad: linear-gradient(90deg, #7b5cff, #ff00ff);
     --a-edge: linear-gradient(170deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.025));
+    --a-screen: radial-gradient(90% 80% at 30% 0%, #1b0a20, #060608 70%);
+    --a-bezel: #121219;
     --a-display: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
     --a-mono: 'JetBrains Mono', ui-monospace, monospace;
     --a-tabs-h: 64px;
