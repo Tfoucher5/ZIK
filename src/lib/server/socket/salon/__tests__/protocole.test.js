@@ -101,7 +101,7 @@ describe("numéro de protocole à l'arrivée des écrans", () => {
     }
   });
 
-  it("les téléphones ne reçoivent rien : ils ne se rechargent jamais", async () => {
+  it("les téléphones : le protocole pour le renvoi, jamais de quoi se recharger", async () => {
     const d = await arrivee(
       "salon_join_player",
       { code: CODE, username: "Lou" },
@@ -114,7 +114,7 @@ describe("numéro de protocole à l'arrivée des écrans", () => {
     );
     expect(retour.reconnecting).toBe(true);
     for (const v of [d, retour]) {
-      expect(v).not.toHaveProperty("protocol");
+      expect(v.protocol).toBe(PROTOCOL);
       expect(v).not.toHaveProperty("calm");
     }
   });

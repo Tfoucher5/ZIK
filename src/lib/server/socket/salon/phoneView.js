@@ -10,6 +10,7 @@ import { roundsTotal } from "./session.js";
 import { makeChoices } from "../scoring.js";
 import { random } from "./clock.js";
 import { currentTrackInfo } from "./tracks.js";
+import { PROTOCOL } from "../../../shared/protocol/salon.js";
 
 const RECENT = 30;
 
@@ -135,6 +136,7 @@ export function reconnectView(salon, player) {
     username: player.username,
     token: player.token,
     reconnecting: true,
+    protocol: PROTOCOL,
     settings: phoneSettings(salon),
     phase: salon.game.phase,
     paused: salon.game.paused,

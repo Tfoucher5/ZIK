@@ -49,7 +49,7 @@ function socket(reponses, avant = () => {}) {
   return s;
 }
 const envoie = (s, evt, p, opts = {}) =>
-  envoyer(s, evt, p, { now: s.now, ...opts });
+  envoyer(s, evt, p, { now: s.now, protocole: 2, ...opts });
 const CMD_ID = /^[\w-]{8,64}$/;
 const ESSAIS_MAX = Math.ceil(AGE_MAX_MS / ATTENTE_MS);
 

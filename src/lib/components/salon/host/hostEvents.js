@@ -24,6 +24,7 @@ export function listenHost(h, socket) {
   });
   socket.on("salon_host_joined", (data) => {
     reloadIfStale(data, socket, { code: h.code });
+    h.protocole = data.protocol ?? 0;
     h.restarting = false;
     h.joined = true;
     h.pro = data.pro;

@@ -2,6 +2,7 @@ import { watchConnection } from "../connection.js";
 import { envoyer, memeManche } from "../commande.js";
 import { io } from "socket.io-client";
 import { listenPlayer } from "./playerEvents.js";
+import { joinInputError } from "./playerJoin.js";
 import { forgetResume, leaveResume, readResume } from "./resume.js";
 import { podium } from "./endView.js";
 
@@ -90,6 +91,7 @@ export class SalonPlayer {
   replaying = $state(false);
 
   socket = null;
+  protocole = 0; // annoncé à l'arrivée : renvoi des réponses à partir de 2
   revealTimer = null; // délai avant de passer au résumé
   #feedbackTimer = null;
   errorTimer = null;
@@ -124,7 +126,12 @@ export class SalonPlayer {
     if (this.allFound || !this.guess.trim()) return;
     const guess = this.guess.trim();
     const tient = memeManche(this, () => !this.allFound);
-    envoyer(this.socket, "salon_submit_guess", { guess }, { tient });
+    envoyer(
+      this.socket,
+      "salon_submit_guess",
+      { guess },
+      { tient, protocole: this.protocole },
+    );
     this.guess = "";
   };
 
@@ -223,14 +230,8 @@ export class SalonPlayer {
 
     const c = this.codeInput.trim().toUpperCase();
     const u = this.usernameInput.trim();
-    if (!c || c.length < 6) {
-      this.joinError = "Le code fait 6 caractères : il est affiché sur la TV.";
-      this.joining = false;
-      return;
-    }
-    if (!u) {
-      this.joinError =
-        "Choisis un pseudo pour que les autres te reconnaissent.";
+    this.joinError = joinInputError(c, u);
+    if (this.joinError) {
       this.joining = false;
       return;
     }

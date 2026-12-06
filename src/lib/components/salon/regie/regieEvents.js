@@ -17,6 +17,7 @@ export function listenRegie(r, socket) {
   });
   socket.on("salon_control_joined", (d) => {
     reloadIfStale(d, socket, { code: r.code });
+    r.protocole = d.protocol ?? 0;
     const dormait = r.ready && !r.pro;
     r.restarting = false;
     r.ready = true;
