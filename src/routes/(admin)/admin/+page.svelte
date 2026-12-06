@@ -38,7 +38,7 @@
       <span class="a-label-dot">{dateLabel}</span>
       <h1>{title}</h1>
     </div>
-    <div class="seg" role="group" aria-label="Période">
+    <div class="a-seg" role="group" aria-label="Période">
       {#each [7, 30] as d (d)}
         <a href="?j={d}" class:on={data.days === d} aria-current={data.days === d ? 'page' : undefined}>{d} jours</a>
       {/each}
@@ -107,18 +107,6 @@
     text-transform: uppercase;
     text-wrap: balance;
   }
-  .seg { display: flex; padding: 4px; border: 1px solid var(--a-line2); border-radius: 99px; background: var(--a-surface); }
-  .seg a {
-    display: grid;
-    place-items: center;
-    min-height: 38px;
-    padding: 0 16px;
-    border-radius: 99px;
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: var(--a-muted);
-  }
-  .seg a.on { background: var(--a-fg); color: #000; }
   .hero, .kpis, .duo { display: grid; gap: 16px; }
   @media (min-width: 900px) {
     .top { padding-top: 32px; }

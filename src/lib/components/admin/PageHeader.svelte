@@ -40,6 +40,7 @@
   }
   .ph-actions {
     display: flex;
+    max-width: 100%;
     flex-wrap: wrap;
     align-items: center;
     gap: 10px;

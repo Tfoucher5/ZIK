@@ -33,3 +33,14 @@ export function issueText(issues) {
   const note = issues.find((i) => i.note)?.note;
   return `Signalé ×${n}${note ? ` : « ${note} »` : ""}.`;
 }
+
+/** Titre de la page : ce qui reste à faire dans la file choisie. */
+export function deskTitle(file, count) {
+  const n = Number(count ?? 0);
+  if (!n) return "Rien à reprendre ici";
+  const s = n > 1 ? "s" : "";
+  const nb = n.toLocaleString("fr-FR");
+  return file === "sure"
+    ? `${nb} son${s} à confirmer`
+    : `${nb} titre${s} à remettre en état`;
+}

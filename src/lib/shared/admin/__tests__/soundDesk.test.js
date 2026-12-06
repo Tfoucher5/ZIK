@@ -1,5 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { scoreLabel, duration, currentSound, issueText } from "../soundDesk.js";
+import {
+  scoreLabel,
+  duration,
+  currentSound,
+  issueText,
+  deskTitle,
+} from "../soundDesk.js";
 
 describe("textes du poste du son", () => {
   it("étiquette du score", () => {
@@ -35,5 +41,13 @@ describe("textes du poste du son", () => {
       ]),
     ).toBe("Signalé ×3 : « pas la bonne chanson ».");
     expect(issueText([{ count: 1 }])).toBe("Signalé ×1.");
+  });
+
+  it("titre de la page selon la file", () => {
+    expect(deskTitle("reported", 12)).toBe("12 titres à remettre en état");
+    expect(deskTitle("nosound", 1)).toBe("1 titre à remettre en état");
+    expect(deskTitle("sure", 1234)).toBe("1\u202f234 sons à confirmer");
+    expect(deskTitle("sure", 0)).toBe("Rien à reprendre ici");
+    expect(deskTitle("reported", undefined)).toBe("Rien à reprendre ici");
   });
 });

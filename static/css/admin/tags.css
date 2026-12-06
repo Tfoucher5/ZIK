@@ -67,3 +67,35 @@
   background: var(--a-accent-soft);
   color: var(--a-accent-tint);
 }
+
+.a-seg {
+  display: flex;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 4px;
+  border: 1px solid var(--a-line2);
+  border-radius: 99px;
+  background: var(--a-surface);
+}
+.a-seg a {
+  flex: none;
+  display: inline-flex;
+  white-space: nowrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 99px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--a-muted);
+  text-decoration: none;
+}
+.a-seg a:hover {
+  color: var(--a-fg);
+}
+.a-seg a.on {
+  background: var(--a-fg);
+  color: #000;
+}
