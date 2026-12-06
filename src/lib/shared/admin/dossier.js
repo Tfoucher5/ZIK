@@ -119,6 +119,7 @@ function networkFact(events, at) {
 
 function serverFact(events) {
   const errors = events.filter((e) => e.type === "erreur");
+  const slow = events.filter((e) => e.type === "lente");
   const outages = events.filter(
     (e) => e.type === "note" && /Musique en panne/.test(e.text ?? ""),
   );
@@ -127,6 +128,12 @@ function serverFact(events) {
     const names = [...new Set(errors.map((e) => e.data?.handler))];
     parts.push(
       `${errors.length} erreur${errors.length > 1 ? "s" : ""} serveur (${names.join(", ")}).`,
+    );
+  }
+  if (slow.length) {
+    const names = [...new Set(slow.map((e) => e.data?.handler))];
+    parts.push(
+      `${slow.length} commande${slow.length > 1 ? "s" : ""} bloquée${slow.length > 1 ? "s" : ""} plus de 8 s (${names.join(", ")}).`,
     );
   }
   if (outages.length)
