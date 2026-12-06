@@ -78,9 +78,10 @@ export function listenHost(h, socket) {
     if (h.settings.buzzSound !== false) playSound(SOUNDS.buzz, h.volume / 100);
   });
   // Vidéo bloquée par YouTube pendant la manche : l'extrait audio prend le relais
+  // Pendant l'annonce d'une manche spéciale, il part à la fin de l'annonce
   socket.on("salon_use_audio", ({ audioUrl }) => {
     h.mediaId = audioUrl;
-    h.hostCenter?.useAudio(audioUrl);
+    if (!h.specialIntro) h.hostCenter?.useAudio(audioUrl);
   });
   socket.on("salon_media_check", (check) => {
     h.mediaCheck = check;
@@ -167,8 +168,9 @@ export function listenHost(h, socket) {
     const round = data.round;
     setTimeout(() => {
       h.specialIntro = false;
-      if (h.phase === "round" && h.round === round)
-        h.hostCenter?.loadMedia(data);
+      if (h.phase !== "round" || h.round !== round) return;
+      const prevu = h.mediaId === (data.videoId ?? data.audioUrl);
+      h.hostCenter?.loadMedia(prevu ? data : { audioUrl: h.mediaId });
     }, SPECIAL_INTRO_MS);
   });
 

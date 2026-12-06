@@ -178,7 +178,7 @@ export function registerControl(socket, io) {
         return;
       if (!audio || game.timerActive) return skipTrack(salon.code, io);
       game.currentVideo = { id: audio, start: 0, audio: true };
-      // En pause, l'extrait part à la reprise (resumeGame)
+      // En pause, l'extrait part à la reprise ou à la révélation (timers.js)
       if (!game.paused) useAudio(salon.code, io);
     },
   );

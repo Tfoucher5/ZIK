@@ -241,16 +241,40 @@ describe("vidéo refusée par une TV", () => {
     expect(envois(h)).toEqual(["salon_use_audio", "salon_round_end"]);
   });
 
-  it("reprise d'une manche vidéo pas commencée : la vidéo reste, pas d'extrait", () => {
+  const manche = (currentVideo, etat = {}) => {
     const h = makeIo();
     registerSalon(h.io);
     Object.assign(salonRooms[CODE].game, {
       phase: "round",
       currentTrack: { id: "t1", title: "T", artist: "A" },
-      currentVideo: { id: "v1", start: 0 },
+      currentVideo,
+      ...etat,
     });
+    return h;
+  };
+  const VIDEO = { id: "v1", start: 0 };
+  const EXTRAIT = { id: URL_A, start: 0, audio: true };
+
+  it("reprise d'une manche vidéo pas commencée : la vidéo reste, pas d'extrait", () => {
+    const h = manche(VIDEO);
     pauseGame(CODE, h.io);
     resumeGame(CODE, h.io);
+    revealRound(CODE, "Révélé", h.io);
+    expect(envois(h)).toEqual(["salon_round_end"]);
+  });
+
+  it.each([
+    ["manche vidéo pas commencée, révélée sous la pause", VIDEO, {}, true],
+    [
+      "extrait déjà joué (chrono lancé), révélé sous la pause",
+      EXTRAIT,
+      { timerActive: true, endsAt: Date.now() + 9000 },
+      true,
+    ],
+    ["extrait sans pause, révélé", EXTRAIT, {}, false],
+  ])("%s : aucun extrait renvoyé", (_, video, etat, pause) => {
+    const h = manche(video, etat);
+    if (pause) pauseGame(CODE, h.io);
     revealRound(CODE, "Révélé", h.io);
     expect(envois(h)).toEqual(["salon_round_end"]);
   });
