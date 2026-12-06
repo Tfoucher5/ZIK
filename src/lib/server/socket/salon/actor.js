@@ -9,6 +9,15 @@ import { salonQueues as files } from "../../state.js";
 
 export const LENTE_MS = 8000;
 
+// Arrivées d'écrans : elles attendent le réseau (compte du joueur, reprise
+// depuis la base) et un téléphone peut les renvoyer en boucle. Hors file,
+// comme avant : sinon il tiendrait la régie, les réponses et les minuteurs.
+export const HORS_FILE = new Set([
+  "salon_join_host",
+  "salon_join_control",
+  "salon_join_player",
+]);
+
 // Commande synchrone et file vide : elle passe tout de suite, comme avant.
 // La file n'existe que pendant qu'une commande attend.
 /**

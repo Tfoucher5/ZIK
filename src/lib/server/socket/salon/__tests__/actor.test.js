@@ -191,6 +191,20 @@ describe("safe passe les commandes d'un salon par sa file", () => {
     delete salonRooms.TAR234;
   });
 
+  it("entrées hostiles : un téléphone qui renvoie ses arrivées en boucle ne tient pas la file", async () => {
+    salonRooms.ARR234 = { code: "ARR234" };
+    const socket = { salonCode: "ARR234" };
+    const lent = attente();
+    for (let i = 0; i < 100; i++)
+      branche(socket, "salon_join_player", () => lent.p)({});
+    const vu = [];
+    branche(socket, "test_regie", () => vu.push("régie"))({});
+    dispatch(salonRooms.ARR234, () => vu.push("minuteur"));
+    expect(vu).toEqual(["régie", "minuteur"]);
+    lent.fin();
+    delete salonRooms.ARR234;
+  });
+
   it("commande lente : notée dans le journal du salon", async () => {
     vi.useFakeTimers();
     salonRooms.LEN234 = { code: "LEN234" };

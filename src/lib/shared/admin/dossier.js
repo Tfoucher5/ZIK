@@ -119,6 +119,7 @@ function networkFact(events, at) {
 
 function serverFact(events) {
   const errors = events.filter((e) => e.type === "erreur");
+  // « lente » : passé LENTE_MS (socket/salon/actor.js, 8 s)
   const slow = events.filter((e) => e.type === "lente");
   const outages = events.filter(
     (e) => e.type === "note" && /Musique en panne/.test(e.text ?? ""),

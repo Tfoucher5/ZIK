@@ -2,6 +2,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { arm, armed, disarm, disarmAll } from "../alarms.js";
 import { clock } from "../clock.js";
 import { newGame } from "../shape.js";
+import { dispatch } from "../actor.js";
+import { salonRooms, salonJournal } from "../../../state.js";
 import { salonEnManche, viaBase, revive, nettoie } from "./snapshotHarness.js";
 
 const NOW = 1_000_000;
@@ -78,5 +80,75 @@ describe("minuteurs du moteur (alarms.js)", () => {
     expect(revive(salon).game.timers).toEqual([]);
     nettoie(salon);
     disarmAll(salon.game);
+  });
+});
+
+describe("minuteurs et file du salon (actor.js)", () => {
+  const enFile = () => {
+    salonRooms.MIN234 = { code: "MIN234", game };
+    let fin;
+    dispatch(salonRooms.MIN234, () => new Promise((r) => (fin = r)));
+    return () => fin();
+  };
+  afterEach(() => delete salonRooms.MIN234);
+
+  it("échu pendant qu'une commande attend : part après elle, toujours noté jusque-là", async () => {
+    const libere = enFile();
+    const fn = vi.fn();
+    arm(game, "break", 1000, fn);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(fn).not.toHaveBeenCalled();
+    expect(armed(game, "break")).toBe(true);
+    libere();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(fn).toHaveBeenCalledOnce();
+    expect(armed(game, "break")).toBe(false);
+  });
+
+  it("désarmé ou réarmé en attendant son tour : l'ancien ne part pas", async () => {
+    const libere = enFile();
+    const ancien = vi.fn();
+    const nouveau = vi.fn();
+    arm(game, "break", 1000, ancien);
+    arm(game, "outage", 1000, ancien);
+    await vi.advanceTimersByTimeAsync(1000);
+    disarm(game, "outage");
+    arm(game, "break", 5000, nouveau);
+    libere();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(ancien).not.toHaveBeenCalled();
+    expect(armed(game, "break")).toBe(true);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(nouveau).toHaveBeenCalledOnce();
+  });
+
+  it("fermeture (disarmAll) pendant l'attente : rien ne part", async () => {
+    const libere = enFile();
+    const fn = vi.fn();
+    arm(game, "break", 1000, fn);
+    await vi.advanceTimersByTimeAsync(1000);
+    disarmAll(game);
+    libere();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(fn).not.toHaveBeenCalled();
+  });
+
+  it("erreur d'un minuteur passé par la file : journalisée, la file continue", async () => {
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    const libere = enFile();
+    arm(game, "break", 1000, () => {
+      throw new Error("boom");
+    });
+    await vi.advanceTimersByTimeAsync(1000);
+    libere();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(errors.mock.calls[0][0]).toBe("[minuteur] break");
+    expect(salonJournal.queue.at(-1)).toMatchObject({
+      type: "erreur",
+      data: { handler: "minuteur break" },
+    });
+    const ensuite = vi.fn();
+    dispatch(salonRooms.MIN234, ensuite);
+    expect(ensuite).toHaveBeenCalled();
   });
 });

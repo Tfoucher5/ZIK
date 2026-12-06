@@ -24,6 +24,7 @@ import {
 } from "./timers.js";
 import { int, key, num, object, optional, safe, str } from "../safe.js";
 import { searching } from "./phases.js";
+import { arm } from "./alarms.js";
 
 const ADJUST_SCORE = {
   username: key(20),
@@ -179,7 +180,10 @@ export function registerControl(socket, io) {
       if (!audio || game.timerActive) return skipTrack(salon.code, io);
       game.currentVideo = { id: audio, start: 0, audio: true };
       // En pause, l'extrait part à la reprise ou à la révélation (timers.js)
-      if (!game.paused) useAudio(salon.code, io);
+      if (game.paused) return;
+      useAudio(salon.code, io);
+      // Le filet repart de zéro : la TV doit d'abord charger l'extrait
+      arm(game, "musicReady", 12000, () => startTimer(salon.code, io));
     },
   );
 

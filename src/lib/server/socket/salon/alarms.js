@@ -1,5 +1,8 @@
 // @ts-check
 import { now } from "./clock.js";
+import { dispatch } from "./actor.js";
+import { record } from "./journal.js";
+import { salonRooms } from "../../state.js";
 
 // Minuteurs d'une partie : leur échéance est une donnée de l'état
 // (game.timers, sérialisable, lue par /admin/coeur), le setTimeout reste à
@@ -29,9 +32,23 @@ function drop(game, type) {
  */
 export function arm(game, type, ms, fn) {
   disarm(game, type);
-  const handle = setTimeout(() => {
+  // Échéance passée : le minuteur prend son tour dans la file du salon
+  // (actor.js). Désarmé ou réarmé en attendant, il ne part plus.
+  const ring = () => {
+    if (game._alarms?.[type] !== handle) return;
     drop(game, type);
     fn();
+  };
+  const handle = setTimeout(() => {
+    const salon = Object.values(salonRooms).find((s) => s.game === game);
+    if (!salon) return ring();
+    const tour = dispatch(salon, ring);
+    // En attente dans la file, une erreur n'a plus le setTimeout pour remonter
+    if (tour instanceof Promise)
+      tour.catch((err) => {
+        console.error(`[minuteur] ${type}`, err?.stack ?? err);
+        record(salon, "erreur", { handler: `minuteur ${type}` });
+      });
   }, ms);
   (game._alarms ??= {})[type] = handle;
   game.timers = [...(game.timers ?? []), { type, dueAt: now() + ms }];
