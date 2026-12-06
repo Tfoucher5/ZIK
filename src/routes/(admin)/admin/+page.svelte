@@ -8,7 +8,7 @@
 
   let { data } = $props();
 
-  const v = $derived(data.stats.vision);
+  const v = $derived(data.stats?.vision);
   const dateLabel = $derived(
     new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(data.now),
   );
@@ -19,7 +19,10 @@
         ? 'Ça joue en ligne'
         : 'Calme plat',
   );
-  const shipBlocked = $derived(data.salons.some((s) => s.phones > 0));
+  // Porte de mise en prod : aucune partie ni aucun joueur connecté, soirées et rooms
+  const shipBlocked = $derived(
+    data.live.rooms > 0 || data.salons.some((s) => s.phones > 0 || !['lobby', 'gameover'].includes(s.phase)),
+  );
 
   $effect(() => {
     const id = setInterval(() => {
@@ -47,36 +50,40 @@
     <Inbox todo={data.todo} />
   </div>
 
-  <div class="kpis">
-    <VisionTile
-      label="Soirées réussies"
-      value={v.success.value}
-      previous={v.success.previous}
-      series={v.success.series}
-      note="Parties ZIK Soirée finies à 2 joueurs ou plus · courbe sur 12 semaines"
-      href="/admin/salons"
-    />
-    <VisionTile
-      label="Organisateurs fidèles"
-      value={v.loyal.value}
-      previous={v.loyal.previous}
-      series={v.loyal.series}
-      note="Hôtes avec compte qui relancent une soirée sous 30 jours · 12 semaines"
-      href="/admin/users"
-    />
-    <VisionTile
-      label="Clients payants"
-      value={v.paying.value}
-      extra="{v.paying.passes} Pass 24 h · {v.paying.pro} abonnés Pro"
-      note="Pass 24 h achetés sur la période + abonnements Pro actifs"
-      href="/admin/argent"
-    />
-  </div>
+  {#if data.stats}
+    <div class="kpis">
+      <VisionTile
+        label="Soirées réussies"
+        value={v.success.value}
+        previous={v.success.previous}
+        series={v.success.series}
+        note="Parties ZIK Soirée finies à 2 joueurs ou plus · courbe sur 12 semaines"
+        href="/admin/salons"
+      />
+      <VisionTile
+        label="Organisateurs fidèles"
+        value={v.loyal.value}
+        previous={v.loyal.previous}
+        series={v.loyal.series}
+        note="Hôtes avec compte qui relancent une soirée sous 30 jours · 12 semaines"
+        href="/admin/users"
+      />
+      <VisionTile
+        label="Clients payants"
+        value={v.paying.value}
+        extra="{v.paying.passes} Pass 24 h · {v.paying.pro} abonnés Pro"
+        note="Pass 24 h achetés sur la période + abonnements Pro actifs"
+        href="/admin/argent"
+      />
+    </div>
 
-  <div class="duo">
-    <Funnel funnel={data.stats.funnel} days={data.days} />
-    <PlayHeat heat={data.stats.heat} calm={data.stats.calm} {shipBlocked} services={data.services} now={data.now} />
-  </div>
+    <div class="duo">
+      <Funnel funnel={data.stats.funnel} days={data.days} />
+      <PlayHeat heat={data.stats.heat} calm={data.stats.calm} {shipBlocked} services={data.services} now={data.now} />
+    </div>
+  {:else}
+    <p class="a-card warn">Chiffres indisponibles pour le moment : la base ne répond pas. Le direct ci-dessus reste à jour.</p>
+  {/if}
 </div>
 
 <style>

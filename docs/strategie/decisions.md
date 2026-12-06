@@ -2,6 +2,10 @@
 
 Décisions du board (`/board`) et de Théo, la plus récente en haut. Chaque entrée garde son critère d'arrêt pour qu'on sache quand revenir dessus.
 
+## 06/12/2026 — Admin « régie » : maquette validée
+
+**Décision de Théo** : l'admin de la vague 2 n'avait changé que de menu, il en veut une vraiment refaite. Il valide la direction « régie » (maquette `/mnt/project-files/admin-v3/`, Cockpit, En direct, Réparer, en PC et en 390 px) : soirées en mini-TV, boîte « À toi de jouer », 3 chiffres de la vision en grand avec leur courbe, parcours d'une soirée, heures de jeu et créneau calme pour livrer. Construite par lots, une PR chacun vers develop (1 base visuelle et Cockpit, 2 En direct, 3 Réparer). Pas d'entrée dans `/nouveautes` ni de montée de version pour l'admin. Critère d'arrêt : Théo trouve un écran refait moins pratique que l'ancien.
+
 ## 05/12/2026 — yt-dlp gardé pour les clips
 
 **Décision de Théo** : yt-dlp reste en prod, seulement pour trouver les clips (recherche de la nuit et recherche de l'admin). Le son reste Deezer. Il trouvait encore 16 726 clips en 30 jours au 05/12 ; la note « bloqué à 100 % » était périmée. Le lot 7 (sortie de yt-dlp) est abandonné. Critère d'arrêt : YouTube le bloque pour de bon (plus de clip trouvé pendant une semaine).

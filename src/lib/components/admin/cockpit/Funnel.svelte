@@ -25,7 +25,7 @@
       {@const d = drop(i)}
       <li>
         <span class="l">{s.label}</span>
-        <span class="b"><i style:width="{Math.round((s.n / top) * 100)}%"></i>{#if d !== null && d < 0 && i < 3}<u>{d} %</u>{/if}</span>
+        <span class="b"><i style:width="{Math.round((s.n / top) * 100)}%"></i>{#if d !== null && d < 0 && i === 1}<u>{d} %</u>{/if}</span>
         <span class="v">{s.n}</span>
       </li>
     {/each}
@@ -33,9 +33,9 @@
   <dl>
     <div><dt>Création → 1re musique</dt><dd>{secs(funnel.firstMusicMs)}</dd></div>
     <div><dt>Scan du QR → dans la partie</dt><dd>{secs(funnel.qrJoinMs)}</dd></div>
-    <div><dt>Écrans d'erreur vus</dt><dd>{funnel.errorScreens}</dd></div>
+    <div><dt>Écrans d'erreur (hors pages introuvables)</dt><dd>{funnel.errorScreens}</dd></div>
   </dl>
-  <p class="src">Médianes, mesure anonyme depuis le 4 décembre.</p>
+  <p class="src">Soirées créées et 1re musique : par soirée ; finies et relancées : par partie. Médianes de la mesure anonyme (depuis le 04/12/2026).</p>
 </section>
 
 <style>

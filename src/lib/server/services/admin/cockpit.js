@@ -24,13 +24,15 @@ const FUNNEL = [
   "qr_rejoint",
   "ecran_erreur",
 ];
-export const SERVICES = [
+const SERVICES = [
   ["site", "Site"],
   ["db", "Base"],
   ["realtime", "Temps réel"],
   ["deezer", "Deezer"],
   ["youtube", "YouTube"],
   ["stripe", "Paiements"],
+  ["snapshots", "Sauvegarde des soirées"],
+  ["media", "Titres sans musique"],
 ];
 
 const cache = new Map();
@@ -48,7 +50,8 @@ async function readStats(days, now) {
         .select("host_id, player_count, started_at, ended_at")
         .eq("source", "salon")
         .gte("started_at", since)
-        .order("started_at"),
+        .order("started_at")
+        .order("id"),
     ),
     fetchAllRows(() =>
       sb
@@ -82,13 +85,21 @@ async function readStats(days, now) {
   };
 }
 
-/** Chiffres du Cockpit sur 7 ou 30 jours, gardés 5 minutes en mémoire. */
+/**
+ * Chiffres du Cockpit sur 7 ou 30 jours, gardés 5 minutes en mémoire. Base
+ * injoignable : les derniers chiffres lus, sinon null (le direct reste).
+ */
 export async function cockpitStats(days, now = Date.now()) {
   const hit = cache.get(days);
   if (hit && now - hit.at < CACHE_MS) return hit.stats;
-  const stats = await readStats(days, now);
-  cache.set(days, { at: now, stats });
-  return stats;
+  try {
+    const stats = await readStats(days, now);
+    cache.set(days, { at: now, stats });
+    return stats;
+  } catch (e) {
+    console.error("[cockpit] chiffres illisibles :", e?.message ?? e);
+    return hit?.stats ?? null;
+  }
 }
 
 /** Soirées ouvertes, celles qui appellent un admin d'abord. */
@@ -109,7 +120,7 @@ export function liveSalons() {
       rounds: s.rounds ?? s.maxRounds,
       players: s.players,
       phones: s.phones,
-      calling: !!s.support?.open,
+      calling: !!(s.support?.open && s.support.requestedAt),
     }));
 }
 

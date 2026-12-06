@@ -11,6 +11,12 @@ Ce qui est en cours et ce qui reste à faire, affiché dans le QG (bloc « Chant
 
 Un chantier fini passe en `fait`, puis est retiré à la release suivante.
 
+## Admin « régie » (maquette validée par Théo le 06/12)
+
+- **Statut** : en cours
+- **Équipe** : Technique
+- **Prochaine étape** : lot 1 (base visuelle de toute l'admin et vrai Cockpit) en PR vers develop, puis lot 2 En direct et lot 3 Réparer au nouveau format, contrôle sur le staging en 1440 et 390 px
+
 ## Vague 2 (maquettes validées par Théo le 05/12)
 
 - **Statut** : en cours

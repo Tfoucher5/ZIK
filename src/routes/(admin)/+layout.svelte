@@ -15,6 +15,7 @@
   let ready = $state(false);
   let adminToken = $state('');
   let alerts = $state(null);
+  let alertsFailed = $state(false);
   let authSub = null;
   let searching = $state(false);
   const palette = new Palette();
@@ -36,8 +37,14 @@
 
   async function loadAlerts() {
     if (!adminToken) return;
-    const r = await fetch(`/api/admin/alerts?token=${encodeURIComponent(adminToken)}`);
-    if (r.ok) alerts = await r.json();
+    try {
+      const r = await fetch(`/api/admin/alerts?token=${encodeURIComponent(adminToken)}`);
+      if (!r.ok) throw new Error(String(r.status));
+      alerts = await r.json();
+      alertsFailed = false;
+    } catch {
+      alertsFailed = true;
+    }
   }
 
   onMount(async () => {
@@ -94,7 +101,7 @@
   <title>ZIK Admin</title>
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#050507">
-  {#each ["blocks", "layout"] as f (f)}<link rel="stylesheet" href="/css/admin/{f}.css?v={version}">{/each}
+  {#each ["blocks", "tags", "layout"] as f (f)}<link rel="stylesheet" href="/css/admin/{f}.css?v={version}">{/each}
 </svelte:head>
 
 <Mesure />
@@ -103,7 +110,7 @@
   <p class="adm-wait">Connexion à l'admin…</p>
 {:else if !isLogin}
 <div class="adm-root">
-  <AdminNav {alerts} onSearch={() => (searching = true)} />
+  <AdminNav {alerts} {alertsFailed} onSearch={() => (searching = true)} />
   <CommandPalette {palette} bind:open={searching} />
 
   <main class="adm-main">

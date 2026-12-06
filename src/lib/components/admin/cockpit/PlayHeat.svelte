@@ -12,7 +12,7 @@
     return `${sameDay ? "aujourd'hui" : tomorrow ? 'demain' : fmt(calm.at)} ${calm.from} h – ${calm.to} h`;
   });
   const LEVEL = { ok: 'good', suspect: 'warn', incident: 'bad' };
-  const WORD = { ok: '', suspect: ' perturbé', incident: ' en panne', unknown: ' ?' };
+  const WORD = { ok: ' OK', suspect: ' perturbé', incident: ' en panne', unknown: ' pas encore mesuré' };
 </script>
 
 <section class="a-section" aria-labelledby="heat-h">
@@ -29,7 +29,7 @@
     {#each { length: 24 }, h (h)}<span class="hr">{h % 6 === 0 ? `${h} h` : ''}</span>{/each}
   </div>
   <div class="ship" class:no={shipBlocked}>
-    <b>{shipBlocked ? 'Des joueurs sont connectés : pas de mise en prod maintenant' : 'Personne ne joue : la mise en prod est possible'}</b>
+    <b>{shipBlocked ? 'Des parties sont en cours : pas de mise en prod maintenant' : 'Aucune partie en cours : la mise en prod est possible'}</b>
     {#if when}<span>Prochain créneau calme : {when}</span>{/if}
   </div>
   <ul class="svc" aria-label="Services">

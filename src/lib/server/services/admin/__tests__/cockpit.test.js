@@ -1,6 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-const m = vi.hoisted(() => ({ tables: {}, reads: 0, salons: {}, live: {} }));
+const m = vi.hoisted(() => ({
+  tables: {},
+  reads: 0,
+  fail: false,
+  salons: {},
+  live: {},
+}));
 
 function query(table) {
   const q = {
@@ -11,6 +17,7 @@ function query(table) {
     order: () => q,
     range: async () => {
       m.reads++;
+      if (m.fail) return { data: null, error: new Error("base injoignable") };
       return { data: m.tables[table] ?? [], error: null };
     },
   };
@@ -38,6 +45,7 @@ const iso = (daysAgo) => new Date(NOW - daysAgo * 864e5).toISOString();
 beforeEach(() => {
   resetCockpitCache();
   m.reads = 0;
+  m.fail = false;
   m.tables = {
     games: [
       { host_id: "h", player_count: 4, started_at: iso(1), ended_at: iso(1) },
@@ -76,6 +84,18 @@ describe("cockpitStats", () => {
   });
 });
 
+describe("cockpitStats, base injoignable", () => {
+  it("rend les derniers chiffres lus, sinon null", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    m.fail = true;
+    expect(await cockpitStats(30, NOW)).toBeNull();
+    m.fail = false;
+    const ok = await cockpitStats(7, NOW);
+    m.fail = true;
+    expect(await cockpitStats(7, NOW + 10 * 60_000)).toBe(ok);
+  });
+});
+
 describe("liveSalons", () => {
   it("met d'abord la soirée qui appelle, puis la plus peuplée", () => {
     Object.assign(m.salons, { A: {}, B: {}, C: {}, D: {} });
@@ -83,10 +103,13 @@ describe("liveSalons", () => {
       A: { code: "A", phones: 3, support: null },
       B: { code: "B", phones: 9, support: null },
       C: { code: "C", phones: 1, support: { open: true, requestedAt: 5 } },
+      D: { code: "D", phones: 0, support: { open: true, requestedAt: null } },
     };
     const list = liveSalons();
-    expect(list.map((s) => s.code)).toEqual(["C", "B", "A"]);
+    expect(list.map((s) => s.code)).toEqual(["C", "B", "A", "D"]);
     expect(list[0].calling).toBe(true);
+    // L'admin a écrit le premier : pas un appel
+    expect(list[3].calling).toBe(false);
   });
 });
 

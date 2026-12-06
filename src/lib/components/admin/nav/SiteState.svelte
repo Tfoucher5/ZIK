@@ -1,11 +1,13 @@
 <script>
   /** Verdict du site en un coup d'œil, en tête de la barre latérale. */
-  let { alerts, compact = false } = $props();
+  let { alerts, failed = false, compact = false } = $props();
 
   const live = $derived(alerts?.live);
   const state = $derived(
-    !alerts
-      ? { tone: 'idle', title: 'Chargement…' }
+    failed
+      ? { tone: 'warn', title: 'État injoignable' }
+      : !alerts
+        ? { tone: 'idle', title: 'Chargement…' }
       : live.calls > 0
         ? { tone: 'bad', title: live.calls > 1 ? `${live.calls} soirées appellent` : 'Une soirée appelle' }
         : alerts.todo > 0
@@ -13,13 +15,15 @@
           : { tone: 'good', title: 'Tout roule' },
   );
   const sub = $derived(
-    !live
+    failed
+      ? 'Nouvel essai dans 1 min'
+      : !live
       ? ''
       : live.players > 0
         ? `${live.salons} soirée${live.salons > 1 ? 's' : ''} · ${live.players} joueur${live.players > 1 ? 's' : ''}`
         : 'Personne ne joue',
   );
-  const href = $derived(live?.calls > 0 ? '/admin/appels' : live?.players > 0 ? '/admin/salons' : '/admin');
+  const href = $derived(live?.players > 0 || live?.calls > 0 ? '/admin/salons' : '/admin');
 </script>
 
 <a class="st {state.tone}" class:compact {href}>

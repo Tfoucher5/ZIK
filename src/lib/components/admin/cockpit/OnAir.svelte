@@ -34,7 +34,7 @@
     <ul class="tvs">
       {#each shown as s (s.code)}
         <li>
-          <a class="tv" class:alert={s.calling} href={s.calling ? '/admin/salons' : `/admin/salons#${s.code}`}>
+          <a class="tv" class:alert={s.calling} href="/admin/salons?code={s.code}">
             {#if s.calling}<span class="sos">Appelle</span>{/if}
             <span class="c"><span>{s.code}</span><span>{s.pro ? 'PRO' : 'GRATUIT'}</span></span>
             <span class="t">{s.players} joueur{s.players > 1 ? 's' : ''}</span>

@@ -44,7 +44,9 @@ describe("Admin › Cockpit, rendu", () => {
     const t = texte(base());
     expect(t).toContain("Calme plat");
     expect(t).toContain("Rien ne t'attend");
-    expect(t).toContain("la mise en prod est possible");
+    expect(t).toContain(
+      "Aucune partie en cours : la mise en prod est possible",
+    );
     expect(t).toContain("Prochain créneau calme : demain 9 h – 12 h");
   });
 
@@ -87,5 +89,54 @@ describe("Admin › Cockpit, rendu", () => {
     expect(t).toContain("Appelle");
     expect(t).toContain("1 en attente");
     expect(t).toContain("pas de mise en prod maintenant");
+    expect(t).not.toContain("la mise en prod est possible");
+  });
+
+  it("partie en cours sans téléphone connecté, ou room en ligne : pas de mise en prod", () => {
+    const salon = {
+      code: "B4NM8W",
+      pro: false,
+      phase: "round",
+      round: 2,
+      rounds: 10,
+      players: 6,
+      phones: 0,
+      calling: false,
+    };
+    expect(texte(base({ salons: [salon] }))).toContain(
+      "pas de mise en prod maintenant",
+    );
+    expect(
+      texte(base({ live: { players: 3, salons: 0, rooms: 1, calls: 0 } })),
+    ).toContain("pas de mise en prod maintenant");
+  });
+
+  it("chiffres illisibles : le direct reste, sans planter", () => {
+    const t = texte(base({ stats: null }));
+    expect(t).toContain("Chiffres indisponibles");
+    expect(t).toContain("À toi de jouer");
+  });
+
+  it("une mini-TV ouvre la fiche du salon", () => {
+    const html = render(Page, {
+      props: {
+        data: base({
+          salons: [
+            {
+              code: "K7P2QX",
+              pro: true,
+              phase: "round",
+              round: 3,
+              rounds: 10,
+              players: 40,
+              phones: 38,
+              calling: false,
+            },
+          ],
+          live: { players: 40, salons: 1, rooms: 0, calls: 0 },
+        }),
+      },
+    }).body;
+    expect(html).toContain('href="/admin/salons?code=K7P2QX"');
   });
 });

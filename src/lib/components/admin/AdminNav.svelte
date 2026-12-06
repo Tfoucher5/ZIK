@@ -6,7 +6,7 @@
   import SiteState from './nav/SiteState.svelte';
 
   /** Navigation de l'admin en 9 espaces : barre latérale sur PC, 5 onglets en bas sur mobile. */
-  let { alerts, onSearch } = $props();
+  let { alerts, alertsFailed = false, onSearch } = $props();
 
   const here = $derived(page.url.pathname);
   const current = $derived(placeOf(here)?.space.id ?? (here === '/admin/plus' ? 'chercher' : null));
@@ -28,12 +28,12 @@
 
 <header class="adm-mtop">
   <a href="/" class="adm-logo">ZIK <i></i></a>
-  <SiteState {alerts} compact />
+  <SiteState {alerts} failed={alertsFailed} compact />
 </header>
 
 <nav class="adm-side" aria-label="Espaces de l'admin">
   <a href="/" class="adm-logo">ZIK <i></i> <span>admin</span></a>
-  <SiteState {alerts} />
+  <SiteState {alerts} failed={alertsFailed} />
   <button type="button" class="adm-find" onclick={onSearch}>
     <SpaceIcon name="chercher" />
     <span>Chercher</span>

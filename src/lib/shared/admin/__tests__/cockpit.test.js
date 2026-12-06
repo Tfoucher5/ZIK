@@ -13,7 +13,7 @@ import {
 } from "../cockpit.js";
 
 const DAY = 24 * 3600_000;
-const NOW = Date.parse("2026-12-06T20:00:00Z"); // samedi 21 h à Paris
+const NOW = Date.parse("2026-12-06T20:00:00Z"); // dimanche 21 h à Paris
 const at = (daysAgo, h = 20) =>
   new Date(NOW - daysAgo * DAY + (h - 20) * 3600_000).toISOString();
 const game = (daysAgo, extra = {}) => ({
@@ -51,6 +51,13 @@ describe("loyalHosts", () => {
       game(1, { host_id: null }),
     ];
     expect(loyalHosts(games, NOW - 7 * DAY, NOW)).toBe(1);
+  });
+  it("23 h 30 puis 0 h 15 : une seule soirée, pas un organisateur fidèle", () => {
+    const games = [
+      game(0, { started_at: "2026-12-05T22:30:00Z" }),
+      game(0, { started_at: "2026-12-05T23:15:00Z" }),
+    ];
+    expect(loyalHosts(games, NOW - 7 * DAY, NOW)).toBe(0);
   });
   it("ignore deux parties le même jour et une soirée trop ancienne", () => {
     const games = [
@@ -110,13 +117,15 @@ describe("funnelFromEvents", () => {
       { name: "partie_finie", props: { joueurs: 3 } },
       { name: "partie_finie", props: { joueurs: 1 } },
       { name: "qr_rejoint", props: { ms: 5000 } },
-      { name: "ecran_erreur", props: {} },
+      { name: "ecran_erreur", props: { ecran: "relance_salon" } },
+      { name: "ecran_erreur", props: { ecran: "site", statut: 404 } },
+      { name: "ecran_erreur", props: { ecran: "site", statut: 500 } },
     ];
     const f = funnelFromEvents(ev);
     expect(f.steps.map((s) => s.n)).toEqual([2, 1, 1, 0]);
     expect(f.firstMusicMs).toBe(60000);
     expect(f.qrJoinMs).toBe(5000);
-    expect(f.errorScreens).toBe(1);
+    expect(f.errorScreens).toBe(2);
   });
 });
 

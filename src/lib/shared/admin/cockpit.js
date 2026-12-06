@@ -34,20 +34,33 @@ export function parisParts(ms) {
 /** Partie de soirée réussie : finie à 2 joueurs ou plus. */
 export const isSuccess = (g) => !!g.ended_at && (g.player_count ?? 0) >= 2;
 
-/**
- * Organisateurs fidèles d'une fenêtre : hôtes (avec compte) qui ont joué une
- * soirée dans la fenêtre et une autre, un autre jour, dans les 30 jours avant.
- */
-export function loyalHosts(games, from, to) {
-  const days = new Map();
+// Une soirée court jusqu'à 6 h du matin : 23 h 30 et 0 h 15 sont la même soirée
+const EVENING_SHIFT = 6 * 3600_000;
+const eveningOf = (t) => parisParts(t - EVENING_SHIFT).day;
+
+const hostsCache = new WeakMap();
+
+/** Parties de chaque hôte avec compte, soirée calculée une seule fois. */
+function hostEvenings(games) {
+  if (hostsCache.has(games)) return hostsCache.get(games);
+  const hosts = new Map();
   for (const g of games) {
     if (!g.host_id) continue;
     const t = Date.parse(g.started_at);
-    if (!days.has(g.host_id)) days.set(g.host_id, []);
-    days.get(g.host_id).push({ t, day: parisParts(t).day });
+    if (!hosts.has(g.host_id)) hosts.set(g.host_id, []);
+    hosts.get(g.host_id).push({ t, day: eveningOf(t) });
   }
+  hostsCache.set(games, hosts);
+  return hosts;
+}
+
+/**
+ * Organisateurs fidèles d'une fenêtre : hôtes (avec compte) qui ont joué une
+ * soirée dans la fenêtre et une autre soirée dans les 30 jours avant.
+ */
+export function loyalHosts(games, from, to) {
   let n = 0;
-  for (const list of days.values()) {
+  for (const list of hostEvenings(games).values()) {
     const loyal = list.some(
       (a) =>
         a.t >= from &&
@@ -77,7 +90,7 @@ const successes = (games, from, to) =>
   }).length;
 
 /** 12 semaines glissantes (la plus ancienne d'abord) d'une mesure. */
-export function weekly(games, now, measure) {
+function weekly(games, now, measure) {
   return Array.from({ length: WEEKS }, (_, i) => {
     const to = now - (WEEKS - 1 - i) * WEEK;
     return measure(games, to - WEEK, to);
@@ -137,18 +150,21 @@ export function funnelFromEvents(events) {
       },
       {
         key: "finie",
-        label: "Partie finie à 2 ou plus",
+        label: "Parties finies à 2 ou plus",
         n: finished.filter((e) => (e.props?.joueurs ?? 0) >= 2).length,
       },
       {
         key: "relancee",
-        label: "Partie relancée",
+        label: "Parties relancées",
         n: by("soiree_relancee").length,
       },
     ],
     firstMusicMs: median(by("premiere_musique").map((e) => e.props?.ms)),
     qrJoinMs: median(by("qr_rejoint").map((e) => e.props?.ms)),
-    errorScreens: by("ecran_erreur").length,
+    // Pages introuvables exclues : elles ne disent rien d'une panne
+    errorScreens: by("ecran_erreur").filter(
+      (e) => e.props?.ecran !== "site" || (e.props?.statut ?? 0) >= 500,
+    ).length,
   };
 }
 
