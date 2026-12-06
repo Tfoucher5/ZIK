@@ -6,6 +6,7 @@
 import { salonRooms } from "../state.js";
 import { record } from "./salon/journal.js";
 import { journalRefusal, refusedIn } from "./salon/phases.js";
+import { dispatch } from "./salon/actor.js";
 
 const MAX_STRING = 500;
 
@@ -59,9 +60,16 @@ export function safe(socket, name, schema, fn) {
     };
     const data = validate(schema, args[0]);
     if (data === null) return reply({ ok: false, code: "invalid_payload" });
-    try {
+    const fail = (err) => {
+      console.error(`[socket] ${name}`, err?.stack ?? err);
+      record(salonRooms[socket.salonCode], "erreur", { handler: name });
+      if (!replied) reply({ ok: false, code: "server_error" });
+    };
+    const file = salonRooms[socket.salonCode];
+    const run = () => {
       // Commande de soirée hors de sa phase (salon/phases.js) : refusée comme
-      // son handler l'aurait fait, journalisée si la régie ou la TV l'envoie
+      // son handler l'aurait fait, journalisée si la régie ou la TV l'envoie.
+      // Jugée à son tour dans la file : la phase a pu changer en attendant
       const salon = salonRooms[socket.salonCode];
       const phase = salon ? refusedIn(name, salon) : null;
       if (phase) {
@@ -73,11 +81,19 @@ export function safe(socket, name, schema, fn) {
           });
         return reply(null);
       }
-      await fn(data, reply);
+      return fn(data, reply);
+    };
+    try {
+      // Les commandes d'un salon passent une par une (salon/actor.js)
+      // Dépassée, elle tourne encore : son erreur tardive reste traitée
+      await (file
+        ? dispatch(file, run, (enCours) => {
+            record(file, "lente", { handler: name });
+            enCours.catch(fail);
+          })
+        : run());
     } catch (err) {
-      console.error(`[socket] ${name}`, err?.stack ?? err);
-      record(salonRooms[socket.salonCode], "erreur", { handler: name });
-      if (!replied) reply({ ok: false, code: "server_error" });
+      fail(err);
     }
   });
 }

@@ -106,6 +106,12 @@ const LINES = {
     cat: "erreurs",
     tone: "bad",
   }),
+  lente: (e) => ({
+    who: "Serveur",
+    what: `commande lente : ${GESTES[e.data?.handler] ?? e.data?.handler ?? "?"}, la suivante est passée`,
+    cat: "erreurs",
+    tone: "warn",
+  }),
   journal_sature: (e) => ({
     who: "Serveur",
     what: `journal saturé, ${e.data?.jetes ?? "?"} lignes jetées`,
