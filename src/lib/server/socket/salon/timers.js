@@ -201,6 +201,8 @@ export function nextRound(code, io) {
   const game = salonRooms[code].game;
   clearPause(code, io);
   disarm(game, "break");
+  // Panne de musique : le geste remplace le nouvel essai
+  disarm(game, "outage");
   game._starting = false;
   startNextRound(code, io);
 }

@@ -43,7 +43,7 @@ const { salonRooms, setIO } = await import("../../../state.js");
 const { startNextRound, skipTrack } = await import("../rounds.js");
 const { checkSession, findVideo } = await import("../media.js");
 const { refusedIn } = await import("../phases.js");
-const { startTimer, revealRound } = await import("../timers.js");
+const { startTimer, revealRound, nextRound } = await import("../timers.js");
 const { supportSkip } = await import("../admin.js");
 
 const CODE = "PANNE1";
@@ -170,6 +170,34 @@ describe("panne de recherche vidéo", () => {
 
   // Trouvé par le test de modèle : la manche ratée gardait la phase « round »,
   // un « musique prête » tardif de la TV la lançait sans titre ni numéro
+  it("« Manche suivante » pendant la panne remplace le nouvel essai", async () => {
+    vi.useFakeTimers();
+    const game = salonDeTest();
+    startNextRound(CODE, io);
+    await vi.waitFor(() => expect(game.videoOutage).toBe(true));
+    // Toujours en panne : la régie insiste, aucun titre n'est brûlé
+    for (let i = 0; i < 5; i++) {
+      nextRound(CODE, io);
+      await vi.advanceTimersByTimeAsync(0);
+    }
+    expect(game).toMatchObject({ phase: "lobby", currentRound: 0 });
+    expect(game.sessionPlaylist).toHaveLength(5);
+
+    // YouTube revient : un appui lance la manche 1, le nouvel essai est annulé
+    panne = false;
+    sent.length = 0;
+    nextRound(CODE, io);
+    await vi.advanceTimersByTimeAsync(0);
+    startTimer(CODE, io);
+    expect(game).toMatchObject({ currentRound: 1, timerActive: true });
+    // Le nouvel essai aurait relancé une manche à 10 s, en pleine manche 1
+    await vi.advanceTimersByTimeAsync(20_000);
+    const manches = sent.filter(([ev]) => ev === "salon_round_start");
+    expect(manches.length).toBeGreaterThan(0);
+    expect(new Set(manches.map(([, d]) => d.round))).toEqual(new Set([1]));
+    expect(game.currentRound).toBe(1);
+  });
+
   it("en attente du nouvel essai, rien ne joue ni ne passe la manche ratée", async () => {
     vi.useFakeTimers();
     setIO(io);
@@ -182,7 +210,11 @@ describe("panne de recherche vidéo", () => {
       skipTrack(CODE, io);
       await vi.advanceTimersByTimeAsync(0);
     }
-    expect(game).toMatchObject({ videoOutage: true, phase: "round" });
+    expect(game).toMatchObject({
+      videoOutage: true,
+      phase: "round",
+      currentVideo: null,
+    });
     const avant = JSON.stringify([game.sessionPlaylist, game.played]);
     sent.length = 0;
 

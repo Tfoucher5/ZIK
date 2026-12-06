@@ -5,8 +5,8 @@ import fc from "fast-check";
 // TV, téléphones, temps qui passe, redémarrage du serveur) sur le vrai moteur.
 // Après chaque geste, les règles qui font une soirée réussie doivent tenir.
 // Seuls la base, YouTube et les extraits sont simulés, le hasard du moteur
-// vient de fast-check : un échec donne la plus petite suite qui casse,
-// rejouable avec le seed affiché.
+// vient de fast-check : un échec donne la plus petite suite qui casse, à
+// rejouer en passant le seed et le path affichés à fc.assert.
 vi.mock("../../../config.js", () => {
   const db = new Proxy(function () {}, {
     get: (_, prop) =>
@@ -112,7 +112,12 @@ function regles(etape) {
   expect(undeclared(s), etape).toEqual([]);
   expect(PHASES, etape).toContain(phaseOf(s));
   expect(g.currentRound, etape).toBeLessThanOrEqual(s.settings.maxRounds);
-  expect(g.history.length, etape).toBeLessThanOrEqual(g.currentRound);
+  // Une manche lancée se joue : au plus une d'avance sur l'historique, aucune
+  // entre deux manches ni pendant une panne
+  const avance = g.currentRound - g.history.length;
+  expect(avance, etape).toBeGreaterThanOrEqual(0);
+  const entre = ["summary", "summaryPaused", "outage"].includes(phaseOf(s));
+  expect(avance, etape).toBeLessThanOrEqual(entre ? 0 : 1);
   // Aucun titre joué deux fois ni compté deux fois dans la file
   const titres = [...g.played, ...g.sessionPlaylist];
   expect(new Set(titres).size, etape).toBe(titres.length);
@@ -167,6 +172,7 @@ describe("test de modèle de la soirée", () => {
           const hasard = clock.random;
           clock.random = suite(graine);
           recherche.panne = false;
+          vi.setSystemTime(new Date("2026-12-06T21:00:00Z"));
           const h = (soiree.h = makeIo());
           registerSalon(h.io);
           const ouvert = await createSalonRoom({

@@ -95,6 +95,11 @@ const panne = async () => {
     await vi.advanceTimersByTimeAsync(0);
   }
 };
+// Les vidéos trouvées à l'accueil sont gardées : on les oublie aussi
+const coupeRecherche = () => {
+  recherche.panne = true;
+  salonRooms[code()]?.game.videos?.clear();
+};
 const attend = (s) =>
   geste(`${s} s`, () => vi.advanceTimersByTimeAsync(s * 1000));
 
@@ -105,7 +110,7 @@ export const GESTES = fc.oneof(
     [5, "musique", () => envoie(tv, "salon_music_ready")],
     [1, "vidéo illisible", illisible],
     [1, "panne", panne],
-    [1, "recherche en panne", () => (recherche.panne = true)],
+    [1, "recherche en panne", coupeRecherche],
     [1, "recherche revenue", () => (recherche.panne = false)],
     [1, "révéler", regieFait("salon_reveal")],
     [2, "suivante", regieFait("salon_next_round")],
