@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="860" height="846" viewBox="0 0 860 846" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" role="img" aria-label="Couverture des tests du serveur : 95,3 % des lignes">
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="846" viewBox="0 0 860 846" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" role="img" aria-label="Couverture des tests du serveur : 95,4 % des lignes">
 <style>
 .fond{fill:#ffffff}.titre{fill:#1f2328;font-size:20px;font-weight:700}.titre2{fill:#1f2328;font-size:14px;font-weight:600}
 .valeur{fill:#1f2328;font-size:22px;font-weight:700}.unite{font-size:13px;font-weight:600}.nom{fill:#1f2328;font-size:14px;font-weight:600}
@@ -11,38 +11,38 @@
 <defs><linearGradient id="degrade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a371f7" stop-opacity=".35"/><stop offset="1" stop-color="#a371f7" stop-opacity="0"/></linearGradient></defs>
 <rect width="860" height="846" rx="12" class="fond"/><rect x=".5" y=".5" width="859" height="845" rx="12" class="bord"/>
 <text x="24" y="38" class="titre">Couverture des tests <tspan fill="#ff2bd6">·</tspan> serveur de jeu et services</text>
-<text x="836" y="38" class="petit" text-anchor="end">develop · 6788908 · 06/12 07:30</text>
+<text x="836" y="38" class="petit" text-anchor="end">develop · 412820d · 06/12 08:25</text>
 <g>
 <circle cx="120" cy="140" r="46" class="piste" stroke-width="12" fill="none"/>
 <circle cx="120" cy="140" r="46" stroke="#2ea043" stroke-width="12" fill="none" stroke-linecap="round"
-  stroke-dasharray="275.52898545337774 289.02652413026095" transform="rotate(-90 120 140)"/>
+  stroke-dasharray="275.6156934106168 289.02652413026095" transform="rotate(-90 120 140)"/>
 <polyline points="100.17440858577714,108.75986675642544 90.5295262761552,93.56196409738916" class="trait" stroke-width="3"/>
-<text x="120" y="147" class="valeur" text-anchor="middle">95,3<tspan class="unite"> %</tspan></text>
+<text x="120" y="147" class="valeur" text-anchor="middle">95,4<tspan class="unite"> %</tspan></text>
 <text x="120" y="206" class="nom" text-anchor="middle">Lignes</text>
 <text x="120" y="222" class="petit" text-anchor="middle">seuil 91 %</text>
 </g>
 <g>
 <circle cx="327" cy="140" r="46" class="piste" stroke-width="12" fill="none"/>
 <circle cx="327" cy="140" r="46" stroke="#2ea043" stroke-width="12" fill="none" stroke-linecap="round"
-  stroke-dasharray="272.0606671638146 289.02652413026095" transform="rotate(-90 327 140)"/>
+  stroke-dasharray="272.11847246864073 289.02652413026095" transform="rotate(-90 327 140)"/>
 <polyline points="303.4153123792985,111.49101001729582 291.94168056382205,97.62177164733161" class="trait" stroke-width="3"/>
-<text x="327" y="147" class="valeur" text-anchor="middle">94,1<tspan class="unite"> %</tspan></text>
+<text x="327" y="147" class="valeur" text-anchor="middle">94,2<tspan class="unite"> %</tspan></text>
 <text x="327" y="206" class="nom" text-anchor="middle">Instructions</text>
 <text x="327" y="222" class="petit" text-anchor="middle">seuil 89 %</text>
 </g>
 <g>
 <circle cx="534" cy="140" r="46" class="piste" stroke-width="12" fill="none"/>
 <circle cx="534" cy="140" r="46" stroke="#2ea043" stroke-width="12" fill="none" stroke-linecap="round"
-  stroke-dasharray="269.28601253216414 289.02652413026095" transform="rotate(-90 534 140)"/>
+  stroke-dasharray="269.3438178369902 289.02652413026095" transform="rotate(-90 534 140)"/>
 <polyline points="508.6717570806385,113.02816078540778 496.34990917392213,99.90672549182239" class="trait" stroke-width="3"/>
 <text x="534" y="147" class="valeur" text-anchor="middle">93,2<tspan class="unite"> %</tspan></text>
 <text x="534" y="206" class="nom" text-anchor="middle">Fonctions</text>
 <text x="534" y="222" class="petit" text-anchor="middle">seuil 88 %</text>
-<text x="534" y="238" class="petit" fill="#2ea043" text-anchor="middle">▲ +0,1 pt vs la fusion précédente</text></g>
+</g>
 <g>
 <circle cx="741" cy="140" r="46" class="piste" stroke-width="12" fill="none"/>
 <circle cx="741" cy="140" r="46" stroke="#2ea043" stroke-width="12" fill="none" stroke-linecap="round"
-  stroke-dasharray="255.75957120286793 289.02652413026095" transform="rotate(-90 741 140)"/>
+  stroke-dasharray="255.7306685504549 289.02652413026095" transform="rotate(-90 741 140)"/>
 <polyline points="707.5213990587573,124.24616621209233 691.234512114369,116.58213896392103" class="trait" stroke-width="3"/>
 <text x="741" y="147" class="valeur" text-anchor="middle">88,5<tspan class="unite"> %</tspan></text>
 <text x="741" y="206" class="nom" text-anchor="middle">Branches</text>
@@ -59,9 +59,9 @@
 <text x="836" y="318" class="petit" text-anchor="end">790 / 955 lignes</text>
 <text x="24" y="343" class="zone">socket (racine)</text>
 <rect x="190" y="332" width="470" height="14" rx="7" class="piste-plein"/>
-<rect x="190" y="332" width="391.1612903225806" height="14" rx="7" fill="#2ea043"/>
-<text x="674" y="344" class="chiffre">83,2 %</text>
-<text x="836" y="344" class="petit" text-anchor="end">129 / 155 lignes</text>
+<rect x="190" y="332" width="391.66666666666663" height="14" rx="7" fill="#2ea043"/>
+<text x="674" y="344" class="chiffre">83,3 %</text>
+<text x="836" y="344" class="petit" text-anchor="end">130 / 156 lignes</text>
 <text x="24" y="369" class="zone">services/journal</text>
 <rect x="190" y="358" width="470" height="14" rx="7" class="piste-plein"/>
 <rect x="190" y="358" width="449.9145299145299" height="14" rx="7" fill="#2ea043"/>
@@ -84,9 +84,9 @@
 <text x="836" y="448" class="petit" text-anchor="end">701 / 715 lignes</text>
 <text x="24" y="473" class="zone">socket/salon</text>
 <rect x="190" y="462" width="470" height="14" rx="7" class="piste-plein"/>
-<rect x="190" y="462" width="461.602732527588" height="14" rx="7" fill="#2ea043"/>
-<text x="674" y="474" class="chiffre">98,2 %</text>
-<text x="836" y="474" class="petit" text-anchor="end">1869 / 1903 lignes</text>
+<rect x="190" y="462" width="461.9092331768388" height="14" rx="7" fill="#2ea043"/>
+<text x="674" y="474" class="chiffre">98,3 %</text>
+<text x="836" y="474" class="petit" text-anchor="end">1884 / 1917 lignes</text>
 <text x="24" y="499" class="zone">services/admin</text>
 <rect x="190" y="488" width="470" height="14" rx="7" class="piste-plein"/>
 <rect x="190" y="488" width="468.76963350785337" height="14" rx="7" fill="#2ea043"/>
@@ -115,9 +115,9 @@
 <text x="24" y="660" class="titre2">Évolution des lignes couvertes sur develop</text><line x1="60" x2="830" y1="796" y2="796" class="grille"/><text x="52" y="800" class="petit" text-anchor="end">80 %</text><line x1="60" x2="830" y1="736" y2="736" class="grille"/><text x="52" y="740" class="petit" text-anchor="end">90 %</text><line x1="60" x2="830" y1="676" y2="676" class="grille"/><text x="52" y="680" class="petit" text-anchor="end">100 %</text>
 <line x1="60" x2="830" y1="730" y2="730" stroke="#e5534b" stroke-dasharray="6 4" stroke-width="1.5"/>
 <text x="830" y="724" class="petit" fill="#e5534b" text-anchor="end">seuil 91 %</text>
-<polygon points="60,796 60,710.5 79.74358974358975,710.5 99.48717948717949,710.4399999999999 119.23076923076923,710.4399999999999 138.97435897435898,710.4399999999999 158.71794871794873,709.84 178.46153846153845,709.48 198.2051282051282,709.48 217.94871794871796,709.48 237.69230769230768,709.48 257.43589743589746,709.48 277.1794871794872,709.48 296.9230769230769,709.36 316.6666666666667,709.12 336.4102564102564,709 356.15384615384613,708.16 375.8974358974359,708.16 395.64102564102564,708.16 415.38461538461536,707.92 435.12820512820514,707.74 454.87179487179486,707.74 474.61538461538464,707.5600000000001 494.35897435897436,707.14 514.1025641025641,706.5999999999999 533.8461538461538,706.5999999999999 553.5897435897436,706.5999999999999 573.3333333333334,706.0600000000001 593.0769230769231,706.0600000000001 612.8205128205128,706.0600000000001 632.5641025641025,706.0600000000001 652.3076923076923,706 672.0512820512821,706 691.7948717948718,705.88 711.5384615384615,705.52 731.2820512820513,704.5 751.025641025641,704.5 770.7692307692307,704.14 790.5128205128206,704.08 810.2564102564103,704.02 830,704.02 830,796" fill="url(#degrade)"/>
-<polyline points="60,710.5 79.74358974358975,710.5 99.48717948717949,710.4399999999999 119.23076923076923,710.4399999999999 138.97435897435898,710.4399999999999 158.71794871794873,709.84 178.46153846153845,709.48 198.2051282051282,709.48 217.94871794871796,709.48 237.69230769230768,709.48 257.43589743589746,709.48 277.1794871794872,709.48 296.9230769230769,709.36 316.6666666666667,709.12 336.4102564102564,709 356.15384615384613,708.16 375.8974358974359,708.16 395.64102564102564,708.16 415.38461538461536,707.92 435.12820512820514,707.74 454.87179487179486,707.74 474.61538461538464,707.5600000000001 494.35897435897436,707.14 514.1025641025641,706.5999999999999 533.8461538461538,706.5999999999999 553.5897435897436,706.5999999999999 573.3333333333334,706.0600000000001 593.0769230769231,706.0600000000001 612.8205128205128,706.0600000000001 632.5641025641025,706.0600000000001 652.3076923076923,706 672.0512820512821,706 691.7948717948718,705.88 711.5384615384615,705.52 731.2820512820513,704.5 751.025641025641,704.5 770.7692307692307,704.14 790.5128205128206,704.08 810.2564102564103,704.02 830,704.02" fill="none" stroke="#a371f7" stroke-width="2.5" stroke-linejoin="round"/>
-<circle cx="830" cy="704.02" r="5" fill="#a371f7"/>
+<polygon points="60,796 60,710.5 79.74358974358975,710.4399999999999 99.48717948717949,710.4399999999999 119.23076923076923,710.4399999999999 138.97435897435898,709.84 158.71794871794873,709.48 178.46153846153845,709.48 198.2051282051282,709.48 217.94871794871796,709.48 237.69230769230768,709.48 257.43589743589746,709.48 277.1794871794872,709.36 296.9230769230769,709.12 316.6666666666667,709 336.4102564102564,708.16 356.15384615384613,708.16 375.8974358974359,708.16 395.64102564102564,707.92 415.38461538461536,707.74 435.12820512820514,707.74 454.87179487179486,707.5600000000001 474.61538461538464,707.14 494.35897435897436,706.5999999999999 514.1025641025641,706.5999999999999 533.8461538461538,706.5999999999999 553.5897435897436,706.0600000000001 573.3333333333334,706.0600000000001 593.0769230769231,706.0600000000001 612.8205128205128,706.0600000000001 632.5641025641025,706 652.3076923076923,706 672.0512820512821,705.88 691.7948717948718,705.52 711.5384615384615,704.5 731.2820512820513,704.5 751.025641025641,704.14 770.7692307692307,704.08 790.5128205128206,704.02 810.2564102564103,704.02 830,703.84 830,796" fill="url(#degrade)"/>
+<polyline points="60,710.5 79.74358974358975,710.4399999999999 99.48717948717949,710.4399999999999 119.23076923076923,710.4399999999999 138.97435897435898,709.84 158.71794871794873,709.48 178.46153846153845,709.48 198.2051282051282,709.48 217.94871794871796,709.48 237.69230769230768,709.48 257.43589743589746,709.48 277.1794871794872,709.36 296.9230769230769,709.12 316.6666666666667,709 336.4102564102564,708.16 356.15384615384613,708.16 375.8974358974359,708.16 395.64102564102564,707.92 415.38461538461536,707.74 435.12820512820514,707.74 454.87179487179486,707.5600000000001 474.61538461538464,707.14 494.35897435897436,706.5999999999999 514.1025641025641,706.5999999999999 533.8461538461538,706.5999999999999 553.5897435897436,706.0600000000001 573.3333333333334,706.0600000000001 593.0769230769231,706.0600000000001 612.8205128205128,706.0600000000001 632.5641025641025,706 652.3076923076923,706 672.0512820512821,705.88 691.7948717948718,705.52 711.5384615384615,704.5 731.2820512820513,704.5 751.025641025641,704.14 770.7692307692307,704.08 790.5128205128206,704.02 810.2564102564103,704.02 830,703.84" fill="none" stroke="#a371f7" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="830" cy="703.84" r="5" fill="#a371f7"/>
 <text x="60" y="818" class="petit">4 déc.</text>
 <text x="830" y="818" class="petit" text-anchor="end">6 déc.</text>
 </svg>
