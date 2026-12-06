@@ -41,14 +41,17 @@ export function arm(game, type, ms, fn) {
   };
   const handle = setTimeout(() => {
     const salon = Object.values(salonRooms).find((s) => s.game === game);
-    if (!salon) return ring();
-    const tour = dispatch(salon, ring);
-    // En attente dans la file, une erreur n'a plus le setTimeout pour remonter
-    if (tour instanceof Promise)
-      tour.catch((err) => {
-        console.error(`[minuteur] ${type}`, err?.stack ?? err);
-        record(salon, "erreur", { handler: `minuteur ${type}` });
-      });
+    // Une erreur reste dans le journal du salon, sans faire tomber le process
+    const fail = (err) => {
+      console.error(`[minuteur] ${type}`, err?.stack ?? err);
+      if (salon) record(salon, "erreur", { handler: `minuteur ${type}` });
+    };
+    try {
+      const tour = salon ? dispatch(salon, ring) : ring();
+      if (tour instanceof Promise) tour.catch(fail);
+    } catch (err) {
+      fail(err);
+    }
   }, ms);
   (game._alarms ??= {})[type] = handle;
   game.timers = [...(game.timers ?? []), { type, dueAt: now() + ms }];

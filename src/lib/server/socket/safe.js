@@ -6,7 +6,7 @@
 import { salonRooms } from "../state.js";
 import { record } from "./salon/journal.js";
 import { journalRefusal, refusedIn } from "./salon/phases.js";
-import { dispatch, HORS_FILE } from "./salon/actor.js";
+import { dispatch, enFile } from "./salon/actor.js";
 
 const MAX_STRING = 500;
 
@@ -65,7 +65,7 @@ export function safe(socket, name, schema, fn) {
       record(salonRooms[socket.salonCode], "erreur", { handler: name });
       if (!replied) reply({ ok: false, code: "server_error" });
     };
-    const file = HORS_FILE.has(name) ? null : salonRooms[socket.salonCode];
+    const file = enFile(name) ? salonRooms[socket.salonCode] : null;
     const run = () => {
       // Commande de soirée hors de sa phase (salon/phases.js) : refusée comme
       // son handler l'aurait fait, journalisée si la régie ou la TV l'envoie.

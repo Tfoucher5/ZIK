@@ -133,6 +133,20 @@ describe("minuteurs et file du salon (actor.js)", () => {
     expect(fn).not.toHaveBeenCalled();
   });
 
+  it("erreur d'un minuteur, file vide : journalisée, le process ne tombe pas", () => {
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    salonRooms.MIN234 = { code: "MIN234", game };
+    arm(game, "break", 1000, () => {
+      throw new Error("boom");
+    });
+    expect(() => vi.advanceTimersByTime(1000)).not.toThrow();
+    expect(errors.mock.calls[0][0]).toBe("[minuteur] break");
+    expect(salonJournal.queue.at(-1)).toMatchObject({
+      type: "erreur",
+      data: { handler: "minuteur break" },
+    });
+  });
+
   it("erreur d'un minuteur passé par la file : journalisée, la file continue", async () => {
     const errors = vi.spyOn(console, "error").mockImplementation(() => {});
     const libere = enFile();
