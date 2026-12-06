@@ -5,6 +5,7 @@
   import VideoFixer from '#lib/components/admin/VideoFixer.svelte';
   import TrackAudioDebugger from '#lib/components/admin/audio/TrackAudioDebugger.svelte';
   import { ago } from '#lib/shared/admin/stats-utils.js';
+  import { issueTally, hiddenText } from '#lib/shared/admin/issueTally.js';
 
   const adminCtx = getContext('adminToken');
   const alertsCtx = getContext('adminAlerts');
@@ -20,6 +21,7 @@
   let view = $state('open');
   let kind = $state('all');
   let issues = $state(null);
+  let totals = $state(null);
   let err = $state('');
   let current = $state(null);
   let sheetOpen = $state(false);
@@ -30,9 +32,8 @@
   let title = $state('');
   let metaMsg = $state('');
 
-  const counts = $derived(
-    (issues ?? []).reduce((c, i) => ({ ...c, [i.kind]: (c[i.kind] ?? 0) + 1 }), {}),
-  );
+  const tally = $derived(issueTally(issues, totals, kind));
+  const counts = $derived(tally.counts);
   const shown = $derived((issues ?? []).filter((i) => kind === 'all' || i.kind === kind));
 
   async function load() {
@@ -40,8 +41,9 @@
     err = '';
     const r = await fetch(`/api/admin/issues?status=${view}&token=${encodeURIComponent(token)}`);
     const d = await r.json();
-    if (!r.ok) { err = d.error || 'Chargement impossible.'; issues = []; return; }
+    if (!r.ok) { err = d.error || 'Chargement impossible.'; issues = []; totals = null; return; }
     issues = d.issues;
+    totals = d.counts ?? null;
   }
 
   $effect(() => { view; load(); });
@@ -101,7 +103,7 @@
 
   <div class="a-stack">
     <div class="a-chips" role="group" aria-label="Type de problème">
-      <button class="a-chip" aria-pressed={kind === 'all'} onclick={() => (kind = 'all')}>Tout<b>{issues?.length ?? ''}</b></button>
+      <button class="a-chip" aria-pressed={kind === 'all'} onclick={() => (kind = 'all')}>Tout{#if issues}<b>{counts.all}</b>{/if}</button>
       {#each Object.entries(KINDS) as [k, v] (k)}
         <button class="a-chip" aria-pressed={kind === k} onclick={() => (kind = k)}>{v.label}{#if counts[k]}<b>{counts[k]}</b>{/if}</button>
       {/each}
@@ -115,6 +117,8 @@
       <p class="a-card bad">{err}</p>
     {:else if !issues}
       <p class="a-empty">Chargement…</p>
+    {:else if !shown.length && tally.hidden}
+      <p class="a-empty">{hiddenText(tally.hidden)}</p>
     {:else if !shown.length}
       <p class="a-empty">{view === 'open' ? 'Rien à réparer. Tout tourne.' : 'Aucun problème réglé récemment.'}</p>
     {:else}
@@ -143,6 +147,7 @@
           </li>
         {/each}
       </ul>
+      {#if tally.hidden}<p class="a-empty">{hiddenText(tally.hidden)}</p>{/if}
     {/if}
   </div>
 </div>

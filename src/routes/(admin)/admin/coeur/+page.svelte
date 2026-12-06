@@ -43,8 +43,6 @@
       </div>
     {:else if data.gone}
       <p class="a-card a-empty">Le salon {data.gone} n'est plus ouvert. Son journal reste dans Appels s'il a appelé un admin.</p>
-    {:else}
-      <p class="a-card a-empty">Aucun salon ouvert pour l'instant.</p>
     {/if}
   </div>
 </div>
