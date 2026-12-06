@@ -29,8 +29,8 @@ describe("IssueRow", () => {
     const t = text(html);
     expect(t).toContain("Coupé");
     expect(t).toContain("GP Explorer");
-    expect(t).toContain("Vidéo salon");
-    expect(t).toContain("Hôte de salon · salon K7P2QX");
+    expect(t).toContain("Vidéo de soirée");
+    expect(t).toContain("Hôte de soirée · salon K7P2QX");
     expect(t).toContain("« Vidéo illisible »");
     expect(t).toContain("×5");
     expect(html).toMatch(/class="row[^"]*hot/);
@@ -40,6 +40,15 @@ describe("IssueRow", () => {
     const html = rendu({ issue: issue({ count: 1, note: null, context: {} }) });
     expect(text(html)).not.toContain("×");
     expect(html).not.toMatch(/class="row[^"]*hot/);
+  });
+
+  it("pochette quand le titre en a une", () => {
+    const html = rendu({
+      issue: issue({
+        track: { ...issue().track, cover_url: "https://x/c.jpg" },
+      }),
+    });
+    expect(html).toContain('src="https://x/c.jpg"');
   });
 
   it("réglés : état à la place du nombre", () => {

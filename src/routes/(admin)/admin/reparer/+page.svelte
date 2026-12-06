@@ -6,7 +6,7 @@
   import TrackAudioDebugger from '#lib/components/admin/audio/TrackAudioDebugger.svelte';
   import IssueRow from '#lib/components/admin/reparer/IssueRow.svelte';
   import { ago } from '#lib/shared/admin/stats-utils.js';
-  import { issueTally, hiddenText, issuesTitle, issueWhere, ISSUE_KINDS as KINDS, ISSUE_SOURCES as SOURCES } from '#lib/shared/admin/issueTally.js';
+  import { issueTally, hiddenText, issuesHeader, issueWhere, ISSUE_KINDS as KINDS, ISSUE_SOURCES as SOURCES } from '#lib/shared/admin/issueTally.js';
 
   const adminCtx = getContext('adminToken');
   const alertsCtx = getContext('adminAlerts');
@@ -16,6 +16,8 @@
   let kind = $state('all');
   let issues = $state(null);
   let totals = $state(null);
+  let loadedView = $state(null);
+  let seq = 0;
   let err = $state('');
   let current = $state(null);
   let sheetOpen = $state(false);
@@ -29,18 +31,35 @@
   const tally = $derived(issueTally(issues, totals, kind));
   const counts = $derived(tally.counts);
   const shown = $derived((issues ?? []).filter((i) => kind === 'all' || i.kind === kind));
+  const head = $derived(issuesHeader({ view, loaded: !!issues && loadedView === view, err, totals }));
 
+  // Une réponse d'une vue quittée entre-temps est ignorée
   async function load() {
     if (!token) return;
+    const turn = ++seq;
+    const want = view;
     err = '';
-    const r = await fetch(`/api/admin/issues?status=${view}&token=${encodeURIComponent(token)}`);
-    const d = await r.json();
+    let r, d;
+    try {
+      r = await fetch(`/api/admin/issues?status=${want}&token=${encodeURIComponent(token)}`);
+      d = await r.json();
+    } catch {
+      r = { ok: false };
+      d = {};
+    }
+    if (turn !== seq) return;
+    loadedView = want;
     if (!r.ok) { err = d.error || 'Chargement impossible.'; issues = []; totals = null; return; }
     issues = d.issues;
     totals = d.counts ?? null;
   }
 
-  $effect(() => { view; load(); });
+  $effect(() => {
+    view;
+    issues = null;
+    totals = null;
+    load();
+  });
 
   function open(issue) {
     current = issue;
@@ -83,7 +102,7 @@
 </script>
 
 <div class="adm-page">
-  <PageHeader title={issuesTitle(view, issues ? counts.all : null)}>
+  <PageHeader title={head.title}>
     <div class="a-seg" role="group" aria-label="État">
       <button type="button" aria-pressed={view === 'open'} onclick={() => (view = 'open')}>À faire</button>
       <button type="button" aria-pressed={view === 'done'} onclick={() => (view = 'done')}>Réglés</button>
@@ -98,15 +117,15 @@
       {/each}
     </div>
 
-    {#if view === 'open' && counts.video}
+    {#if head.chain}
       <a class="chain" href="/admin/reparer/videos">
-        <span><b>{counts.video} vidéo{counts.video > 1 ? 's' : ''} de soirée</b> à réparer à la chaîne, une à la fois.</span>
+        <span><b>{head.chain}</b> à réparer à la chaîne, une à la fois.</span>
         <span class="a-btn primary">Lancer</span>
       </a>
     {/if}
 
     {#if err}
-      <p class="a-card bad">{err}</p>
+      <p class="a-card bad">{err} <button class="a-btn" type="button" onclick={() => load()}>Réessayer</button></p>
     {:else if !issues}
       <p class="a-empty">Chargement…</p>
     {:else if !shown.length && tally.hidden}
@@ -187,6 +206,7 @@
       linear-gradient(170deg, color-mix(in srgb, var(--a-accent) 55%, transparent), rgba(255, 255, 255, 0.04)) border-box;
     color: var(--a-fg);
   }
+  .chain:hover, .chain:focus-visible { background: linear-gradient(90deg, color-mix(in srgb, var(--a-accent) 24%, transparent), var(--a-surface)) padding-box, linear-gradient(170deg, var(--a-accent), rgba(255, 255, 255, 0.06)) border-box; }
   .chain b { font-family: var(--a-display); font-size: 1.3rem; font-weight: 800; text-transform: uppercase; }
   .list { display: grid; gap: 10px; list-style: none; }
   @media (min-width: 1100px) { .list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

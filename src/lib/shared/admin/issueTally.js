@@ -28,7 +28,7 @@ export const hiddenText = (n) =>
 
 export const ISSUE_KINDS = {
   video: {
-    label: "Vidéo salon",
+    label: "Vidéo de soirée",
     hint: "Mauvaise vidéo ou mauvais départ en soirée",
   },
   audio: { label: "Audio room", hint: "Pas de son ou mauvais extrait en room" },
@@ -40,7 +40,7 @@ export const ISSUE_KINDS = {
 
 export const ISSUE_SOURCES = {
   auto: "Détecté",
-  host: "Hôte de salon",
+  host: "Hôte de soirée",
   player: "Joueur",
 };
 
@@ -49,6 +49,25 @@ export function issueWhere(ctx) {
   if (ctx?.salon) return `salon ${ctx.salon}`;
   if (ctx?.room) return "room";
   return "";
+}
+
+/**
+ * En-tête de la page : titre et carte « à la chaîne ». Neutre tant que la
+ * liste de la vue choisie n'est pas là, ou si le chargement ou le comptage
+ * a raté (la liste s'arrête à 200, elle ne fait pas un total).
+ * @param {{ view: "open" | "done", loaded: boolean, err: string, totals: Record<string, number> | null }} s
+ */
+export function issuesHeader({ view, loaded, err, totals }) {
+  if (!loaded || err) return { title: "Signalements", chain: "" };
+  if (view === "done") return { title: issuesTitle("done", 0), chain: "" };
+  if (!totals) return { title: "Signalements", chain: "" };
+  const v = totals.video ?? 0;
+  return {
+    title: issuesTitle("open", totals.all ?? 0),
+    chain: v
+      ? `${v.toLocaleString("fr-FR")} vidéo${v > 1 ? "s" : ""} de soirée`
+      : "",
+  };
 }
 
 /**

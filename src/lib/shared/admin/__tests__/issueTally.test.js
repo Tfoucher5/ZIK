@@ -3,6 +3,7 @@ import {
   issueTally,
   hiddenText,
   issuesTitle,
+  issuesHeader,
   issueWhere,
   ISSUE_KINDS,
   ISSUE_SOURCES,
@@ -64,6 +65,38 @@ describe("textes de Réparer › Signalements", () => {
 
   it("chaque type a son libellé, chaque source le sien", () => {
     expect(Object.keys(ISSUE_KINDS)).toEqual(["video", "audio", "answer"]);
-    expect(ISSUE_SOURCES.host).toBe("Hôte de salon");
+    expect(ISSUE_SOURCES.host).toBe("Hôte de soirée");
+  });
+});
+
+describe("en-tête de Réparer › Signalements", () => {
+  const totals = { all: 421, video: 300, audio: 80, answer: 41 };
+  const base = { view: "open", loaded: true, err: "", totals };
+
+  it("liste chargée : total et vidéos à la chaîne", () => {
+    expect(issuesHeader(base)).toEqual({
+      title: "421 problèmes à régler",
+      chain: "300 vidéos de soirée",
+    });
+    expect(issuesHeader({ ...base, totals: { all: 1, video: 1 } }).chain).toBe(
+      "1 vidéo de soirée",
+    );
+    expect(issuesHeader({ ...base, totals: { all: 2, audio: 2 } }).chain).toBe(
+      "",
+    );
+  });
+
+  it("titre neutre : chargement, vue qui change, erreur, comptage raté", () => {
+    const neutre = { title: "Signalements", chain: "" };
+    expect(issuesHeader({ ...base, loaded: false })).toEqual(neutre);
+    expect(issuesHeader({ ...base, err: "boom" })).toEqual(neutre);
+    expect(issuesHeader({ ...base, totals: null })).toEqual(neutre);
+  });
+
+  it("réglés : pas de chiffre, pas de carte", () => {
+    expect(issuesHeader({ ...base, view: "done" })).toEqual({
+      title: "Réglés récemment",
+      chain: "",
+    });
   });
 });

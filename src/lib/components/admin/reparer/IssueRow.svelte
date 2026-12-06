@@ -60,7 +60,7 @@
   .sub { overflow: hidden; color: var(--a-muted); font-size: 0.9rem; text-overflow: ellipsis; white-space: nowrap; }
   .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--a-dim); font-size: 0.8rem; }
   .kind { padding: 1px 8px; border: 1px solid var(--a-line2); border-radius: 99px; color: var(--a-fg); font-weight: 600; }
-  .k-video { border-color: color-mix(in srgb, var(--a-accent) 50%, transparent); }
+  .k-video { border-color: color-mix(in srgb, var(--a-violet) 60%, transparent); }
   .k-audio { border-color: color-mix(in srgb, var(--a-cyan) 50%, transparent); }
   .k-answer { border-color: color-mix(in srgb, var(--a-warn) 50%, transparent); }
   .note { color: var(--a-muted); font-size: 0.88rem; font-style: italic; overflow-wrap: anywhere; }
