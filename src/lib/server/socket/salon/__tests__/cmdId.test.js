@@ -184,20 +184,23 @@ describe("commandes de soirée idempotentes (cmdId)", () => {
     expect(julie().score).toBe(10 + PAR_EMETTEUR + 2);
   });
 
-  it("un réglage avec cmdId est traité comme sans : le cmdId n'atteint pas le handler", async () => {
-    const salon = salonRooms[CODE];
-    salon.pro = false;
-    manche(salon.game);
-    h.emissions.length = 0;
-    await envoie(sockets.admin, "salon_update_settings", {
-      buzzSound: false,
-      cmdId: ID,
-    });
-    expect(salon.settings.buzzSound).toBe(false);
-    expect(salon.settings).not.toHaveProperty("cmdId");
-    expect(h.emissions.map((e) => e.event)).toContain("salon_settings");
-    expect(sockets.admin.recus).not.toContain("salon_pro_required");
-  });
+  it.each([ID, 42, "court"])(
+    "un réglage avec cmdId %s est traité comme sans : le cmdId n'atteint pas le handler",
+    async (cmdId) => {
+      const salon = salonRooms[CODE];
+      salon.pro = false;
+      manche(salon.game);
+      h.emissions.length = 0;
+      await envoie(sockets.admin, "salon_update_settings", {
+        buzzSound: false,
+        cmdId,
+      });
+      expect(salon.settings.buzzSound).toBe(false);
+      expect(salon.settings).not.toHaveProperty("cmdId");
+      expect(h.emissions.map((e) => e.event)).toContain("salon_settings");
+      expect(sockets.admin.recus).not.toContain("salon_pro_required");
+    },
+  );
 
   it("renvoi pendant une première commande dépassée (plus de LENTE_MS) : la vraie réponse, à sa fin", async () => {
     vi.useFakeTimers();
