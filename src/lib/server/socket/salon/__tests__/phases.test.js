@@ -27,7 +27,7 @@ vi.mock("../phases.js", async (original) => {
   const vrai = await original();
   return {
     ...vrai,
-    allowedNow: (name, salon) => !table.on || vrai.allowedNow(name, salon),
+    refusedIn: (name, salon) => (table.on ? vrai.refusedIn(name, salon) : null),
   };
 });
 const journal = vi.hoisted(() => vi.fn());
@@ -120,12 +120,12 @@ const MOMENTS = [
   ],
   ["outage", "panne à la première manche", (g) => (g.videoOutage = true)],
   [
-    "outage",
+    "media",
     "panne pendant la musique attendue",
     (g) => manche(g, { timerActive: false, videoOutage: true }),
   ],
   [
-    "outage",
+    "summaryPaused",
     "panne en pause",
     (g) => manche(g, { ...resume, ...pause, held: true, videoOutage: true }),
   ],
@@ -177,26 +177,63 @@ describe("table des phases", () => {
     }
   });
 
-  const refusees = MOMENTS.flatMap(([phase, moment, poser]) =>
-    Object.entries(ALLOWED)
-      .filter(([, phases]) => !phases.includes(phase))
-      .map(([cmd]) => ({ cmd, phase, moment, poser })),
+  // Tous les états croisés : chaque phase de départ, chaque drapeau que les
+  // gardes regardent. Pour chaque commande, chaque état où la table la refuse
+  // est joué sans la table : le handler ne faisait déjà rien
+  const DRAPEAUX = [
+    "paused",
+    "timerActive",
+    "held",
+    "_starting",
+    "videoOutage",
+  ];
+  const etats = ["lobby", "round", "summary", "gameover"].flatMap((base) =>
+    Array.from({ length: 2 ** (DRAPEAUX.length + 3) }, (_, n) => {
+      const bit = (i) => Boolean(n & (1 << i));
+      const flags = Object.fromEntries(DRAPEAUX.map((d, i) => [d, bit(i)]));
+      return {
+        base,
+        ...flags,
+        resolving: bit(DRAPEAUX.length),
+        buzzer: bit(DRAPEAUX.length + 1),
+        intermission: bit(DRAPEAUX.length + 2),
+      };
+    }),
   );
+  const poseEtat = (e) => (g, salon) => {
+    if (e.buzzer) salon.settings.answerMode = "buzzer";
+    if (e.intermission) salon.intermission = { until: null };
+    const { base, resolving, buzzer, intermission, ...flags } = e;
+    manche(g, {
+      ...flags,
+      phase: base,
+      gen: 3,
+      _resolving: resolving ? { gen: 3 } : null,
+      buzzer: buzzer ? { username: "Julie", at: 1 } : null,
+      ...(e.paused && { pausedAt: Date.now() }),
+    });
+  };
 
-  // Sans la table, le handler ne fait déjà rien : la table ne change rien
-  // pour les soirées, elle refuse seulement plus tôt
-  it.each(refusees)(
-    "$phase ($moment) : $cmd ne faisait déjà rien",
-    async (c) => {
+  it.each(Object.keys(ALLOWED))(
+    "%s ne faisait déjà rien dans chaque état refusé",
+    async (cmd) => {
       table.on = false;
-      pose(c.poser);
-      await vi.advanceTimersByTimeAsync(10_000);
-      const r = await joue(c.cmd);
-      expect(r.bouge).toBe(false);
-      expect(r.emis).toEqual([]);
-      expect(r.recus).toEqual([]);
-      expect(r.acks.filter((a) => a != null && a.ok !== false)).toEqual([]);
+      const agit = [];
+      for (const e of etats) {
+        fermeSalonPro();
+        ({ h, sockets } = await ouvreSalonPro());
+        const salon = pose(poseEtat(e));
+        const phase = phaseOf(salon);
+        if (ALLOWED[cmd].includes(phase)) continue;
+        await vi.advanceTimersByTimeAsync(10_000);
+        const r = await joue(cmd);
+        const ack = r.acks.some((a) => a != null && a.ok !== false);
+        if (r.bouge || r.emis.length || r.recus.length || ack)
+          agit.push(`${phase} ${JSON.stringify(e)}`);
+      }
+      expect(agit).toEqual([]);
     },
+    120_000,
   );
 
   it("refus de la régie journalisé, accusé null, handler jamais appelé", async () => {
@@ -207,6 +244,7 @@ describe("table des phases", () => {
     expect(journal).toHaveBeenCalledWith(salonRooms[CODE], "refus", {
       handler: "salon_reveal",
       phase: "summary",
+      role: "screen",
     });
   });
 
@@ -215,6 +253,18 @@ describe("table des phases", () => {
     journal.mockClear();
     const r = await joue("salon_submit_choice");
     expect(r.acks).toEqual(LEGIT.salon_submit_choice.map(() => null));
+    expect(journal).not.toHaveBeenCalledWith(
+      expect.anything(),
+      "refus",
+      expect.anything(),
+    );
+  });
+
+  it("signal automatique de la TV refusé : rien au journal", async () => {
+    await posee((g) => manche(g));
+    journal.mockClear();
+    const r = await joue("salon_music_ready");
+    expect(r.bouge).toBe(false);
     expect(journal).not.toHaveBeenCalledWith(
       expect.anything(),
       "refus",

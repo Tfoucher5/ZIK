@@ -36,18 +36,19 @@ export const PHASES = Object.freeze([
  */
 export function phaseOf(salon) {
   const g = salon.game;
-  // Décompte et recherche gardent la phase d'où ils partent (accueil, réponse
-  // affichée ou podium pour une revanche)
+  if (g.phase === "round") {
+    if (g.paused) return g.buzzer ? "buzz" : "paused";
+    return g.timerActive ? "round" : "media";
+  }
+  if (g.phase === "summary" && g.paused) return "summaryPaused";
+  // Décompte, recherche et panne gardent la phase d'où ils partent (accueil,
+  // réponse affichée ou podium pour une revanche)
   if (g._starting) return "starting";
   if (g._resolving && g._resolving.gen === g.gen) return "resolving";
   if (g.phase === "gameover") return "gameover";
   if (g.videoOutage) return "outage";
   if (g.phase === "lobby") return salon.intermission ? "intermission" : "lobby";
-  if (g.phase === "round") {
-    if (g.paused) return g.buzzer ? "buzz" : "paused";
-    return g.timerActive ? "round" : "media";
-  }
-  return g.paused ? "summaryPaused" : "summary";
+  return "summary";
 }
 
 /** @type {Phase[]} */
@@ -74,8 +75,8 @@ const IDLE = [
 /** @type {Partial<Record<string, readonly Phase[]>>} */
 export const ALLOWED = Object.freeze({
   salon_start: ["lobby", "intermission", "resolving", "outage"],
-  salon_music_ready: ["media", "starting", "resolving", "outage"],
-  salon_video_failed: ["media", "starting", "resolving", "outage"],
+  salon_music_ready: ["media"],
+  salon_video_failed: ["media", "paused", "buzz"],
   salon_submit_guess: ["round"],
   salon_submit_choice: ["round"],
   salon_buzz: ["round"],
@@ -83,7 +84,6 @@ export const ALLOWED = Object.freeze({
   salon_reveal: [...LIVE, "starting", "resolving", "outage"],
   salon_next_round: [...BETWEEN, "starting"],
   salon_pause: ["media", "round", "summary", "starting", "resolving", "outage"],
-  salon_resume: ["paused", "buzz", "summaryPaused", "outage"],
   salon_end_game: [...LIVE, ...BETWEEN, "starting"],
   salon_restart: [...BETWEEN, "gameover"],
   salon_encore: ["gameover"],
@@ -93,12 +93,22 @@ export const ALLOWED = Object.freeze({
 });
 
 /**
+ * La phase qui refuse la commande, ou null si elle peut agir
  * @param {string} name commande du contrat
  * @param {import("./shape.js").Salon} salon
+ * @returns {Phase | null}
  */
-export const allowedNow = (name, salon) =>
-  ALLOWED[name]?.includes(phaseOf(salon)) ?? true;
+export function refusedIn(name, salon) {
+  if (!ALLOWED[name]) return null;
+  const phase = phaseOf(salon);
+  return ALLOWED[name].includes(phase) ? null : phase;
+}
 
-// Seules les commandes de la régie et de la TV sont journalisées quand elles
-// sont refusées : une réponse arrivée après la fin du chrono est banale
-export const journalRefusal = (name) => ROLES[name] === "admin";
+// Signaux que la TV envoie seule (lecteur relancé après une pause, un buzz,
+// une remise en tampon) : leur refus est banal, comme une réponse arrivée
+// après la fin du chrono
+const AUTO = ["salon_music_ready", "salon_video_failed"];
+
+// Seuls les gestes de la régie et de la TV refusés vont au journal
+export const journalRefusal = (name) =>
+  ROLES[name] === "admin" && !AUTO.includes(name);

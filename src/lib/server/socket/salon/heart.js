@@ -2,6 +2,7 @@
 import { salonRooms, salonJournal, healthProbes } from "../../state.js";
 import { salonLiveState } from "./admin.js";
 import { now as nowMs } from "./clock.js";
+import { phaseOf } from "./phases.js";
 
 // /admin/coeur : ce qui se passe dans un salon, là, maintenant. Lecture seule,
 // jamais le titre ni la réponse en cours (la page peut circuler en capture).
@@ -11,11 +12,21 @@ export const codeOf = (v) => {
   return /^[A-Z0-9]{4,8}$/.test(c) ? c : null;
 };
 
-function step(g) {
-  if (g.phase === "lobby" && g._starting) return "starting";
-  if (g.phase !== "round") return g.phase;
-  return g.timerActive || g.paused ? "round" : "media";
-}
+// Les 6 étapes de la frise de /admin/coeur, depuis la table des phases
+const STEP = {
+  lobby: "lobby",
+  intermission: "lobby",
+  starting: "starting",
+  resolving: "media",
+  media: "media",
+  outage: "media",
+  round: "round",
+  paused: "round",
+  buzz: "round",
+  summary: "summary",
+  summaryPaused: "summary",
+  gameover: "gameover",
+};
 
 const LABELS = {
   musicReady: "Filet du chrono",
@@ -88,7 +99,7 @@ export function salonHeart(code, now = nowMs()) {
     code,
     pro: live.pro,
     phase: live.phase,
-    step: step(salon.game),
+    step: STEP[phaseOf(salon)],
     paused: live.paused,
     outage: live.outage,
     round: live.round,

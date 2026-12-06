@@ -10,6 +10,33 @@ export const FEED_FILTERS = [
   ["erreurs", "erreurs"],
 ];
 
+// Gestes de la régie que la table des phases peut refuser (socket/salon/phases.js)
+const GESTES = {
+  salon_start: "lancer",
+  salon_reveal: "révéler",
+  salon_buzz_judge: "juger le buzz",
+  salon_next_round: "manche suivante",
+  salon_pause: "pause",
+  salon_end_game: "finir la partie",
+  salon_restart: "revanche",
+  salon_intermission: "entracte",
+  salon_finale: "finale",
+};
+const PHASES = {
+  lobby: "à l'accueil",
+  intermission: "pendant l'entracte",
+  starting: "pendant le décompte",
+  resolving: "pendant la recherche du titre",
+  media: "avant la musique",
+  round: "pendant la manche",
+  paused: "pendant la pause",
+  buzz: "pendant un buzz",
+  summary: "pendant la réponse",
+  summaryPaused: "pendant la pause",
+  outage: "pendant une panne de musique",
+  gameover: "au podium",
+};
+
 const who = (d) => d?.pseudo ?? WHO[d?.role] ?? "";
 // TV et régie : au féminin
 const fem = (d) =>
@@ -68,8 +95,8 @@ const LINES = {
     cat: "regie",
   }),
   refus: (e) => ({
-    who: "Régie",
-    what: `${e.data?.handler ?? "?"} refusé hors de sa phase (${e.data?.phase ?? "?"})`,
+    who: WHO[e.data?.role] ?? "Régie",
+    what: `« ${GESTES[e.data?.handler] ?? e.data?.handler ?? "?"} » refusé ${PHASES[e.data?.phase] ?? "à ce moment"}`,
     cat: "regie",
     tone: "warn",
   }),

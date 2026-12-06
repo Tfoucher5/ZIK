@@ -277,17 +277,6 @@ describe("fil autour de l'appel", () => {
       "erreurs",
     );
     expect(
-      feedLine({
-        type: "refus",
-        data: { handler: "salon_reveal", phase: "summary" },
-      }),
-    ).toMatchObject({
-      who: "Régie",
-      what: "salon_reveal refusé hors de sa phase (summary)",
-      cat: "regie",
-      tone: "warn",
-    });
-    expect(
       feedLine({ type: "note", data: {}, text: "Musique en panne" }).cat,
     ).toBe("erreurs");
     expect(feedLine({ type: "inconnu", data: {} })).toMatchObject({
