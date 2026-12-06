@@ -58,6 +58,7 @@ const { salonRooms } = await import("../../../state.js");
 const { forgetVideo } = await import("../tracks.js");
 const { previewUrl } = await import("../media.js");
 const { registerSalon } = await import("../index.js");
+const { pauseGame, resumeGame, revealRound } = await import("../timers.js");
 const { CODE, makeIo, makeSocket, salonDeTest } =
   await import("./salonHarness.js");
 
@@ -197,5 +198,60 @@ describe("vidéo refusée par une TV", () => {
     expect(envoi.cibles).toEqual([`salon:screens:${CODE}`]);
     expect(envoi.payload).toEqual({ audioUrl: URL_A });
     expect(m.updates[0].video_refused_id).toBe("v1");
+  });
+
+  const sousLaPause = async () => {
+    const h = makeIo();
+    registerSalon(h.io);
+    const ecran = makeSocket("ecran", h.rooms);
+    h.connecte(ecran);
+    ecran.salonRole = "screen";
+    ecran.salonCode = CODE;
+    ecran.salonAdmin = CODE;
+    const track = { id: "t1", title: "T", artist: "A", external_id: "12" };
+    Object.assign(salonRooms[CODE].game, {
+      phase: "round",
+      currentTrack: track,
+      currentVideo: { id: "v1", start: 0 },
+    });
+    m.byId.mockResolvedValue(URL_A);
+    pauseGame(CODE, h.io);
+    await ecran.handlers.salon_video_failed({ videoId: "v1" });
+    return h;
+  };
+  const envois = (h) =>
+    h.emissions
+      .filter((e) => ["salon_use_audio", "salon_round_end"].includes(e.event))
+      .map((e) => e.event);
+
+  it("vidéo bloquée sous la pause : l'extrait part à la reprise, pas avant", async () => {
+    const h = await sousLaPause();
+    expect(envois(h)).toEqual([]);
+    expect(salonRooms[CODE].game.currentVideo.id).toBe(URL_A);
+
+    resumeGame(CODE, h.io);
+    const audio = h.emissions.filter((e) => e.event === "salon_use_audio");
+    expect(audio.map((e) => e.payload)).toEqual([{ audioUrl: URL_A }]);
+    disarm(salonRooms[CODE].game, "musicReady");
+  });
+
+  it("vidéo bloquée sous la pause puis « Révéler » : la TV a l'extrait avant la fin de manche", async () => {
+    const h = await sousLaPause();
+    revealRound(CODE, "Révélé", h.io);
+    expect(envois(h)).toEqual(["salon_use_audio", "salon_round_end"]);
+  });
+
+  it("reprise d'une manche vidéo pas commencée : la vidéo reste, pas d'extrait", () => {
+    const h = makeIo();
+    registerSalon(h.io);
+    Object.assign(salonRooms[CODE].game, {
+      phase: "round",
+      currentTrack: { id: "t1", title: "T", artist: "A" },
+      currentVideo: { id: "v1", start: 0 },
+    });
+    pauseGame(CODE, h.io);
+    resumeGame(CODE, h.io);
+    revealRound(CODE, "Révélé", h.io);
+    expect(envois(h)).toEqual(["salon_round_end"]);
   });
 });
