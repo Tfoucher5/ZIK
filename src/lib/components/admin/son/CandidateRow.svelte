@@ -19,7 +19,7 @@
         </span>
       {/if}
     </span>
-    <span class="score">{cand.score}<small class="sr">sur 100</small></span>
+    <span class="score">{cand.score}<small class="a-sr">sur 100</small></span>
   </button>
   <button
     class="play"
@@ -47,7 +47,7 @@
     border-radius: 18px;
     background: var(--a-surface);
   }
-  .cand.on { border-color: rgba(255, 0, 255, 0.55); background: linear-gradient(90deg, var(--a-accent-soft), transparent); }
+  .cand.on { border-color: color-mix(in srgb, var(--a-accent) 55%, transparent); background: linear-gradient(90deg, var(--a-accent-soft), transparent); }
   .pick {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
@@ -109,7 +109,6 @@
   .play.live { border-color: var(--a-fg); background: var(--a-fg); color: var(--a-bg); }
   .play:disabled { opacity: 0.4; cursor: not-allowed; }
   .play svg { width: 18px; height: 18px; fill: currentColor; }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   @media (max-width: 599px) {
     .lbl { display: none; }
     .why .a-tag { font-size: 0.72rem; }

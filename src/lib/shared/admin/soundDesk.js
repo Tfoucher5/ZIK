@@ -54,3 +54,9 @@ export function queueReason(t) {
   if (t.candidates?.[0]?.score >= 90) return "candidat sûr";
   return "pas de son";
 }
+
+/** Ce qui reste dans la file : chargés finis en entier = rien, sinon le total moins les traités. */
+export function deskLeft(count, loaded, done) {
+  if (loaded < DESK_PAGE && done >= loaded) return 0;
+  return Math.max(0, Number(count ?? 0) - done);
+}

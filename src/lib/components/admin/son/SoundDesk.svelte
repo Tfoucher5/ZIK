@@ -32,7 +32,7 @@
 <svelte:window onkeydown={onkey} />
 
 <div class="desk">
-  <div class="mprog" aria-hidden="true">
+  <div class="mprog" class:none={!desk.total} aria-hidden="true">
     <span class="bar"><i style:width="{pct}%"></i></span>
     <span>{Math.min(desk.done + 1, desk.total)} / {desk.total}</span>
   </div>
@@ -46,7 +46,7 @@
           {#each desk.session as entry (entry)}
             <div class="done">
               <span><b>{entry.track.title}</b> · {entry.track.artist}<br /><small class="a-muted">{entry.text}</small></span>
-              <button class="a-btn small" type="button" disabled={desk.busy} onclick={() => desk.undo(entry)}>Annuler</button>
+              <button class="a-btn" type="button" disabled={desk.busy} onclick={() => desk.undo(entry)}>Annuler</button>
             </div>
           {/each}
         </section>
@@ -107,6 +107,7 @@
 <style>
   .desk { display: grid; gap: 16px; padding-bottom: 96px; }
   .mprog { display: flex; align-items: center; gap: 14px; font-family: var(--a-mono); font-size: 0.8rem; letter-spacing: 0.14em; color: var(--a-muted); }
+  .mprog.none { display: none; }
   .mprog .bar { flex: 1; height: 5px; overflow: hidden; border-radius: 3px; background: var(--a-line); }
   .mprog i { display: block; height: 100%; background: var(--a-grad); }
   .cols { display: grid; gap: 16px; }
@@ -168,6 +169,6 @@
     .head img, .cover { width: 120px; height: 120px; }
     .actions { position: static; display: flex; flex-wrap: wrap; align-items: center; padding: 8px 0 0; border: 0; background: none; backdrop-filter: none; }
     .actions .go { order: 0; }
-    .actions .a-btn, .actions .go, .actions .ghost { min-height: 52px; padding-inline: 22px; }
+    .actions .a-btn { min-height: 52px; padding-inline: 22px; }
   }
 </style>

@@ -1,14 +1,11 @@
 <script>
   import PageHeader from '#lib/components/admin/PageHeader.svelte';
   import SoundDesk from '#lib/components/admin/son/SoundDesk.svelte';
-  import { DESK_FILES, DESK_PAGE, deskTitle } from '#lib/shared/admin/soundDesk.js';
+  import { DESK_FILES, deskLeft, deskTitle } from '#lib/shared/admin/soundDesk.js';
 
   let { data } = $props();
   let done = $state(0);
-  // Ce qui reste : la file entière moins ce qui est traité ici ; file courte finie = plus rien
-  const left = $derived(
-    data.tracks.length < DESK_PAGE && done >= data.tracks.length ? 0 : Math.max(0, (data.counts?.[data.file] ?? 0) - done),
-  );
+  const left = $derived(deskLeft(data.counts?.[data.file], data.tracks.length, done));
   const fmt = (n) => Number(n ?? 0).toLocaleString('fr-FR');
 </script>
 
