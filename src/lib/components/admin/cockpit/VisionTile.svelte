@@ -22,7 +22,7 @@
 
 <a class="tile" {href}>
   <span class="lb">{label}</span>
-  <span class="n">{value}</span>
+  <span class="n">{fmt(value)}</span>
   <span class="d">
     {#if delta !== null}
       <b class:up={delta > 0} class:down={delta < 0}>{delta > 0 ? '▲ +' : delta < 0 ? '▼ −' : '= '}{Math.abs(delta)}</b> vs période d'avant
@@ -31,7 +31,7 @@
   </span>
   {#if g}
     <span class="goal" class:met={!g.left}>
-      <span class="bar"><i style:width="{Math.round(g.part * 100)}%"></i></span>
+      <span class="bar"><i style:width="{Math.floor(g.part * 100)}%"></i></span>
       <span>{g.left ? `Cible ${fmt(g.goal)} · encore ${fmt(g.left)}` : `Cible ${fmt(g.goal)} atteinte`}</span>
     </span>
   {/if}

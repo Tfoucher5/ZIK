@@ -15,7 +15,7 @@ Un chantier fini passe en `fait`, puis est retiré à la release suivante.
 
 - **Statut** : en cours
 - **Équipe** : Technique
-- **Prochaine étape** : lot 1 base visuelle et Cockpit fusionné (#673), lot 2 En direct (#674), lot 3 Réparer › Choisir le son fusionné (#675), vérifié sur le staging ; Réparer › Signalements au même format en PR
+- **Prochaine étape** : lot 1 base visuelle et Cockpit fusionné (#673), lot 2 En direct (#674), lot 3 Réparer › Choisir le son fusionné (#675), vérifié sur le staging ; Réparer › Signalements fusionné (#676) ; cibles des 3 chiffres validées par Théo (1 200 / 30 / 25 sur 30 jours) en PR
 
 ## Vague 2 (maquettes validées par Théo le 05/12)
 
