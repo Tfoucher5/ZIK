@@ -24,6 +24,8 @@ const { CODE, CLE, makeSocket } = await import("./salonHarness.js");
 const { safe } = await import("../../safe.js");
 const { LENTE_MS } = await import("../actor.js");
 const { cmdIdOf, PAR_EMETTEUR } = await import("../renvoi.js");
+const { ROLES } = await import("../../../../shared/protocol/salon.js");
+const { LEGIT } = await import("../../__tests__/legit.js");
 
 // Renvoi sûr (salon/renvoi.js) sur le vrai salon Pro : la régie et la TV
 // (« tv » ici), deux téléphones (Ana, Julie)
@@ -234,6 +236,19 @@ describe("commandes de soirée idempotentes (cmdId)", () => {
     expect(a2).toHaveBeenCalledWith({ ok: true, vu: 1 });
     delete salonRooms.LEN234;
   });
+
+  // La TV et la régie envoient chaque commande avec un cmdId, même sans
+  // données (commande.js) : aucune ne doit tomber en payload invalide
+  it.each(Object.keys(ROLES).filter((n) => ROLES[n] === "admin"))(
+    "%s : accepté avec un cmdId",
+    async (evt) => {
+      for (const p of LEGIT[evt] ?? [undefined]) {
+        const ack = await envoie(sockets.admin, evt, { ...p, cmdId: ID });
+        expect(ack).toHaveBeenCalledTimes(1);
+        expect(ack.mock.calls[0][0]?.code).not.toBe("invalid_payload");
+      }
+    },
+  );
 
   it("entrées hostiles : cmdId mal formé ignoré", () => {
     for (const p of [

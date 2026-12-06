@@ -5,6 +5,7 @@ import { loadSalonPlaylists } from "../../../data/salonPlaylists.js";
 import { listenRegie } from "./regieEvents.js";
 import { RegiePro } from "./regiePro.svelte.js";
 import { etatManche } from "./onglets.js";
+import { commandeEcran } from "../commande.js";
 import { manchesJouables } from "./prep.js";
 import {
   takeSalonKeyFromUrl,
@@ -16,6 +17,8 @@ export class SalonRegie {
   code = $state("");
   key = $state("");
   socket = null;
+  // Annoncé par le serveur à l'arrivée : renvoi des commandes à partir de 2
+  protocole = 0;
   error = $state("");
   ready = $state(false);
 
@@ -110,7 +113,7 @@ export class SalonRegie {
     this.#sb = sb;
   }
 
-  send = (ev, payload) => this.socket?.emit(ev, payload);
+  send = commandeEcran(this, "salon_control_joined");
   // Fonction Pro : en gratuit, on montre l'offre au lieu d'envoyer
   gate = (feature, fn) => (this.pro ? fn() : (this.upsell = feature));
   setSetting = (patch) =>

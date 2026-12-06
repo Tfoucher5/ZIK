@@ -50,7 +50,7 @@ describe("soirée fermée : la TV et la régie repartent sur /salon", () => {
     const h = new SalonHost(null);
     h.socket = fauxSocket();
     h.closeSalon();
-    expect(h.socket.emit).toHaveBeenCalledWith("salon_close");
+    expect(h.socket.emit).toHaveBeenCalledWith("salon_close", {});
     expect(location.href).not.toBe("/salon");
     vi.advanceTimersByTime(2000);
     expect(location.href).toBe("/salon");

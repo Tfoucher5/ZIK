@@ -57,6 +57,7 @@ export function quitQueue(p) {
 }
 
 function onJoined(p, data, c, u) {
+  p.protocole = data.protocol ?? 0;
   // Sorti de la file : bandeau d'entrée, gardé après une simple reconnexion
   p.admitted = !!p.waiting || (!!p.admitted && !!data.reconnecting);
   p.waiting = false;

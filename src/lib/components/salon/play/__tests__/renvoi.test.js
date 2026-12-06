@@ -1,6 +1,8 @@
 import { describe, it, expect, vi } from "vitest";
 
 const { SalonPlayer } = await import("../salonPlayer.svelte.js");
+const { listenJoin } = await import("../playerJoin.js");
+const { PROTOCOL } = await import("../../../../shared/protocol/salon.js");
 
 // Socket du téléphone : les accusés ne reviennent jamais, `avant(n)` est
 // appelé pendant le n-ième envoi
@@ -22,6 +24,7 @@ function joueur(avant = () => {}) {
     }),
   };
   p.round = 2;
+  p.protocole = 2;
   return { p, envois };
 }
 vi.stubGlobal("navigator", {});
@@ -59,5 +62,42 @@ describe("téléphone : réponse renvoyée tant que la manche est la même", () 
     p.buzz();
     expect(envois).toHaveLength(0);
     expect(p.socket.emit).toHaveBeenCalledWith("salon_buzz");
+  });
+});
+
+describe("téléphone : renvoi seulement si le serveur l'annonce à l'arrivée", () => {
+  function arrive(protocol) {
+    const { p, envois } = joueur();
+    p.protocole = 0;
+    p.stopCountdowns = () => {};
+    const ecoutes = {};
+    const s = { ...p.socket, on: (evt, fn) => (ecoutes[evt] = fn) };
+    vi.stubGlobal("localStorage", { setItem() {}, getItem: () => null });
+    listenJoin(p, s, { start() {}, stop() {} }, "ABCDEF", "Léa");
+    ecoutes.salon_joined({
+      username: "Léa",
+      token: "t",
+      settings: {},
+      protocol,
+    });
+    vi.unstubAllGlobals();
+    vi.stubGlobal("navigator", {});
+    p.guess = "daft punk";
+    p.submitGuess();
+    return { p, envois };
+  }
+
+  it("protocole annoncé : renvoyée", () => {
+    expect(arrive(PROTOCOL).envois.length).toBeGreaterThan(1);
+  });
+
+  it("serveur d'avant (protocole 1 ou absent) : un seul envoi, sans cmdId", () => {
+    for (const protocol of [1, undefined]) {
+      const { p, envois } = arrive(protocol);
+      expect(envois).toHaveLength(0);
+      expect(p.socket.emit).toHaveBeenCalledWith("salon_submit_guess", {
+        guess: "daft punk",
+      });
+    }
   });
 });

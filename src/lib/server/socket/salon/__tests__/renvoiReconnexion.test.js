@@ -57,6 +57,7 @@ vi.mock("../../../services/music/deezer.js", () => ({
 }));
 
 const { envoyer } = await import("../../../../components/salon/commande.js");
+const { PROTOCOL } = await import("../../../../shared/protocol/salon.js");
 const { soiree, pause, LIGNES_PLAYLIST } = await import("./soireeHarness.js");
 
 db.lignes = () => LIGNES_PLAYLIST;
@@ -97,7 +98,7 @@ describe("téléphone coupé pendant l'attente de l'accusé", () => {
 
     const s = alice.socket;
     s.disconnect();
-    const opts = { attente: 100 };
+    const opts = { attente: 100, protocole: PROTOCOL };
     envoyer(s, "salon_submit_guess", { guess: "pas ça du tout" }, opts);
     envoyer(s, "salon_submit_guess", { guess: "toujours pas" }, opts);
     // Plusieurs délais dépassés coupé, puis reconnecté sans place

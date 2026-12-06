@@ -25,7 +25,15 @@ function suivrePlace(socket, place) {
   socket.on(place, () => places.set(socket, socket.id));
 }
 
+// Protocole à partir duquel le serveur reconnaît un renvoi (renvoi.js)
+export const RENVOI_DEPUIS = 2;
+
+// `protocole` : celui que le serveur a annoncé à l'arrivée. Un serveur plus
+// ancien (retour arrière de la prod) rejouerait chaque renvoi : un seul envoi,
+// sans cmdId, comme avant
 export function envoyer(socket, event, payload, opts = {}) {
+  if (!((opts.protocole ?? 0) >= RENVOI_DEPUIS))
+    return void socket.emit(event, payload);
   const { tient = () => true, place = "salon_joined", now = Date.now } = opts;
   const attente = opts.attente ?? ATTENTE_MS;
   const fin = now() + AGE_MAX_MS;
@@ -51,7 +59,42 @@ export function envoyer(socket, event, payload, opts = {}) {
 }
 
 // Manche changée : un renvoi tomberait sur le titre suivant
-export function memeManche(p, ok) {
+export function memeManche(p, ok = () => true) {
   const round = p.round;
   return () => p.round === round && ok();
+}
+
+// Commandes qui visent la manche en cours : pas de renvoi une fois changée
+const DE_MANCHE = new Set([
+  "salon_video_failed",
+  "salon_reveal",
+  "salon_next_round",
+  "salon_pause",
+  "salon_resume",
+]);
+// Sans renvoi : curseur de volume (un envoi par cran, le dernier compte),
+// entrée dans la soirée, et ce qui ne dit pas quel titre ou quel buzz il vise
+// (un titre remplacé garde son numéro de manche). La TV redit « musique
+// prête » en rechargeant le média ; un jugement perdu laisse ses boutons
+const SANS_RENVOI = new Set([
+  "salon_join_control",
+  "salon_music_ready",
+  "salon_buzz_judge",
+  "salon_volume",
+]);
+
+// Envoi d'une commande de la TV ou de la régie (`ecran` porte socket, round
+// et le protocole annoncé à l'arrivée)
+export function commandeEcran(ecran, place) {
+  return (event, payload = {}) => {
+    const socket = ecran.socket;
+    if (!socket) return;
+    if (SANS_RENVOI.has(event)) return void socket.emit(event, payload);
+    const tient = DE_MANCHE.has(event) ? memeManche(ecran) : undefined;
+    envoyer(socket, event, payload, {
+      place,
+      tient,
+      protocole: ecran.protocole,
+    });
+  };
 }

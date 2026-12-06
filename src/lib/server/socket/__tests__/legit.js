@@ -1,5 +1,6 @@
-// Formes exactes envoyées par la TV, la régie, les téléphones et le jeu en
-// ligne : hostile.test.js les accepte, roles.test.js les envoie depuis un
+// Formes envoyées par la TV, la régie, les téléphones et le jeu en ligne (les
+// écrans y ajoutent un cmdId face à un serveur de protocole 2, voir
+// cmdId.test.js) : hostile.test.js les accepte, roles.test.js les envoie depuis un
 // rôle qui n'y a pas droit
 export const LEGIT = {
   join_room: [

@@ -23,6 +23,9 @@ const { salonRooms } = await import("../../../state.js");
 const { CODE } = await import("./salonHarness.js");
 const { clock } = await import("../clock.js");
 const { envoyer } = await import("../../../../components/salon/commande.js");
+const { PROTOCOL } = await import("../../../../shared/protocol/salon.js");
+// Le protocole que ce serveur annonce aux téléphones à leur arrivée
+const V2 = { protocole: PROTOCOL };
 
 // Le téléphone d'Ana (components/salon/commande.js) contre le vrai salon :
 // sa réponse arrive au serveur, l'accusé se perd, le téléphone renvoie
@@ -77,7 +80,7 @@ afterEach(() => {
 describe("téléphone : renvoi d'une réponse dont l'accusé se perd", () => {
   it("renvoyée avec le même cmdId, jugée une seule fois", async () => {
     const tel = telephone(sockets.player, 1);
-    envoyer(tel, "salon_submit_guess", { guess: "pas ça du tout" });
+    envoyer(tel, "salon_submit_guess", { guess: "pas ça du tout" }, V2);
     for (let i = 0; i < 5; i++) await fin();
     expect(tel.envois).toHaveLength(2);
     expect(tel.envois[1].cmdId).toBe(tel.envois[0].cmdId);
@@ -86,8 +89,8 @@ describe("téléphone : renvoi d'une réponse dont l'accusé se perd", () => {
 
   it("deux réponses tapées : deux cmdId, deux jugées", async () => {
     const tel = telephone(sockets.player, 0);
-    envoyer(tel, "salon_submit_guess", { guess: "pas ça" });
-    envoyer(tel, "salon_submit_guess", { guess: "toujours pas" });
+    envoyer(tel, "salon_submit_guess", { guess: "pas ça" }, V2);
+    envoyer(tel, "salon_submit_guess", { guess: "toujours pas" }, V2);
     for (let i = 0; i < 5; i++) await fin();
     expect(tel.envois[0].cmdId).not.toBe(tel.envois[1].cmdId);
     expect(feedbacks(sockets.player)).toBe(2);

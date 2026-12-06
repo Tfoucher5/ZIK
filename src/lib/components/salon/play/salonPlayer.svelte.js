@@ -90,6 +90,8 @@ export class SalonPlayer {
   replaying = $state(false);
 
   socket = null;
+  // Annoncé par le serveur à l'arrivée : renvoi des commandes à partir de 2
+  protocole = 0;
   revealTimer = null; // délai avant de passer au résumé
   #feedbackTimer = null;
   errorTimer = null;
@@ -124,7 +126,12 @@ export class SalonPlayer {
     if (this.allFound || !this.guess.trim()) return;
     const guess = this.guess.trim();
     const tient = memeManche(this, () => !this.allFound);
-    envoyer(this.socket, "salon_submit_guess", { guess }, { tient });
+    envoyer(
+      this.socket,
+      "salon_submit_guess",
+      { guess },
+      { tient, protocole: this.protocole },
+    );
     this.guess = "";
   };
 
