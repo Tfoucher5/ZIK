@@ -67,6 +67,12 @@ const LINES = {
     what: "a clos la demande",
     cat: "regie",
   }),
+  refus: (e) => ({
+    who: "Régie",
+    what: `${e.data?.handler ?? "?"} refusé hors de sa phase (${e.data?.phase ?? "?"})`,
+    cat: "regie",
+    tone: "warn",
+  }),
   erreur: (e) => ({
     who: "Serveur",
     what: `erreur dans ${e.data?.handler ?? "?"}`,
