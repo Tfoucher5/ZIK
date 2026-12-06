@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
+import { disarm } from "../alarms.js";
 
 // Base simulée : chaque test choisit ce que renvoient les fonctions SQL
 const db = vi.hoisted(() => ({ reply: () => ({ data: null, error: null }) }));
@@ -42,6 +43,7 @@ vi.mock("../../../services/music/deezer.js", () => ({
 const { salonRooms, setSalonNotice } = await import("../../../state.js");
 const { registerSalon } = await import("../index.js");
 const { serializeSalon } = await import("../snapshot.js");
+const { armed } = await import("../alarms.js");
 const { CODE, CLE, makeIo, makeSocket, salonDeTest } =
   await import("./salonHarness.js");
 
@@ -149,9 +151,9 @@ describe("reprise d'un salon après un redémarrage, par les handlers", () => {
       cibles: [`salon:${CODE}`],
       payload: { resumeIn: 5 },
     });
-    expect(game.breakTimer).not.toBeNull();
+    expect(armed(game, "break")).toBe(true);
     expect(game.restored).toBeUndefined();
-    clearTimeout(game.breakTimer);
+    disarm(game, "break");
 
     // Une TV qui se recharge ensuite ne relance rien
     h.emissions.length = 0;
@@ -167,7 +169,7 @@ describe("reprise d'un salon après un redémarrage, par les handlers", () => {
     await ecouteur("tv").handlers.salon_join_host({ code: CODE, key: CLE });
     expect(h.emissions.some((e) => e.event === "salon_restored")).toBe(false);
     expect(salonRooms[CODE].game).toMatchObject({ paused: true });
-    expect(salonRooms[CODE].game.breakTimer ?? null).toBeNull();
+    expect(armed(salonRooms[CODE].game, "break")).toBe(false);
 
     // Manche déjà relancée par la régie
     delete salonRooms[CODE];
@@ -176,7 +178,7 @@ describe("reprise d'un salon après un redémarrage, par les handlers", () => {
     salonRooms[CODE].game.phase = "round";
     await ecouteur("tv2").handlers.salon_join_host({ code: CODE, key: CLE });
     expect(h.emissions.some((e) => e.event === "salon_restored")).toBe(false);
-    expect(salonRooms[CODE].game.breakTimer ?? null).toBeNull();
+    expect(armed(salonRooms[CODE].game, "break")).toBe(false);
   });
 
   it("une mauvaise clé reste refusée sur un salon repris", async () => {

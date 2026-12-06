@@ -3,9 +3,10 @@
   import { ADMIN_SPACES, ADMIN_GROUPS, ADMIN_MOBILE } from '#lib/data/adminSpaces.js';
   import { placeOf } from '#lib/shared/admin/spaces.js';
   import SpaceIcon from './nav/SpaceIcon.svelte';
+  import SiteState from './nav/SiteState.svelte';
 
   /** Navigation de l'admin en 9 espaces : barre latérale sur PC, 5 onglets en bas sur mobile. */
-  let { alerts, onSearch } = $props();
+  let { alerts, alertsFailed = false, onSearch } = $props();
 
   const here = $derived(page.url.pathname);
   const current = $derived(placeOf(here)?.space.id ?? (here === '/admin/plus' ? 'chercher' : null));
@@ -25,8 +26,14 @@
   {/if}
 {/snippet}
 
+<header class="adm-mtop">
+  <a href="/" class="adm-logo">ZIK <i></i></a>
+  <SiteState {alerts} failed={alertsFailed} compact />
+</header>
+
 <nav class="adm-side" aria-label="Espaces de l'admin">
-  <a href="/" class="adm-logo">ZIK <span>admin</span></a>
+  <a href="/" class="adm-logo">ZIK <i></i> <span>admin</span></a>
+  <SiteState {alerts} failed={alertsFailed} />
   <button type="button" class="adm-find" onclick={onSearch}>
     <SpaceIcon name="chercher" />
     <span>Chercher</span>
@@ -60,6 +67,30 @@
 
 <style>
   .adm-side { display: none; }
+  .adm-mtop {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px 0;
+  }
+  .adm-mtop .adm-logo { padding: 0; }
+  .adm-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--a-display);
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: var(--a-fg);
+  }
+  .adm-logo i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--a-accent);
+    box-shadow: 0 0 10px var(--a-accent);
+  }
   .adm-tabs {
     position: fixed;
     left: 0;
@@ -69,8 +100,8 @@
     display: grid;
     grid-template-columns: repeat(5, 1fr);
     padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
-    background: rgba(21, 19, 28, 0.96);
-    backdrop-filter: blur(12px);
+    background: rgba(7, 7, 11, 0.92);
+    backdrop-filter: blur(14px) saturate(1.4);
     border-top: 1px solid var(--a-line);
   }
   .adm-tab {
@@ -85,16 +116,8 @@
     font-weight: 600;
     color: var(--a-dim);
   }
-  .adm-tab.on { color: var(--a-accent); }
-  .adm-tab.on::before {
-    content: '';
-    position: absolute;
-    top: -6px;
-    width: 28px;
-    height: 3px;
-    border-radius: 0 0 3px 3px;
-    background: var(--a-accent);
-  }
+  .adm-tab.on { color: var(--a-fg); }
+  .adm-tab.on :global(svg) { color: var(--a-accent); }
   .adm-badge {
     position: absolute;
     top: 2px;
@@ -103,9 +126,10 @@
     border-radius: 99px;
     background: var(--a-bad);
     color: #2a0606;
+    font-family: var(--a-mono);
     font-size: 0.62rem;
     font-style: normal;
-    font-weight: 800;
+    font-weight: 700;
   }
   .adm-live {
     position: absolute;
@@ -118,7 +142,7 @@
   }
 
   @media (min-width: 900px) {
-    .adm-tabs { display: none; }
+    .adm-tabs, .adm-mtop { display: none; }
     .adm-side {
       position: sticky;
       top: 0;
@@ -127,25 +151,27 @@
       display: grid;
       grid-auto-rows: max-content;
       gap: 2px;
-      padding: 20px 12px;
+      padding: 22px 14px;
       border-right: 1px solid var(--a-line);
+      background: #07070b;
     }
-    .adm-logo {
-      padding: 0 12px 16px;
-      font-family: var(--a-display);
-      font-size: 1.45rem;
-      font-weight: 800;
-      color: var(--a-fg);
+    .adm-logo { padding: 0 10px 16px; }
+    .adm-logo span {
+      font-family: var(--a-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--a-muted);
     }
-    .adm-logo span { color: var(--a-accent); }
     .adm-find {
       display: flex;
       align-items: center;
       gap: 10px;
-      margin-bottom: 10px;
+      margin: 12px 0 6px;
       padding: 10px 12px;
-      border: 1px solid var(--a-line);
-      border-radius: 99px;
+      border: 1px solid var(--a-line2);
+      border-radius: 12px;
       background: transparent;
       color: var(--a-muted);
       font: inherit;
@@ -158,15 +184,16 @@
       padding: 1px 6px;
       border: 1px solid var(--a-line);
       border-radius: 5px;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--a-mono);
       font-size: 0.7rem;
     }
     .adm-group {
-      margin-top: 14px;
-      padding: 0 12px 4px;
-      font-size: 0.7rem;
+      margin-top: 16px;
+      padding: 0 12px 6px;
+      font-family: var(--a-mono);
+      font-size: 0.64rem;
       font-weight: 700;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.2em;
       text-transform: uppercase;
       color: var(--a-dim);
     }
@@ -175,14 +202,16 @@
       grid-template-columns: 22px 1fr auto;
       align-items: center;
       gap: 12px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 0.92rem;
+      min-height: 42px;
+      padding: 0 12px;
+      border-radius: 12px;
+      font-size: 0.95rem;
       font-weight: 600;
       color: var(--a-muted);
     }
     .adm-space:hover { background: var(--a-surface); color: var(--a-fg); }
-    .adm-space.on { background: var(--a-accent-soft); color: var(--a-fg); }
+    .adm-space.on { background: rgba(255, 255, 255, 0.07); color: var(--a-fg); }
+    .adm-space.on :global(svg) { color: var(--a-accent); }
     .adm-space .adm-badge, .adm-space .adm-live { position: static; }
   }
 </style>

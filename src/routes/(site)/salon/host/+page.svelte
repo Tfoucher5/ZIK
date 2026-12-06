@@ -60,10 +60,10 @@
       round={h.round} total={h.total}
       choices={h.choices}
       answerMode={h.settings.answerMode || 'free'}
-      onMusicReady={() => h.socket?.emit('salon_music_ready')}
-      onVideoError={(videoId) => h.socket?.emit('salon_video_failed', { videoId })}
+      onMusicReady={() => h.send('salon_music_ready')}
+      onVideoError={(videoId) => h.send('salon_video_failed', { videoId })}
       buzzer={h.buzzer} special={h.special} specialIntro={h.specialIntro} intermission={h.intermission} videoOutage={h.videoOutage} restarting={h.restarting} restored={h.restored} connLost={h.connLost}
-      onJudge={(correct) => h.socket?.emit('salon_buzz_judge', { correct })}
+      onJudge={(correct) => h.send('salon_buzz_judge', { correct })}
     />
     <PlayerSidebar players={h.players} teams={h.teams} night={h.night} phase={h.phase} deltas={h.deltas} answerMode={h.settings.answerMode || 'free'} />
     {#if lobbyShown(h)}<HostLobby {h} />{/if}

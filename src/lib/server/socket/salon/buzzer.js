@@ -8,6 +8,7 @@ import { roundMult } from "./specials.js";
 import { clearPause, pauseGame, resumeGame } from "./timers.js";
 import { bool, safe } from "../safe.js";
 import { now } from "./clock.js";
+import { searching } from "./phases.js";
 
 // Mode buzzer (ZIK Pro) : le premier qui buzze coupe la musique, répond à
 // voix haute, et l'animateur valide ou non depuis la régie
@@ -35,6 +36,7 @@ export function registerBuzzer(socket, io) {
     const salon = adminSalon(socket);
     const game = salon?.game;
     if (!game?.buzzer || game.phase !== "round") return;
+    if (searching(game)) return;
     const { code } = salon;
     const { username, at } = game.buzzer;
     // Parti pendant le jugement : sa réponse compte quand même
@@ -46,6 +48,9 @@ export function registerBuzzer(socket, io) {
       username,
       correct: !!correct,
     });
+    // Manche tenue par la pause : son titre est remplacé, le jugement libère
+    // les écrans sans compter
+    if (game.held) return;
 
     if (correct && player) {
       const points =

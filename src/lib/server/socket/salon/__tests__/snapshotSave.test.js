@@ -29,6 +29,7 @@ const {
   dropSnapshot,
 } = await import("../snapshot.js");
 const { broadcastRoster } = await import("../players.js");
+const { arm } = await import("../alarms.js");
 
 const io = {
   to: () => ({ emit: () => {} }),
@@ -226,10 +227,12 @@ describe("sauvegardes", () => {
       let ticks = 0;
       clearInterval(salon.game.interval);
       salon.game.interval = setInterval(() => ticks++, 1000);
+      arm(salon.game, "break", 3000, () => ticks++);
       await freezeAndSaveAll();
       vi.advanceTimersByTime(5000);
       expect(ticks).toBe(0);
       expect(salon.game.interval).toBeNull();
+      expect(salon.game.timers).toEqual([]);
       const saves = () => calls.filter(([fn]) => fn === "save_salon_snapshot");
       // La sauvegarde du gel attend aussi la ligne des titres
       expect(saves().map(([, a]) => a.p_code)).toEqual([

@@ -47,6 +47,14 @@ export function listenJoin(p, socket, chrono, c, u) {
 // « Quitter la file » confirmé : retour au formulaire, pseudo gardé. On ne
 // coupe qu'à l'accusé, sinon un relais qui regroupe les trames perd la sortie
 // et le pseudo reste réservé 10 minutes
+// Code ou pseudo à reprendre avant de rejoindre : le message, sinon ""
+export function joinInputError(c, u) {
+  if (!c || c.length < 6)
+    return "Le code fait 6 caractères : il est affiché sur la TV.";
+  if (!u) return "Choisis un pseudo pour que les autres te reconnaissent.";
+  return "";
+}
+
 export function quitQueue(p) {
   const s = p.socket;
   p.socket = null;
@@ -57,6 +65,7 @@ export function quitQueue(p) {
 }
 
 function onJoined(p, data, c, u) {
+  p.protocole = data.protocol ?? 0;
   // Sorti de la file : bandeau d'entrée, gardé après une simple reconnexion
   p.admitted = !!p.waiting || (!!p.admitted && !!data.reconnecting);
   p.waiting = false;

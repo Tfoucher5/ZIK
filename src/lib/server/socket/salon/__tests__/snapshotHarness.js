@@ -1,6 +1,9 @@
+import { expect } from "vitest";
+import { disarm } from "../alarms.js";
 import { serializeSalon, reviveSalon } from "../snapshot.js";
 import { addPlayer } from "../players.js";
 import { departPlayer } from "../departed.js";
+import { undeclared } from "../shape.js";
 
 // Salon de test des instantanés (snapshot*.test.js)
 export const titres = Array.from({ length: 4 }, (_, i) => ({
@@ -16,7 +19,12 @@ export const viaBase = (salon) => {
 };
 export const titresDe = (salon) =>
   json({ at: salon._playlistAt, tracks: salon.game.fullPlaylist });
-export const revive = (salon) => reviveSalon(viaBase(salon), titresDe(salon));
+export const revive = (salon) => {
+  const back = reviveSalon(viaBase(salon), titresDe(salon));
+  // Une reprise ne fait naître aucun champ hors de shape.js
+  expect(undeclared(back)).toEqual([]);
+  return back;
+};
 
 // Salon en pleine manche 2, avec tout ce que l'état peut contenir
 export function salonEnManche() {
@@ -63,9 +71,8 @@ export function salonEnManche() {
       currentTrack: full[1],
       currentVideo: { id: "v1", start: 0, audio: false },
       interval: setInterval(() => {}, 1e6),
-      breakTimer: null,
-      musicReadyTimer: setTimeout(() => {}, 1e6),
-      outageTimer: null,
+      timers: [{ type: "musicReady", dueAt: 1_020_000 }],
+      _alarms: { musicReady: setTimeout(() => {}, 1e6) },
       videos: new Map([[full[1], { id: "v1" }]]),
       timerActive: true,
       timerValue: 12,
@@ -104,6 +111,6 @@ export function nettoie(salon) {
   clearTimeout(salon._hostDcTimer);
   clearTimeout(salon._cleanupTimer);
   clearInterval(salon.game.interval);
-  clearTimeout(salon.game.musicReadyTimer);
+  disarm(salon.game, "musicReady");
   for (const p of Object.values(salon.players)) clearTimeout(p._dcTimer);
 }

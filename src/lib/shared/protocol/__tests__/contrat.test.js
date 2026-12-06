@@ -9,7 +9,8 @@ import { COMMANDS, EVENTS, PROTOCOL, ROLES } from "../salon.js";
 // handler, jamais envoyé ou jamais écouté casse la CI au lieu de la soirée.
 
 // Signature des noms du contrat pour chaque numéro de protocole
-const SIGNATURES = { 1: "9778ffbeb341" };
+// 2 : mêmes noms, les commandes des écrans portent un cmdId
+const SIGNATURES = { 1: "9778ffbeb341", 2: "9778ffbeb341" };
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../../../..");
 const CONTRACT = new Set([...COMMANDS, ...EVENTS]);

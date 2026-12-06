@@ -2,7 +2,7 @@
 import { salonRooms } from "../../state.js";
 import { answerText, displayString } from "../../services/music/trackText.js";
 import { reportTrackIssue } from "../../services/music/trackIssues.js";
-import { makeChoices, workAnswer } from "../scoring.js";
+import { workAnswer } from "../scoring.js";
 import { recordSalonGameEnd } from "./persist.js";
 import { bankNight, gamePlayers } from "./departed.js";
 import { saveSnapshot } from "./snapshot.js";
@@ -12,13 +12,12 @@ import { drawSpecial } from "./specials.js";
 import { countRound, revealFacts } from "./reveal.js";
 import { SPECIAL_INTRO_MS } from "../../../data/salonOptions.js";
 import { OUTAGE_AFTER, holdForVideos, clearOutage } from "./outage.js";
-import { currentTrackInfo, mediaOf } from "./tracks.js";
+import { mediaOf } from "./tracks.js";
 import { resolveMedia, sourceCut } from "./media.js";
 import {
   drawSpareTrack,
   prefetchNextVideo,
   prepareSession,
-  roundsTotal,
   shortOfTracks,
 } from "./session.js";
 import {
@@ -27,14 +26,18 @@ import {
   resetRoundFlags,
   standings,
 } from "./players.js";
-import { emitGameOver, emitRoundEnd } from "./phoneView.js";
+import { emitGameOver, emitRoundEnd, emitRoundStart } from "./phoneView.js";
 import { note, record, recordGameOver, recordRoundEnd } from "./journal.js";
 import { armNext, clearPause, scheduleCleanup, startTimer } from "./timers.js";
-import { random } from "./clock.js";
+import { arm, awaitsRetry, disarm } from "./alarms.js";
+import { searching } from "./phases.js";
 
 export function checkEveryoneDone(code, io) {
   const salon = salonRooms[code];
   if (!salon || salon.game.phase !== "round") return;
+  // Manche tenue par une pause ou ratée en attente de son nouvel essai : son
+  // titre est remplacé, rien à clore
+  if (salon.game.held || awaitsRetry(salon.game)) return;
   // Joueurs connectés : QCM, tous ont répondu ; libre, tous ont tout trouvé
   const players = Object.values(salon.players).filter((p) => !p._disconnected);
   if (players.length === 0) return;
@@ -53,11 +56,9 @@ export function finishGame(code, io) {
   const game = salon.game;
   clearInterval(game.interval);
   game.interval = null;
-  clearTimeout(game.breakTimer);
-  game.breakTimer = null;
+  disarm(game, "break");
   game._starting = false;
-  clearTimeout(game.musicReadyTimer);
-  game.musicReadyTimer = null;
+  disarm(game, "musicReady");
   if (game.paused) clearPause(code, io);
   game.phase = "gameover";
   game.gen = (game.gen ?? 0) + 1;
@@ -158,8 +159,11 @@ export async function startNextRound(code, io) {
   if (!salon) return;
   const game = salon.game;
   // Un second « suivant » pendant la recherche ne doit pas consommer un titre
-  if (game._resolving && game._resolving.gen === game.gen) return;
-
+  if (searching(game)) return;
+  // Une manche lancée remplace le nouvel essai d'une panne et tout décompte
+  // encore armé : sinon deux manches partent l'une derrière l'autre
+  disarm(game, "outage");
+  disarm(game, "break");
   if (
     game.currentRound >= salon.settings.maxRounds ||
     game.sessionPlaylist.length === 0
@@ -212,48 +216,15 @@ export async function startNextRound(code, io) {
     game.timerValue = 0;
     game.startTime = 0;
 
-    let choices = undefined;
-    if (salon.settings.answerMode === "multiple") {
-      const { choices: c, correctChoiceIndex: idx } = makeChoices(
-        track,
-        game.fullPlaylist,
-        " - ",
-        random,
-      );
-      game.choices = c;
-      game.correctChoiceIndex = idx;
-      choices = c;
-    }
-
-    // Les téléphones ne reçoivent jamais le média ni la réponse
-    const publicData = {
-      round: game.currentRound,
-      total: roundsTotal(salon),
-      choices,
-      special: game.special,
-      featCount: track.featArtists?.length || 0,
-      extras: (track.extraAnswers || []).map((e) => ({ label: e.label })),
-    };
-    const roundData = {
-      ...publicData,
-      videoId: video?.id,
-      audioUrl: audio,
-      startSeconds: safeStart,
-    };
-
-    // La réponse ne part qu'à la régie : la TV est vue par toute la salle
-    io.to(`salon:screens:${code}`).emit("salon_round_start", roundData);
-    io.to(`salon:ctrl:${code}`).emit("salon_round_start", {
-      ...roundData,
-      hostInfo: currentTrackInfo(salon),
-    });
-    io.to(`salon:players:${code}`).emit("salon_round_start", publicData);
+    emitRoundStart(io, salon, { video, audio, safeStart });
 
     // L'hôte signale le début de la musique ; filet si son lecteur ne répond
     // pas. Large : sur une connexion lente, la vidéo met du temps à démarrer.
-    game.musicReadyTimer = setTimeout(
-      () => startTimer(code, io),
+    arm(
+      game,
+      "musicReady",
       game.special ? SPECIAL_INTRO_MS + 12000 : 12000,
+      () => startTimer(code, io),
     );
 
     prefetchNextVideo(code, io);
@@ -280,7 +251,8 @@ export async function startNextRound(code, io) {
 export function skipTrack(code, io) {
   const salon = salonRooms[code];
   const game = salon.game;
-  clearTimeout(game.musicReadyTimer);
+  if (awaitsRetry(game)) return;
+  disarm(game, "musicReady");
   // Chrono déjà lancé par le filet : il couperait la manche suivante
   clearInterval(game.interval);
   game.interval = null;
@@ -290,8 +262,10 @@ export function skipTrack(code, io) {
   game.replaced ??= game.currentTrack && answerText(game.currentTrack);
   game.currentRound--;
   game.skipStreak = (game.skipStreak ?? 0) + 1;
-  if (game.skipStreak >= OUTAGE_AFTER)
+  if (game.skipStreak >= OUTAGE_AFTER && !game.paused)
     return holdForVideos(salon, io, () => startNextRound(code, io));
   if (!drawSpareTrack(game, game.currentTrack)) shortOfTracks(salon, io);
+  // En pause, le remplaçant part à la reprise : la TV ne joue pas sous la pause
+  if (game.paused) return void (game.held = true);
   startNextRound(code, io);
 }

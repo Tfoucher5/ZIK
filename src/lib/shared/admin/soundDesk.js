@@ -27,9 +27,36 @@ export function currentSound(t) {
   return "aucun";
 }
 
+const issueCount = (issues) =>
+  (issues ?? []).reduce((s, i) => s + (i.count ?? 1), 0);
+
 export function issueText(issues) {
   if (!issues?.length) return "";
-  const n = issues.reduce((s, i) => s + (i.count ?? 1), 0);
+  const n = issueCount(issues);
   const note = issues.find((i) => i.note)?.note;
   return `Signalé ×${n}${note ? ` : « ${note} »` : ""}.`;
+}
+
+/** Titre de la page : ce qui reste à faire dans la file choisie. */
+export function deskTitle(file, count) {
+  const n = Number(count ?? 0);
+  if (!n) return "Rien à reprendre ici";
+  const s = n > 1 ? "s" : "";
+  const nb = n.toLocaleString("fr-FR");
+  return file === "sure"
+    ? `${nb} son${s} à confirmer`
+    : `${nb} titre${s} à remettre en état`;
+}
+
+/** Pourquoi le titre est dans la file, en deux mots (bac du poste). */
+export function queueReason(t) {
+  if (t.issues?.length) return `signalé ${issueCount(t.issues)}×`;
+  if (t.candidates?.[0]?.score >= 90) return "candidat sûr";
+  return "pas de son";
+}
+
+/** Ce qui reste dans la file : chargés finis en entier = rien, sinon le total moins les traités. */
+export function deskLeft(count, loaded, done) {
+  if (loaded < DESK_PAGE && done >= loaded) return 0;
+  return Math.max(0, Number(count ?? 0) - done);
 }

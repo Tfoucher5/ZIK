@@ -1,180 +1,118 @@
 <script>
-  import { getContext, onMount } from 'svelte';
-  import PageHeader from '#lib/components/admin/PageHeader.svelte';
-  import { ago } from '#lib/shared/admin/stats-utils.js';
+  import { invalidateAll } from '$app/navigation';
+  import OnAir from '#lib/components/admin/cockpit/OnAir.svelte';
+  import Inbox from '#lib/components/admin/cockpit/Inbox.svelte';
+  import VisionTile from '#lib/components/admin/cockpit/VisionTile.svelte';
+  import Funnel from '#lib/components/admin/cockpit/Funnel.svelte';
+  import PlayHeat from '#lib/components/admin/cockpit/PlayHeat.svelte';
 
   let { data } = $props();
 
-  const adminCtx = getContext('adminToken');
-  const alertsCtx = getContext('adminAlerts');
-  const token = $derived(adminCtx?.token ?? '');
-  const live = $derived(alertsCtx?.value?.live ?? data.live);
-
-  let pulse = $state(null);
-  let seen = $state(null);
-
-  const urgent = $derived(data.todo.filter((t) => t.tone === 'bad'));
-  const toCheck = $derived(data.todo.filter((t) => t.tone !== 'info'));
-  const verdict = $derived(
-    urgent.length
-      ? { tone: 'bad', title: 'À traiter en priorité', text: urgent[0].label }
-      : toCheck.length
-        ? { tone: 'warn', title: `${toCheck.length} chose${toCheck.length > 1 ? 's' : ''} à regarder`, text: 'Rien de cassé, mais ça attend ta main.' }
-        : { tone: 'good', title: 'Tout roule', text: 'Rien à traiter pour le moment.' },
+  const v = $derived(data.stats?.vision);
+  const dateLabel = $derived(
+    new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(data.now),
   );
-  const fresh = $derived(seen ? data.journal.filter((e) => e.ts > seen).length : 0);
-
-  onMount(() => {
-    try {
-      seen = localStorage.getItem('zik_admin_seen');
-      localStorage.setItem('zik_admin_seen', new Date().toISOString());
-    } catch { /* stockage indisponible */ }
-  });
+  const title = $derived(
+    data.salons.length
+      ? `${data.salons.length} soirée${data.salons.length > 1 ? 's' : ''} ${data.salons.length > 1 ? 'tournent' : 'tourne'}`
+      : data.live.players
+        ? 'Ça joue en ligne'
+        : 'Calme plat',
+  );
+  // Porte de mise en prod : aucune partie ni aucun joueur connecté, soirées et rooms
+  const shipBlocked = $derived(
+    data.live.rooms > 0 || data.salons.some((s) => s.phones > 0 || !['lobby', 'gameover'].includes(s.phase)),
+  );
 
   $effect(() => {
-    if (!token) return;
-    fetch(`/api/admin/pulse?days=7&token=${encodeURIComponent(token)}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => (pulse = d));
+    const id = setInterval(() => {
+      if (document.visibilityState === 'visible') invalidateAll();
+    }, 30_000);
+    return () => clearInterval(id);
   });
-
-  const ICON = { signup: '👋', pro: '⭐', pro_bad: '⚠️', salon: '📺', report: '✉️', issue: '🔧', prospect: '📨' };
-  const trend = (d) => (d.pct === null ? 'nouveau' : `${d.dir === 'up' ? '▲' : d.dir === 'down' ? '▼' : '='} ${Math.abs(d.pct)} %`);
 </script>
 
-<div class="adm-page">
-  <PageHeader title="Accueil" />
-
-  <div class="a-stack">
-    <section class="a-card verdict {verdict.tone}">
-      <span class="v-dot"></span>
-      <div>
-        <p class="v-title">{verdict.title}</p>
-        <p class="v-text">{verdict.text}</p>
-      </div>
-    </section>
-
-    <div class="a-cols">
-      <div>
-      {#if data.todo.length}
-        <h2 class="a-h2">À faire</h2>
-        <ul class="a-list">
-          {#each data.todo as t (t.key)}
-            <li>
-              <a class="a-row todo {t.tone}" href={t.href}>
-                <span class="t-mark"></span>
-                <span class="a-row-main"><span class="t-label">{t.label}</span></span>
-                <span class="a-btn small">{t.action}</span>
-              </a>
-            </li>
-          {/each}
-        </ul>
-      {/if}
-      <h2 class="a-h2">
-        Dernières 48 h
-        {#if fresh}<em class="a-tag accent">{fresh} nouveau{fresh > 1 ? 'x' : ''} depuis ta visite</em>{/if}
-      </h2>
-      {#if data.journal.length}
-        <ol class="journal">
-          {#each data.journal as e, i (i)}
-            <li class:new={seen && e.ts > seen}>
-              <a href={e.href}>
-                <span class="j-ico" aria-hidden="true">{ICON[e.kind]}</span>
-                <span class="j-text">{e.text}</span>
-                <span class="j-ts">{ago(e.ts)}</span>
-              </a>
-            </li>
-          {/each}
-        </ol>
-        <a class="a-btn" href="/admin/journal">Tout le journal</a>
-      {:else}
-        <p class="a-empty">Rien de neuf depuis 48 h.</p>
-      {/if}
-      </div>
-      <div>
-      <h2 class="a-h2">En ce moment</h2>
-      <a class="a-card live" href="/admin/salons">
-        <span class="l-dot" class:on={live.players > 0}></span>
-        <span class="l-main">
-          {#if live.players > 0}
-            <b>{live.players} joueur{live.players > 1 ? 's' : ''} en ligne</b>
-            <span class="a-muted">{live.salons} salon{live.salons > 1 ? 's' : ''} · {live.rooms} room{live.rooms > 1 ? 's' : ''} active{live.rooms > 1 ? 's' : ''}</span>
-          {:else}
-            <b>Personne ne joue</b>
-            <span class="a-muted">Aucun salon ni room active</span>
-          {/if}
-        </span>
-        <span class="a-muted">›</span>
-      </a>
-
-      <h2 class="a-h2">Cette semaine</h2>
-      <div class="a-grid2">
-        <a class="a-card vital" href="/admin/chiffres">
-          <span class="vl">Parties à plusieurs</span>
-          <span class="a-big">{pulse?.north.value ?? '…'}</span>
-          <span class="vs">objectif {pulse?.north.target ?? 60}</span>
-        </a>
-        <a class="a-card vital" href="/admin/chiffres">
-          <span class="vl">Joueurs actifs</span>
-          <span class="a-big">{pulse?.week.players.value ?? '…'}</span>
-          <span class="vs {pulse?.week.players.delta.dir}">{pulse ? trend(pulse.week.players.delta) : ''}</span>
-        </a>
-        <a class="a-card vital" href="/admin/chiffres">
-          <span class="vl">Inscriptions</span>
-          <span class="a-big">{pulse?.week.signups.value ?? '…'}</span>
-          <span class="vs {pulse?.week.signups.delta.dir}">{pulse ? trend(pulse.week.signups.delta) : ''}</span>
-        </a>
-        <a class="a-card vital" href="/admin/argent">
-          <span class="vl">Abonnés Pro</span>
-          <span class="a-big">{data.pro}</span>
-          <span class="vs">actifs aujourd'hui</span>
-        </a>
-      </div>
-
-      </div>
+<div class="adm-page cockpit">
+  <header class="top">
+    <div>
+      <span class="a-label-dot">{dateLabel}</span>
+      <h1>{title}</h1>
     </div>
+    <div class="a-seg" role="group" aria-label="Période">
+      {#each [7, 30] as d (d)}
+        <a href="?j={d}" class:on={data.days === d} aria-current={data.days === d ? 'page' : undefined}>{d} jours</a>
+      {/each}
+    </div>
+  </header>
+
+  <div class="hero">
+    <OnAir live={data.live} salons={data.salons} />
+    <Inbox todo={data.todo} />
   </div>
+
+  {#if data.stats}
+    <div class="kpis">
+      <VisionTile
+        label="Soirées réussies"
+        value={v.success.value}
+        previous={v.success.previous}
+        series={v.success.series}
+        note="Parties ZIK Soirée finies à 2 joueurs ou plus · courbe sur 12 semaines"
+        href="/admin/salons"
+      />
+      <VisionTile
+        label="Organisateurs fidèles"
+        value={v.loyal.value}
+        previous={v.loyal.previous}
+        series={v.loyal.series}
+        note="Hôtes avec compte qui relancent une soirée sous 30 jours · 12 semaines"
+        href="/admin/users"
+      />
+      <VisionTile
+        label="Clients payants"
+        value={v.paying.value}
+        extra="{v.paying.passes} Pass 24 h · {v.paying.pro} abonnés Pro"
+        note="Pass 24 h achetés sur la période + abonnements Pro actifs"
+        href="/admin/argent"
+      />
+    </div>
+
+    <div class="duo">
+      <Funnel funnel={data.stats.funnel} days={data.days} />
+      <PlayHeat heat={data.stats.heat} calm={data.stats.calm} {shipBlocked} services={data.services} now={data.now} />
+    </div>
+  {:else}
+    <p class="a-card warn">Chiffres indisponibles pour le moment : la base ne répond pas. Le direct ci-dessus reste à jour.</p>
+  {/if}
 </div>
 
 <style>
-  .verdict { display: flex; align-items: center; gap: 14px; padding: 18px; }
-  .v-dot { flex: 0 0 14px; height: 14px; border-radius: 50%; background: var(--a-good); box-shadow: 0 0 0 5px var(--a-good-soft); }
-  .verdict.warn .v-dot { background: var(--a-warn); box-shadow: 0 0 0 5px var(--a-warn-soft); }
-  .verdict.bad .v-dot { background: var(--a-bad); box-shadow: 0 0 0 5px var(--a-bad-soft); }
-  .v-title { font-family: var(--a-display); font-size: 1.5rem; font-weight: 800; text-transform: uppercase; }
-  .v-text { font-size: 0.9rem; color: var(--a-muted); }
-
-  .todo .t-mark { flex: 0 0 4px; align-self: stretch; border-radius: 4px; background: var(--a-dim); }
-  .todo.bad .t-mark { background: var(--a-bad); }
-  .todo.warn .t-mark { background: var(--a-warn); }
-  .todo.info .t-mark { background: var(--a-cyan); }
-  .t-label { font-size: 0.92rem; font-weight: 600; line-height: 1.3; }
-
-  .live { display: flex; align-items: center; gap: 14px; }
-  .l-dot { flex: 0 0 10px; height: 10px; border-radius: 50%; background: var(--a-dim); }
-  .l-dot.on { background: var(--a-good); animation: pulse 1.8s infinite; }
-  @keyframes pulse {
-    from { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.6); }
-    to { box-shadow: 0 0 0 9px rgba(74, 222, 128, 0); }
+  .cockpit { display: grid; gap: 16px; padding-bottom: 24px; color: var(--a-fg); }
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 24px;
+    padding-top: 22px;
   }
-  @media (prefers-reduced-motion: reduce) { .l-dot.on { animation: none; } }
-  .l-main { flex: 1; display: grid; gap: 2px; font-size: 0.85rem; }
-  .l-main b { font-size: 1rem; }
-
-  .vital { display: grid; gap: 6px; }
-  .vl { font-size: 0.8rem; font-weight: 600; color: var(--a-muted); }
-  .vs { font-size: 0.78rem; color: var(--a-dim); }
-  .vs.up { color: var(--a-good); }
-  .vs.down { color: var(--a-bad); }
-
-  .a-h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  .a-h2 .a-tag { font-family: inherit; letter-spacing: 0; text-transform: none; }
-
-  .journal { display: grid; list-style: none; border: 1px solid var(--a-line); border-radius: 14px; background: var(--a-surface); overflow: hidden; }
-  .journal li + li { border-top: 1px solid var(--a-line); }
-  .journal a { display: flex; align-items: center; gap: 10px; padding: 11px 14px; font-size: 0.88rem; }
-  .journal li.new { background: var(--a-accent-soft); }
-  .j-ico { flex: 0 0 22px; text-align: center; }
-  .j-text { flex: 1; min-width: 0; }
-  .j-ts { flex: 0 0 auto; font-size: 0.75rem; color: var(--a-dim); }
+  .top > div:first-child { display: grid; gap: 12px; }
+  .top .a-label-dot::first-letter { text-transform: uppercase; }
+  h1 {
+    font-family: var(--a-display);
+    font-size: clamp(2.8rem, 12vw, 4.4rem);
+    font-weight: 900;
+    line-height: 0.86;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+  .hero, .kpis, .duo { display: grid; gap: 16px; }
+  @media (min-width: 900px) {
+    .top { padding-top: 32px; }
+    .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1200px) {
+    .hero, .duo { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  }
 </style>

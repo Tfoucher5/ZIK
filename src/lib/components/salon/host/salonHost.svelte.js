@@ -1,6 +1,7 @@
 import { watchConnection } from "../connection.js";
 import { io } from "socket.io-client";
 import { listenHost } from "./hostEvents.js";
+import { commandeEcran } from "../commande.js";
 import { SupportChat } from "../support/supportChat.svelte.js";
 import { loadSalonPlaylists } from "../../../data/salonPlaylists.js";
 import {
@@ -18,6 +19,8 @@ export class SalonHost {
   joined = $state(false);
   pro = $state(false);
   socket = null;
+  // Annoncé par le serveur à l'arrivée : renvoi des commandes à partir de 2
+  protocole = 0;
 
   // Changement de playlist en cours de salon
   allPlaylists = $state([]);
@@ -105,6 +108,8 @@ export class SalonHost {
     this.#sb = sb;
   }
 
+  send = commandeEcran(this, "salon_host_joined");
+
   // `share` : changé sur la TV, la régie doit le voir ; venu de la régie, déjà connu
   applyVolume = (v, share = true) => {
     this.volume = v;
@@ -138,27 +143,27 @@ export class SalonHost {
   stopCountdowns = () => {};
 
   startGame = () => {
-    this.socket?.emit("salon_start");
+    this.send("salon_start");
     this.phase = "starting";
   };
   nextRound = () => {
-    this.socket?.emit("salon_next_round");
+    this.send("salon_next_round");
     this.stopCountdowns();
   };
   restartGame = () => {
-    this.socket?.emit("salon_restart");
+    this.send("salon_restart");
   };
   // La réponse « salon_closed » ramène sur /salon ; connexion coupée : pas de
   // réponse, on part quand même
   closeSalon = () => {
-    this.socket?.emit("salon_close");
+    this.send("salon_close");
     setTimeout(() => (window.location.href = "/salon"), 2000);
   };
   setQrBig = (on) => {
-    this.socket?.emit("salon_qr_big", { on });
+    this.send("salon_qr_big", { on });
   };
   togglePause = () => {
-    this.socket?.emit(this.paused ? "salon_resume" : "salon_pause");
+    this.send(this.paused ? "salon_resume" : "salon_pause");
   };
 
   // Garde les indicateurs de la manche (A/T) quand la liste est renvoyée

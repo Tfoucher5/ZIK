@@ -103,13 +103,14 @@ describe("dossier d'un appel", () => {
     const facts = dossierFacts(
       [
         ev(-3, "erreur", { handler: "salon_submit_guess" }),
+        ev(-3, "lente", { handler: "salon_video_failed" }),
         ev(-2, "note", {}, "Musique en panne : la partie attend"),
       ],
       call(),
     );
     expect(facts[2].tone).toBe("bad");
     expect(facts[2].text).toBe(
-      "1 erreur serveur (salon_submit_guess). Musique en panne 1 fois, à 21:40.",
+      "1 erreur serveur (salon_submit_guess). 1 commande bloquée plus de 8 s (salon_video_failed). Musique en panne 1 fois, à 21:40.",
     );
   });
 
@@ -273,6 +274,11 @@ describe("fil autour de l'appel", () => {
         data: { manche: 2, trouves: 0, raison: "Temps écoulé !" },
       }).what,
     ).toBe("réponse de la manche 2 (0 ont trouvé · Temps écoulé !)");
+    expect(feedLine({ type: "lente", data: { handler: "x" } })).toMatchObject({
+      who: "Serveur",
+      cat: "erreurs",
+      tone: "warn",
+    });
     expect(feedLine({ type: "erreur", data: { handler: "x" } }).cat).toBe(
       "erreurs",
     );

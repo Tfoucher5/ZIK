@@ -1,6 +1,6 @@
 {
   "name": "zik-music.fr",
-  "version": "3.38.0",
+  "version": "3.39.0",
   "description": "Blind Test Multijoueur",
   "type": "module",
   "engines": {
@@ -48,6 +48,7 @@
     "eslint": "^10.15.0",
     "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-svelte": "^3.24.1",
+    "fast-check": "4.11.0",
     "globals": "^17.13.0",
     "knip": "^6.51.1",
     "prettier": "^3.10.1",

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { listenPlayer } from "../playerEvents.js";
-import { quitQueue } from "../playerJoin.js";
+import { joinInputError, quitQueue } from "../playerJoin.js";
 
 function ecoute(p) {
   const handlers = {};
@@ -142,5 +142,14 @@ describe("téléphone en file d'attente", () => {
     expect(p.leave).toHaveBeenCalled();
     expect(p.waiting).toBe(false);
     expect(p.joinError).toBe("L'hôte a fermé la soirée.");
+  });
+});
+
+describe("saisie avant de rejoindre", () => {
+  it("code trop court, pseudo vide, ou rien à redire", () => {
+    expect(joinInputError("KZ4P2", "Lina")).toMatch(/6 caractères/);
+    expect(joinInputError("", "Lina")).toMatch(/6 caractères/);
+    expect(joinInputError("KZ4P2M", "")).toMatch(/pseudo/);
+    expect(joinInputError("KZ4P2M", "Lina")).toBe("");
   });
 });

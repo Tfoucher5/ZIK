@@ -1,35 +1,51 @@
 <script>
+  import { page } from '$app/state';
+  import { placeOf } from '#lib/shared/admin/spaces.js';
+
   let { title, children } = $props();
+  const space = $derived(placeOf(page.url.pathname)?.space.label);
 </script>
 
 <header class="ph">
-  <h1>{title}</h1>
-  {@render children?.()}
+  <div class="ph-text">
+    {#if space && space !== title}<span class="a-label-dot">{space}</span>{/if}
+    <h1>{title}</h1>
+  </div>
+  {#if children}<div class="ph-actions">{@render children()}</div>{/if}
 </header>
 
 <style>
   .ph {
-    position: sticky;
-    top: 0;
-    z-index: 50;
     display: flex;
-    align-items: center;
-    gap: 12px;
-    margin: 0 -16px;
-    padding: 12px 16px;
-    background: rgba(11, 10, 16, 0.92);
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--a-line);
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px 20px;
+    padding: 22px 0 6px;
+  }
+  .ph-text {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
   }
   h1 {
-    flex: 1;
     font-family: var(--a-display);
-    font-size: 1.5rem;
-    font-weight: 800;
+    font-size: clamp(2.5rem, 11vw, 4rem);
+    font-weight: 900;
+    line-height: 0.86;
+    letter-spacing: -0.01em;
     text-transform: uppercase;
+    text-wrap: balance;
     color: var(--a-fg);
   }
+  .ph-actions {
+    display: flex;
+    max-width: 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
   @media (min-width: 900px) {
-    .ph { margin: 0 -28px; padding: 16px 28px; }
+    .ph { padding-top: 30px; }
   }
 </style>

@@ -2,6 +2,7 @@
 import { salonRooms, salonJournal, healthProbes } from "../../state.js";
 import { salonLiveState } from "./admin.js";
 import { now as nowMs } from "./clock.js";
+import { phaseOf } from "./phases.js";
 
 // /admin/coeur : ce qui se passe dans un salon, là, maintenant. Lecture seule,
 // jamais le titre ni la réponse en cours (la page peut circuler en capture).
@@ -11,29 +12,43 @@ export const codeOf = (v) => {
   return /^[A-Z0-9]{4,8}$/.test(c) ? c : null;
 };
 
-function step(g) {
-  if (g.phase === "lobby" && g._starting) return "starting";
-  if (g.phase !== "round") return g.phase;
-  return g.timerActive || g.paused ? "round" : "media";
-}
+// Les 6 étapes de la frise de /admin/coeur, depuis la table des phases
+/** @type {Record<import("./phases.js").Phase, string>} */
+const STEP = {
+  lobby: "lobby",
+  intermission: "lobby",
+  starting: "starting",
+  resolving: "media",
+  media: "media",
+  outage: "media",
+  round: "round",
+  paused: "round",
+  buzz: "round",
+  summary: "summary",
+  summaryPaused: "summary",
+  gameover: "gameover",
+};
+
+const LABELS = {
+  musicReady: "Filet du chrono",
+  outage: "Nouvel essai (panne de musique)",
+};
+const label = (type, g) =>
+  type === "break"
+    ? g._break?.kind === "start"
+      ? "Début de partie"
+      : "Manche suivante"
+    : LABELS[type];
 
 // Minuteurs armés : échéance quand on la connaît, sinon seulement leur nom
-function timers(salon, now) {
+function timers(salon) {
   const g = salon.game;
   const out = [];
   if (g.phase === "round" && g.timerActive && !g.paused && g.endsAt)
     out.push({ label: "Fin de manche", at: g.endsAt });
-  if (g.breakTimer && g._break?.endsAt > now)
-    out.push({
-      label: g._break.kind === "start" ? "Début de partie" : "Manche suivante",
-      at: g._break.endsAt,
-    });
-  // Seulement ceux que le moteur remet à null quand ils tombent ou sont annulés
-  const armed = [
-    [g.outageTimer, "Panne de musique"],
-    [salon._hostDcTimer, "Départ de l'hôte"],
-  ];
-  for (const [t, label] of armed) if (t) out.push({ label, at: null });
+  for (const t of g.timers ?? [])
+    out.push({ label: label(t.type, g), at: t.dueAt });
+  if (salon._hostDcTimer) out.push({ label: "Départ de l'hôte", at: null });
   return out;
 }
 
@@ -85,7 +100,7 @@ export function salonHeart(code, now = nowMs()) {
     code,
     pro: live.pro,
     phase: live.phase,
-    step: step(salon.game),
+    step: STEP[phaseOf(salon)],
     paused: live.paused,
     outage: live.outage,
     round: live.round,
@@ -108,7 +123,7 @@ export function salonHeart(code, now = nowMs()) {
       text: safeText(r),
       data: r.data,
     })),
-    timers: timers(salon, now),
+    timers: timers(salon),
     health: health(now),
   };
 }

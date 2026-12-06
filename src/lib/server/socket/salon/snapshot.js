@@ -6,6 +6,7 @@ import { scheduleDeparture } from "./leave.js";
 import { nextRound, scheduleCleanup } from "./timers.js";
 import { refreshPro } from "./pro.js";
 import { now as nowMs } from "./clock.js";
+import { arm, disarmAll } from "./alarms.js";
 
 // Instantané d'un salon dans Postgres (salon.snapshots) : écrit à chaque
 // changement de phase, de joueurs ou de réglages et sur SIGTERM, relu quand un
@@ -16,14 +17,7 @@ import { now as nowMs } from "./clock.js";
 
 // Timers de game recréés au réveil ; le cache des vidéos (Map indexée par
 // titre) part à part, dans refs
-const SKIP = [
-  "interval",
-  "breakTimer",
-  "musicReadyTimer",
-  "outageTimer",
-  "videos",
-  "fullPlaylist",
-];
+const SKIP = ["interval", "videos", "fullPlaylist"];
 const TITRES = ":titres";
 // La ligne des titres est rafraîchie pour ne pas expirer avant celle de l'état
 const PLAYLIST_REFRESH_MS = 30 * 60 * 1000;
@@ -43,13 +37,13 @@ const plain = (o) =>
 // sérialise qu'une fois
 export function serializeSalon(salon) {
   const g = salon.game;
-  const game = plain(g);
-  for (const k of SKIP) delete game[k];
+  const saved = plain(g);
+  for (const k of SKIP) delete saved[k];
   // session.js compare les titres par identité : on note leur place dans
   // fullPlaylist pour relier les copies au réveil (deux titres peuvent avoir
   // le même id)
   const at = (t) => g.fullPlaylist.indexOf(t);
-  game.refs = {
+  saved.refs = {
     playlist: salon._playlistAt ?? null,
     session: g.sessionPlaylist.map(at),
     played: g.played.map(at),
@@ -60,7 +54,7 @@ export function serializeSalon(salon) {
   };
   const players = {};
   for (const [u, p] of Object.entries(salon.players)) players[u] = plain(p);
-  return { ...plain(salon), banned: [...salon.banned], players, game };
+  return { ...plain(salon), banned: [...salon.banned], players, game: saved };
 }
 
 // Copie du dernier titre joué = titre en cours : la manche coupée est rejouée
@@ -107,18 +101,18 @@ export function reviveSalon(data, playlist = null) {
     : [];
   if (videos.length)
     game.videos = new Map(videos.map(([i, v]) => [game.fullPlaylist[i], v]));
+  // Panne : la manche ratée attendait son nouvel essai, elle repart pareil
+  const outage = game.phase === "round" && game.videoOutage;
   Object.assign(game, {
     interval: null,
-    breakTimer: null,
-    musicReadyTimer: null,
-    outageTimer: null,
+    timers: [],
     timerActive: false,
     buzzer: null,
     videoOutage: null,
   });
   // Manche coupée, même pendant la recherche de sa vidéo (phase pas encore
   // « round ») : elle est rejouée, son titre repasse en tête de la session
-  if (game.currentRound > game.history.length) {
+  if (game.currentRound > game.history.length || outage) {
     if (game.currentTrack && game.played.at(-1) === game.currentTrack) {
       game.played.pop();
       game.sessionPlaylist.push(game.currentTrack);
@@ -151,11 +145,7 @@ export function resumeAfterRestart(salon, io) {
     resumeIn: replay ? RESUME_DELAY_MS / 1000 : null,
   });
   if (!replay) return;
-  clearTimeout(game.breakTimer);
-  game.breakTimer = setTimeout(() => {
-    game.breakTimer = null;
-    nextRound(code, io);
-  }, RESUME_DELAY_MS);
+  arm(game, "break", RESUME_DELAY_MS, () => nextRound(code, io));
 }
 
 // Jamais bloquant ni levant : une base injoignable ne doit pas gêner la manche
@@ -222,9 +212,8 @@ export function freezeAndSaveAll() {
   for (const salon of Object.values(salonRooms)) {
     const g = salon.game;
     clearInterval(g.interval);
-    for (const t of ["breakTimer", "musicReadyTimer", "outageTimer"])
-      clearTimeout(g[t]);
-    g.interval = g.breakTimer = g.musicReadyTimer = g.outageTimer = null;
+    g.interval = null;
+    disarmAll(g);
   }
   const saves = Object.values(salonRooms).map(saveSnapshot);
   salonSnapshots.stopping = true;

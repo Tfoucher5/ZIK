@@ -20,85 +20,26 @@ vi.mock("../../../config.js", () => {
   return { supabase: db, getAdminClient: () => db };
 });
 
-const { salonRooms } = await import("../../../state.js");
-const { registerSalon } = await import("../index.js");
-const { addPlayer } = await import("../players.js");
 const { ROLES } = await import("../../../../shared/protocol/salon.js");
 const { LEGIT } = await import("../../__tests__/legit.js");
-const { CODE, CLE, makeIo, makeSocket, salonDeTest } =
-  await import("./salonHarness.js");
-
-// Photo du salon : minuteurs et fonctions retirés, ensembles en listes
-const photo = () =>
-  JSON.stringify(salonRooms[CODE], (k, v) => {
-    if (typeof v === "function") return undefined;
-    if (v?.constructor?.name === "Timeout") return "minuteur";
-    if (v instanceof Set) return [...v];
-    if (v instanceof Map) return [...v];
-    return v;
-  });
+const { photo, ouvreSalonPro, fermeSalonPro, manche } =
+  await import("./salonPro.js");
+const { salonRooms } = await import("../../../state.js");
+const { CODE } = await import("./salonHarness.js");
 
 let h, sockets, erreurs;
 
-async function entre(id, evt, payload) {
-  const s = makeSocket(id, h.rooms);
-  s.recus = [];
-  s.emit = (event, p) => s.recus.push(event, p);
-  h.io.sockets.sockets.set(id, s);
-  h.connecte(s);
-  if (evt) await s.handlers[evt](payload, () => {});
-  return s;
-}
-
-// Salon Pro avec équipes, deux téléphones (les payloads réels visent
-// « Julie »), une demande de place en attente, une soirée déjà jouée, et un
-// joueur nommé « undefined » : la TV n'a pas de pseudo et ne doit jamais
-// jouer à sa place
 beforeEach(async () => {
   vi.useFakeTimers();
   signale.mockClear();
   erreurs = vi.spyOn(console, "error").mockImplementation(() => {});
-  salonDeTest();
-  const salon = salonRooms[CODE];
-  salon.pro = true;
-  salon.nightGames = 1;
-  salon.settings.teams = [0, 1, 2].map((id) => ({ id, name: `É${id}` }));
-  h = makeIo();
-  registerSalon(h.io);
-  const tel = (id, username) =>
-    entre(id, "salon_join_player", { code: CODE, username });
-  sockets = {
-    admin: await entre("tv", "salon_join_host", { code: CODE, key: CLE }),
-    player: await tel("tel", "Ana"),
-    public: await entre("inconnu"),
-  };
-  await tel("tel2", "Julie");
-  addPlayer(salon, "undefined", "tv");
-  salon._reclaims = { Julie: "autre" };
+  ({ h, sockets } = await ouvreSalonPro());
 });
 afterEach(() => {
-  const g = salonRooms[CODE]?.game;
-  clearInterval(g?.interval);
-  clearTimeout(g?.breakTimer);
-  clearTimeout(salonRooms[CODE]?._cleanupTimer);
-  delete salonRooms[CODE];
+  fermeSalonPro();
   erreurs.mockRestore();
   vi.useRealTimers();
 });
-
-const manche = (g, extra) =>
-  Object.assign(g, {
-    phase: "round",
-    currentRound: 1,
-    currentTrack: { id: "t1", artist: "Daft Punk", title: "One More Time" },
-    currentVideo: { id: "dQw4w9WgXcQ", start: 0 },
-    choices: ["a", "b", "c", "d"],
-    correctChoiceIndex: 0,
-    timerActive: true,
-    timerValue: 20,
-    startTime: Date.now(),
-    ...extra,
-  });
 
 const PHASES = {
   accueil: () => {},

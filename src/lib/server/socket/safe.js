@@ -5,6 +5,9 @@
 
 import { salonRooms } from "../state.js";
 import { record } from "./salon/journal.js";
+import { journalRefusal, refusedIn } from "./salon/phases.js";
+import { dispatch, enFile } from "./salon/actor.js";
+import { cmdIdOf, emetteurOf, sansCmdId, vue } from "./salon/renvoi.js";
 
 const MAX_STRING = 500;
 
@@ -51,19 +54,72 @@ export function validate(schema, payload) {
 export function safe(socket, name, schema, fn) {
   socket.on(name, async (...args) => {
     const ack = typeof args.at(-1) === "function" ? args.pop() : null;
+    const file = enFile(name) ? salonRooms[socket.salonCode] : null;
+    const id = file ? cmdIdOf(args[0]) : null;
+    const emetteur = id ? emetteurOf(socket) : null;
+    /** @type {import("./salon/renvoi.js").Vue | null} */
+    let notee = null;
     let replied = false;
     const reply = (...res) => {
       replied = true;
+      if (notee) notee.res = res;
       ack?.(...res);
     };
-    const data = validate(schema, args[0]);
+    // Avec un cmdId, un accusé part toujours, le même au renvoi
+    const finit = () => {
+      if (!notee) return;
+      if (!replied) reply({ ok: true });
+      notee.fini();
+    };
+    const brut = args[0];
+    const avecCmdId =
+      file && brut && typeof brut === "object" && Object.hasOwn(brut, "cmdId");
+    const data = validate(schema, avecCmdId ? sansCmdId(brut) : brut);
     if (data === null) return reply({ ok: false, code: "invalid_payload" });
-    try {
-      await fn(data, reply);
-    } catch (err) {
+    const fail = (err) => {
       console.error(`[socket] ${name}`, err?.stack ?? err);
       record(salonRooms[socket.salonCode], "erreur", { handler: name });
       if (!replied) reply({ ok: false, code: "server_error" });
+    };
+    const run = () => {
+      // Renvoi d'une commande déjà vue (salon/renvoi.js) : sa réponse, une fois
+      // la première finie, sans la rejouer
+      if (emetteur) {
+        const { vue: v, deja } = vue(file, emetteur, `${name}:${id}`);
+        // Hors file : un renvoi n'y attend pas la fin d'une commande dépassée
+        if (deja) return void v.done.then(() => ack?.(...v.res)).catch(fail);
+        notee = v;
+      }
+      // Commande de soirée hors de sa phase (salon/phases.js) : refusée comme
+      // son handler l'aurait fait, journalisée si la régie ou la TV l'envoie.
+      // Jugée à son tour dans la file : la phase a pu changer en attendant
+      const salon = salonRooms[socket.salonCode];
+      const phase = salon ? refusedIn(name, salon) : null;
+      if (phase) {
+        if (journalRefusal(name) && socket.salonAdmin === salon.code)
+          record(salon, "refus", {
+            handler: name,
+            phase,
+            role: socket.salonRole,
+          });
+        return reply(null);
+      }
+      return fn(data, reply);
+    };
+    let depassee = false;
+    try {
+      // Les commandes d'un salon passent une par une (salon/actor.js)
+      // Dépassée, elle tourne encore : son erreur tardive reste traitée
+      await (file
+        ? dispatch(file, run, (enCours) => {
+            depassee = true;
+            record(file, "lente", { handler: name });
+            enCours.catch(fail).finally(finit);
+          })
+        : run());
+    } catch (err) {
+      fail(err);
     }
+    if (!depassee) finit();
   });
 }

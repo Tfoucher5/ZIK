@@ -79,10 +79,29 @@ describe("cœur d'un salon", () => {
   });
 
   it("manche sans chrono ni pause : la TV cherche encore la musique", () => {
-    salonRooms.AB12 = salon("AB12", { timerActive: false, musicReadyTimer: 1 });
+    salonRooms.AB12 = salon("AB12", {
+      timerActive: false,
+      timers: [{ type: "musicReady", dueAt: NOW + 12_000 }],
+    });
     const h = salonHeart("AB12", NOW);
     expect(h.step).toBe("media");
-    expect(h.timers).toEqual([]);
+    expect(h.timers).toEqual([{ label: "Filet du chrono", at: NOW + 12_000 }]);
+  });
+
+  it("frise lue sur la table des phases : revanche, recherche, panne", () => {
+    const etape = (game) => {
+      salonRooms.AB12 = salon("AB12", game);
+      return salonHeart("AB12", NOW).step;
+    };
+    expect(etape({ phase: "gameover", _starting: true })).toBe("starting");
+    expect(etape({ phase: "summary", gen: 2, _resolving: { gen: 2 } })).toBe(
+      "media",
+    );
+    expect(etape({ phase: "summary", videoOutage: true })).toBe("media");
+    expect(etape({ phase: "summary", paused: true })).toBe("summary");
+    expect(etape({ phase: "round", paused: true, timerActive: false })).toBe(
+      "round",
+    );
   });
 
   it("décompte et minuteurs de départ : échéance si connue, sinon le nom", () => {
@@ -90,13 +109,17 @@ describe("cœur d'un salon", () => {
       "AB12",
       {
         phase: "summary",
-        breakTimer: 1,
+        timers: [
+          { type: "break", dueAt: NOW + 5000 },
+          { type: "outage", dueAt: NOW + 9000 },
+        ],
         _break: { kind: "next", endsAt: NOW + 5000 },
       },
       { _hostDcTimer: 1, _cleanupTimer: 1 },
     );
     expect(salonHeart("AB12", NOW).timers).toEqual([
       { label: "Manche suivante", at: NOW + 5000 },
+      { label: "Nouvel essai (panne de musique)", at: NOW + 9000 },
       { label: "Départ de l'hôte", at: null },
     ]);
   });

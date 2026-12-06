@@ -29,29 +29,36 @@
   gap: 6px;
   align-content: start;
   min-width: 0;
-  padding: 14px;
-  border: 1px solid var(--a-line);
-  border-radius: 14px;
-  background: var(--a-surface);
+  padding: 18px;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  background:
+    linear-gradient(var(--a-surface), var(--a-surface)) padding-box,
+    var(--a-edge) border-box;
 }
 a.a-kpi:hover {
-  border-color: var(--a-dim);
+  background:
+    linear-gradient(var(--a-surface2), var(--a-surface2)) padding-box,
+    var(--a-edge) border-box;
 }
 .a-kpi-label {
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-family: var(--a-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   color: var(--a-muted);
 }
 .a-kpi-value {
   font-family: var(--a-display);
-  font-size: 1.9rem;
-  font-weight: 800;
-  line-height: 1;
+  font-size: 2.8rem;
+  font-weight: 900;
+  line-height: 0.9;
   color: var(--a-fg);
   font-variant-numeric: tabular-nums;
 }
 .a-kpi-sub {
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   color: var(--a-dim);
 }
 .a-kpi-sub.up {
@@ -63,12 +70,14 @@ a.a-kpi:hover {
 
 .a-section {
   display: grid;
-  gap: 12px;
+  gap: 14px;
   min-width: 0;
-  padding: 16px;
-  border: 1px solid var(--a-line);
-  border-radius: 16px;
-  background: var(--a-surface);
+  padding: 20px;
+  border: 1px solid transparent;
+  border-radius: 22px;
+  background:
+    linear-gradient(var(--a-surface), var(--a-surface)) padding-box,
+    var(--a-edge) border-box;
 }
 .a-section-head {
   display: flex;
@@ -79,9 +88,10 @@ a.a-kpi:hover {
 .a-section-head h2,
 .a-section-head h3 {
   font-family: var(--a-display);
-  font-size: 1.1rem;
-  font-weight: 800;
-  letter-spacing: 0.03em;
+  font-size: 1.5rem;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.01em;
   text-transform: uppercase;
   color: var(--a-fg);
 }
@@ -100,10 +110,10 @@ a.a-kpi:hover {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 42px;
-  padding: 0 12px;
-  border: 1px solid var(--a-line);
-  border-radius: 10px;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--a-line2);
+  border-radius: 999px;
   background: var(--a-surface);
 }
 .a-search:focus-within {
@@ -131,7 +141,7 @@ a.a-kpi:hover {
 .a-table-wrap {
   overflow-x: auto;
   border: 1px solid var(--a-line);
-  border-radius: 14px;
+  border-radius: 20px;
   background: var(--a-surface);
 }
 .a-table {
@@ -141,18 +151,19 @@ a.a-kpi:hover {
   color: var(--a-fg);
 }
 .a-table th {
-  padding: 10px 14px;
+  padding: 12px 16px;
   border-bottom: 1px solid var(--a-line);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
+  font-family: var(--a-mono);
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
   text-align: left;
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--a-dim);
 }
 .a-table td {
-  padding: 10px 14px;
+  padding: 12px 16px;
   border-bottom: 1px solid var(--a-line);
   vertical-align: middle;
 }
@@ -186,7 +197,7 @@ a.a-kpi:hover {
   flex: 0 0 auto;
   width: 44px;
   height: 44px;
-  border-radius: 8px;
+  border-radius: 10px;
   object-fit: cover;
   background: var(--a-surface2);
 }
@@ -201,7 +212,7 @@ a.a-kpi:hover {
   display: block;
   height: 100%;
   border-radius: 99px;
-  background: var(--a-accent);
+  background: var(--a-grad);
 }
 .a-meter > i.good {
   background: var(--a-good);

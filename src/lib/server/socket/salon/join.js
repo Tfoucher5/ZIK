@@ -20,6 +20,7 @@ import { announceNextVideo, prepareSession, settingsView } from "./session.js";
 import { supportView } from "./support.js";
 import { eveningView, protocolView } from "./evening.js";
 import { note } from "./journal.js";
+import { PROTOCOL } from "../../../shared/protocol/salon.js";
 import { switchSalon } from "./leave.js";
 import { dropReclaim, pendingReclaims } from "./reclaim.js";
 import { scheduleCleanup, sendBreak, timerClock } from "./timers.js";
@@ -281,6 +282,7 @@ export function joinPlayer(
   socket.emit("salon_joined", {
     username,
     token: player.token,
+    protocol: PROTOCOL,
     settings: phoneSettings(salon),
     team: player.team,
     ...phoneLists(salon, username),

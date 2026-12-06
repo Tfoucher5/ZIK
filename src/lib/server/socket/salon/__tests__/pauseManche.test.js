@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { disarmAll } from "../alarms.js";
 
 const m = vi.hoisted(() => ({ settings: vi.fn() }));
 
@@ -34,7 +35,8 @@ const { salonRooms, setIO } = await import("../../../state.js");
 const { startNextRound } = await import("../rounds.js");
 const { supportSkip } = await import("../admin.js");
 const { registerSalon } = await import("../index.js");
-const { serializeSalon, reviveSalon } = await vi.importActual("../snapshot.js");
+const { serializeSalon, reviveSalon, resumeAfterRestart } =
+  await vi.importActual("../snapshot.js");
 const { CODE, CLE, makeIo, makeSocket, salonDeTest } =
   await import("./salonHarness.js");
 
@@ -79,9 +81,7 @@ beforeEach(() => {
 afterEach(() => {
   const g = salonRooms[CODE]?.game;
   clearInterval(g?.interval);
-  clearTimeout(g?.musicReadyTimer);
-  clearTimeout(g?.breakTimer);
-  clearTimeout(g?.outageTimer);
+  if (g) disarmAll(g);
   clearTimeout(salonRooms[CODE]?._cleanupTimer);
   vi.useRealTimers();
   setIO(null);
@@ -172,4 +172,23 @@ describe("manche tenue et redémarrage du serveur", () => {
       expect(manches()).toHaveLength(1);
       expect(game).toMatchObject({ phase: "round", currentRound: 2 });
     });
+
+  // Trouvé par le test de modèle : la manche ratée gardait la phase « round »
+  // sans chrono ni minuteur, plus rien ne la relançait
+  it("panne en attente : la partie repart après le redémarrage", async () => {
+    salonRooms[CODE].game.skipStreak = 3;
+    const avant = (await titreRemplace()).game;
+    const data = JSON.parse(JSON.stringify(serializeSalon(salonRooms[CODE])));
+    // Le vieux serveur est arrêté : son nouvel essai ne partira jamais
+    disarmAll(avant);
+    salonRooms[CODE] = reviveSalon(data, null);
+    const game = salonRooms[CODE].game;
+    expect(game).toMatchObject({ phase: "summary", currentRound: 1 });
+
+    resumeAfterRestart(salonRooms[CODE], h.io);
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(manches()).toHaveLength(2);
+    expect(game).toMatchObject({ phase: "round", currentRound: 2 });
+    expect(game.history).toHaveLength(1);
+  });
 });

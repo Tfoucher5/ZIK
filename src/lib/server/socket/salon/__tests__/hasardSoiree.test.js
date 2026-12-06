@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { disarm } from "../alarms.js";
 
 vi.mock("../../game/audio.js", () => ({ validPreviewUrl: () => null }));
 vi.mock("../../../services/music/deezer.js", () => ({
@@ -73,7 +74,7 @@ async function mancheQcm() {
   await startNextRound(CODE, io);
   const g = salonRooms[CODE].game;
   clearInterval(g.interval);
-  clearTimeout(g.musicReadyTimer);
+  disarm(g, "musicReady");
   return g.choices;
 }
 
