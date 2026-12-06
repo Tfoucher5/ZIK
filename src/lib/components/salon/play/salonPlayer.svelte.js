@@ -2,13 +2,7 @@ import { watchConnection } from "../connection.js";
 import { io } from "socket.io-client";
 import { listenPlayer } from "./playerEvents.js";
 import { forgetResume, leaveResume, readResume } from "./resume.js";
-
-// Les trois premiers, plus soi-même si on n'y est pas
-export function podium(ranking) {
-  if (!ranking) return [];
-  const { top, me } = ranking;
-  return me && me.rank > 3 ? [...top, me] : top;
-}
+import { podium } from "./endView.js";
 
 // État du téléphone d'un joueur du mode Salon et connexion à la partie.
 export class SalonPlayer {
@@ -34,6 +28,8 @@ export class SalonPlayer {
   username = $state("");
   code = $state("");
   title = $state(null); // nom de la soirée, dessiné sur la story
+  invite = $state(false); // carte « Organiser ma soirée » (jamais en soirée Pro)
+  ended = $state(false); // l'hôte a fermé la soirée : écran de fin, l'invitation devant
   answerMode = $state("free");
   phase = $state("lobby");
   round = $state(0);

@@ -1,3 +1,4 @@
+// @ts-check
 export const SNIPPET_DURATIONS = [1, 2, 4, 7, 11, 16];
 export const MAX_ATTEMPTS = SNIPPET_DURATIONS.length;
 

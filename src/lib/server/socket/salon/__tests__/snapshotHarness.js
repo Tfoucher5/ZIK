@@ -29,6 +29,18 @@ export function salonEnManche() {
     origin: "site",
     createdAt: 1_000,
     firstMusicAt: 2_000,
+    journalId: "11111111-2222-4333-8444-555555555555",
+    journalSeq: 42,
+    support: {
+      open: true,
+      requestedAt: 3_000,
+      closedAt: null,
+      adminJoined: false,
+      seq: 1,
+      messages: [{ id: 1, from: "host", text: "Aide", at: 3_000 }],
+      callId: "c1",
+    },
+    _journalClosed: true,
     _hostDcTimer: setTimeout(() => {}, 1e6),
     _cleanupTimer: setTimeout(() => {}, 1e6),
     _coalesce: {},
@@ -37,6 +49,7 @@ export function salonEnManche() {
       roundDuration: 30,
       teams: [{ id: 0, name: "R" }],
       title: "Quiz du jeudi",
+      sharePlaylists: true,
     },
     players: {},
     banned: new Set(["troll", "jeton-banni"]),
@@ -61,6 +74,8 @@ export function salonEnManche() {
       history: [{ answer: "A - Titre 0", cover: null }],
       paused: false,
       dbGameId: "g1",
+      firstFinder: "Ana",
+      firstFinderS: 2.4,
     },
   };
   const ana = addPlayer(salon, "Ana", "s1");
@@ -69,6 +84,9 @@ export function salonEnManche() {
     score: 450,
     scoreBeforeRound: 300,
     night: 900,
+    streak: 3,
+    _closeAt: 5,
+    _buzzMissAt: 6,
   });
   ana._dcTimer = setTimeout(() => {}, 1e6);
   addPlayer(salon, "Bob", "s2").score = 100;
@@ -76,6 +94,7 @@ export function salonEnManche() {
   Object.assign(addPlayer(salon, "Zoe", "s3"), {
     score: 80,
     scoreBeforeRound: 50,
+    streak: 2,
   });
   departPlayer(salon, "Zoe");
   return salon;

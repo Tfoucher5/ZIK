@@ -1,3 +1,4 @@
+// @ts-check
 import { reportTrackIssue } from "../../services/music/trackIssues.js";
 import { recordSalonGameStart } from "./persist.js";
 import {
@@ -67,7 +68,7 @@ export function registerControl(socket, io) {
   // attendre le délai prévu pour une simple déconnexion de l'hôte
   safe(socket, "salon_close", {}, () => {
     const salon = adminSalon(socket);
-    if (salon) cleanupNow(salon.code, io, "L'hôte a fermé la soirée.");
+    if (salon) cleanupNow(salon.code, io, "L'hôte a fermé la soirée.", true);
   });
 
   safe(socket, "salon_kick", { username: key(20) }, ({ username }) => {

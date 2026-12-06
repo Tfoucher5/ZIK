@@ -5,6 +5,7 @@
   import { push, initPush, enablePush, disablePush } from '#lib/client/push.svelte.js';
   import { ago } from '#lib/shared/admin/stats-utils.js';
   import { describeDevice } from '#lib/shared/admin/reports.js';
+  import { prepSummary } from '#lib/shared/admin/soundPrep.js';
 
   let { data, form } = $props();
 
@@ -155,6 +156,12 @@
       <button class="a-btn" type="submit" disabled={busy === 'deezerIds' || data.deezerLeft === 0}>{busy === 'deezerIds' ? 'Recherche…' : 'Compléter les identifiants Deezer'}</button>
       {#if form?.deezerIds}<p class="a-ok">Vérifiés : {form.deezerIds.checked}, trouvés : {form.deezerIds.found}{form.deezerIds.failed ? `, ${form.deezerIds.failed} à reprendre` : ''}.</p>{/if}
       {#if form?.deezerIdsError}<p class="a-err">{form.deezerIdsError}</p>{/if}
+    </form>
+    <form method="POST" action="?/soundPrep" class="a-card grid" use:enhance={submit('soundPrep')}>
+      <p class="a-muted small">Chaque nuit, entre 2 h et 7 h, le serveur prépare sur Deezer les extraits candidats des titres à réparer. Ce bouton en prépare 40 tout de suite, sauf pendant une manche.</p>
+      <button class="a-btn" type="submit" disabled={busy === 'soundPrep'}>{busy === 'soundPrep' ? 'Préparation…' : 'Préparer des sons maintenant'}</button>
+      {#if form?.soundPrep}<p class="a-ok">{prepSummary(form.soundPrep)}</p>{/if}
+      {#if form?.soundPrepError}<p class="a-err">{form.soundPrepError}</p>{/if}
     </form>
 
     <h2 class="a-h2">Maintenance</h2>

@@ -19,6 +19,7 @@ import { dailyCardsMaintenance } from "./src/lib/server/services/cards/maintenan
 import { startPushSchedule } from "./src/lib/server/services/notify/pushSchedule.js";
 import { pushError } from "./src/lib/server/state.js";
 import { startVideoResolver } from "./src/lib/server/services/music/videoResolver.js";
+import { startSoundPrep } from "./src/lib/server/services/music/soundPrep.js";
 import { autoUpdateYtDlp } from "./src/lib/server/audio/ytdlpUpdate.js";
 import { announceLatestNews } from "./src/lib/server/services/notify/notifications.js";
 import { loadSalonNotice } from "./src/lib/server/services/admin/salonNotice.js";
@@ -27,6 +28,10 @@ import {
   startHealthMonitor,
   healthz,
 } from "./src/lib/server/services/health/monitor.js";
+import {
+  startJournal,
+  flushJournal,
+} from "./src/lib/server/services/journal/buffer.js";
 import {
   startAnalytics,
   flush as flushAnalytics,
@@ -87,7 +92,9 @@ setInterval(dailyCardsMaintenance, 24 * 60 * 60 * 1000);
 startPushSchedule();
 startHealthMonitor();
 startAnalytics();
+startJournal();
 startVideoResolver();
+startSoundPrep();
 
 // Déploiement : Railway envoie SIGTERM à l'ancien conteneur une fois le nouveau
 // prêt. Les salons sont prévenus et sauvegardés ; leurs écrans et téléphones se
@@ -97,9 +104,9 @@ process.once("SIGTERM", async () => {
   for (const code of Object.keys(salonRooms))
     io.to(`salon:${code}`).emit("salon_server_restart");
   await Promise.all([freezeAndSaveAll(), saveAllPlayers()]);
-  // Les soirées d'abord ; la mesure n'a qu'une seconde de plus
+  // Les soirées d'abord ; journal et mesure n'ont qu'une seconde de plus
   await Promise.race([
-    flushAnalytics(),
+    Promise.all([flushJournal({ final: true }), flushAnalytics()]),
     new Promise((r) => setTimeout(r, 1000)),
   ]);
   process.exit(0);

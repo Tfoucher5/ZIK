@@ -1,26 +1,45 @@
 <script>
-  import { ago } from '#lib/shared/admin/stats-utils.js';
   import TrackCover from './TrackCover.svelte';
-  import TrackFlags from './TrackFlags.svelte';
+  import TrackHealth from './TrackHealth.svelte';
+  import { togglePage } from './selection.js';
 
-  /** Titres du catalogue : liste sur mobile, tableau sur PC, pagination. */
-  let { tracks, count, page, totalPages, onOpen, onPage } = $props();
+  /** Titres du catalogue avec leur santé et la sélection : liste sur mobile, tableau sur PC. */
+  let { tracks, count, page, totalPages, selected, onOpen, onPage } = $props();
 
   const fmt = (n) => n.toLocaleString('fr-FR');
+  const allOn = $derived(tracks.length > 0 && tracks.every((t) => selected.has(t.id)));
+  const toggleAll = () => togglePage(selected, tracks.map((t) => t.id));
+  const toggle = (id) => (selected.has(id) ? selected.delete(id) : selected.add(id));
 </script>
+
+{#snippet pick(t)}
+  <label class="pick">
+    <input type="checkbox" checked={selected.has(t.id)} onchange={() => toggle(t.id)} />
+    <span class="a-sr">Choisir « {t.title} »</span>
+  </label>
+{/snippet}
+
+{#snippet found(t)}
+  {#if t.found === null}
+    <span class="a-muted">pas joué</span>
+  {:else}
+    <span class="found"><span class="bar" aria-hidden="true"><i class:low={t.low} style="width:{t.found}%"></i></span>{t.found} %</span>
+  {/if}
+{/snippet}
 
 <p class="a-muted count">{fmt(count)} titre{count > 1 ? 's' : ''}</p>
 <ul class="a-list mobile">
   {#each tracks as t (t.id)}
-    <li>
+    <li class="m-row">
+      {@render pick(t)}
       <button class="a-row" type="button" onclick={() => onOpen(t.id)}>
         <TrackCover {t} />
         <span class="a-row-main">
           <span class="a-row-title">{t.title}</span>
-          <span class="a-row-sub">{t.artist}</span>
+          <span class="a-row-sub">{t.artist}{t.year ? ` · ${t.year}` : ''}</span>
           <span class="tags">
-            <TrackFlags {t} />
-            <em class="a-tag">{t.playlistCount} playlist{t.playlistCount > 1 ? 's' : ''}</em>
+            <TrackHealth {t} />
+            {#if !t.cover_url}<em class="a-tag warn">sans pochette</em>{/if}
           </span>
         </span>
       </button>
@@ -32,35 +51,30 @@
   <table class="a-table">
     <thead>
       <tr>
+        <th class="ck"><label class="pick"><input type="checkbox" checked={allOn} onchange={toggleAll} /><span class="a-sr">Choisir toute la page</span></label></th>
         <th>Titre</th>
+        <th>Son</th>
+        <th>Pochette</th>
+        <th class="num">Année</th>
+        <th>Trouvé</th>
         <th class="num">Playlists</th>
-        <th class="num">Zikle</th>
-        <th>État</th>
-        <th>Source</th>
-        <th>Ajouté</th>
-        <th></th>
       </tr>
     </thead>
     <tbody>
       {#each tracks as t (t.id)}
-        <tr>
+        <tr class:on={selected.has(t.id)}>
+          <td class="ck">{@render pick(t)}</td>
           <td>
             <button class="cell" type="button" onclick={() => onOpen(t.id)}>
               <TrackCover {t} size="sm" />
               <span class="cell-main"><b>{t.title}</b><span class="a-muted">{t.artist}</span></span>
             </button>
           </td>
-          <td class="num">{t.playlistCount}</td>
-          <td class="num">{t.zikleDays || '—'}</td>
-          <td><span class="tags"><TrackFlags {t} /></span></td>
-          <td class="a-muted">{t.source}</td>
-          <td class="a-muted nowrap">{ago(t.created_at)}</td>
-          <td>
-            <div class="row-actions">
-              <button class="a-btn small" type="button" onclick={() => onOpen(t.id)}>Ouvrir</button>
-              <button class="a-btn small" type="button" onclick={() => onOpen(t.id, 'video')}>Réparer</button>
-            </div>
-          </td>
+          <td><TrackHealth {t} /></td>
+          <td>{#if t.cover_url}<span class="a-muted">oui</span>{:else}<em class="a-tag warn">manque</em>{/if}</td>
+          <td class="num">{t.year ?? '—'}</td>
+          <td>{@render found(t)}</td>
+          <td class="num">{t.playlist_count}</td>
         </tr>
       {/each}
     </tbody>
@@ -77,8 +91,18 @@
 
 <style>
   .count { font-size: 0.82rem; }
-  .tags { display: flex; flex-wrap: wrap; gap: 4px; }
-  .a-row .tags { margin-top: 3px; }
+  .tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 3px; }
+  .m-row { display: flex; align-items: center; }
+  .m-row .a-row { flex: 1; min-width: 0; }
+  tr.on { background: var(--a-surface2); }
+  .a-pager .a-btn { min-height: 44px; }
+  .pick { display: grid; place-items: center; width: 44px; min-height: 44px; flex: none; cursor: pointer; }
+  .pick input { width: 20px; height: 20px; accent-color: var(--a-fg); cursor: pointer; }
+  .ck { width: 52px; padding-left: 4px; padding-right: 0; }
+  .found { display: inline-flex; align-items: center; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; white-space: nowrap; }
+  .bar { width: 80px; height: 5px; border-radius: 99px; background: var(--a-surface2); overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--a-fg); }
+  .bar i.low { background: var(--a-warn); }
 
   .desktop { display: none; }
   @media (min-width: 900px) {
@@ -101,6 +125,4 @@
   .cell:hover b { color: var(--a-accent); }
   .cell-main { display: grid; min-width: 0; }
   .cell-main .a-muted { font-size: 0.82rem; }
-  .row-actions { display: flex; justify-content: flex-end; gap: 6px; }
-  .nowrap { white-space: nowrap; }
 </style>

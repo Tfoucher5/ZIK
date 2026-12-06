@@ -1,7 +1,8 @@
 import { playSound, SOUNDS } from "./sounds.js";
-import { SPECIAL_INTRO_MS } from "../../../data/salonOptions.js";
+import { FLASH_S, SPECIAL_INTRO_MS } from "../../../data/salonOptions.js";
 import { countdown, listenCountdowns } from "../countdown.js";
 import { forgetSalon } from "../../../client/salonClient.js";
+import { reloadIfStale } from "../relance/perime.js";
 
 // Réactions de l'écran TV aux événements du salon (état h : SalonHost).
 export function listenHost(h, socket) {
@@ -19,6 +20,7 @@ export function listenHost(h, socket) {
     if (resumeIn == null) setTimeout(() => (h.restored = null), 4000);
   });
   socket.on("salon_host_joined", (data) => {
+    reloadIfStale(data, socket, { code: h.code });
     h.restarting = false;
     h.joined = true;
     h.pro = data.pro;
@@ -181,7 +183,7 @@ export function listenHost(h, socket) {
       if (h.phase !== "round" || h.round !== round) return;
       h.flashCut = true;
       h.hostCenter?.pauseVideo();
-    }, 5000);
+    }, FLASH_S * 1000);
   });
   socket.on("salon_timer_update", ({ max, endsAt, now }) => {
     chrono.start(endsAt, now);

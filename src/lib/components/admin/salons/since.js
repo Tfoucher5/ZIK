@@ -1,12 +1,6 @@
 import { ago } from "../../../shared/admin/stats-utils.js";
 
-// Rendu aussi sur le serveur (UTC) : l'heure de Paris partout
-export const clock = (ms) =>
-  new Date(ms).toLocaleTimeString("fr-FR", {
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "Europe/Paris",
-  });
+export { clock } from "../../../shared/admin/stats-utils.js";
 
 /** « depuis 3 min », ou « à l'instant ». */
 export function since(ms) {

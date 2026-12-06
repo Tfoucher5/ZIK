@@ -1,3 +1,4 @@
+// @ts-check
 import { randomBytes } from "crypto";
 import { supabase } from "../../config.js";
 import { userClient } from "../../middleware/auth.js";
@@ -11,6 +12,8 @@ import { broadcastRoster, teamLimit } from "./players.js";
 import { saveSnapshot } from "./snapshot.js";
 import { armNext, scheduleCleanup } from "./timers.js";
 import { track } from "../../services/analytics/track.js";
+import { syncShared } from "../../services/rooms/sharedPlaylists.js";
+import { now, random } from "./clock.js";
 
 const TROP_COURTES =
   "Ces playlists sont introuvables ou trop courtes : il faut au moins 3 titres au total.";
@@ -21,7 +24,7 @@ function generateCode() {
   do {
     code = Array.from(
       { length: 6 },
-      () => chars[Math.floor(Math.random() * chars.length)],
+      () => chars[Math.floor(random() * chars.length)],
     ).join("");
   } while (salonRooms[code]);
   return code;
@@ -65,6 +68,7 @@ export async function createSalonRoom({
       pro ? settings.teamCount : Math.min(settings.teamCount, FREE_MAX_TEAMS),
     ),
     title: cleanTitle(settings.title),
+    sharePlaylists: !pro && settings.sharePlaylists === true,
   };
   // Clé de la régie : seul celui qui a créé le salon peut le piloter
   const adminKey = randomBytes(9).toString("base64url");
@@ -75,7 +79,7 @@ export async function createSalonRoom({
     pro,
     hostUserId,
     origin,
-    createdAt: Date.now(),
+    createdAt: now(),
     _hostDcTimer: null,
     _cleanupTimer: null,
     settings: { ...s, playlistIds },
@@ -105,6 +109,8 @@ export async function createSalonRoom({
 
   scheduleCleanup(code);
   saveSnapshot(salonRooms[code]);
+  // Aussi sans partage : efface la ligne d'une ancienne soirée au même code
+  syncShared(salonRooms[code]);
   track("soiree_creee", { pro, compte: !!hostUserId, mode: s.answerMode });
   console.log(`Salon "${code}" cree`);
   return { code, key: adminKey };
@@ -145,6 +151,7 @@ export async function changeSalonPlaylists({
 
   salon.game.fullPlaylist = tracks;
   salon.settings = { ...salon.settings, playlistIds };
+  syncShared(salon);
 
   // En pleine partie, les manches restantes basculent sur le nouveau pool. La
   // manche en cours n'est pas interrompue : son titre a deja ete sorti de la
@@ -187,11 +194,20 @@ export function applySettings(code, patch, io, allow) {
   const idle = game.phase === "lobby" || game.phase === "gameover";
   // Sons de la TV et décomptes : pour tous, à tout moment, sans passer par
   // l'offre Pro
-  const sons = ["buzzSound", "finaleSound", "countStart", "countNext"].filter(
-    (k) => k in patch,
-  );
-  for (const k of sons) s[k] = patch[k] !== false;
-  if (sons.length && sons.length === Object.keys(patch).length) {
+  const anytime = [
+    "buzzSound",
+    "finaleSound",
+    "countStart",
+    "countNext",
+  ].filter((k) => k in patch);
+  for (const k of anytime) s[k] = patch[k] !== false;
+  // Partage des playlists avec les joueurs : soirée gratuite, à tout moment
+  if ("sharePlaylists" in patch) {
+    s.sharePlaylists = !salon.pro && patch.sharePlaylists === true;
+    anytime.push("sharePlaylists");
+    syncShared(salon);
+  }
+  if (anytime.length && anytime.length === Object.keys(patch).length) {
     saveSnapshot(salon);
     return io
       .to(`salon:${code}`)

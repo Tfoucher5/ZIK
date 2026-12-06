@@ -1,3 +1,4 @@
+// @ts-check
 import { verifyToken } from "../../middleware/auth.js";
 import { getSalonNotice, salonRooms } from "../../state.js";
 import {
@@ -11,18 +12,13 @@ import {
   standings,
 } from "./players.js";
 import { nameTaken } from "./departed.js";
-import { reconnectView } from "./phoneView.js";
+import { phoneSettings, reconnectView } from "./phoneView.js";
 import { track } from "../../services/analytics/track.js";
 import { restoreSalon, resumeAfterRestart } from "./snapshot.js";
 import { currentTrackInfo, resumeMedia } from "./tracks.js";
-import {
-  announceNextVideo,
-  prepareSession,
-  roundsTotal,
-  settingsView,
-} from "./session.js";
+import { announceNextVideo, prepareSession, settingsView } from "./session.js";
 import { supportView } from "./support.js";
-import { eveningView } from "./evening.js";
+import { eveningView, protocolView } from "./evening.js";
 import { note } from "./journal.js";
 import { switchSalon } from "./leave.js";
 import { dropReclaim, pendingReclaims } from "./reclaim.js";
@@ -95,6 +91,7 @@ export function registerJoin(socket, io) {
       // TV revenue (F5, relance) : la manche en cours ou sa révélation
       media: resumeMedia(salon.game),
       roundEnd: salon.game.phase === "summary" ? salon.game.lastRoundEnd : null,
+      ...protocolView(salon),
     });
     sendNotice(socket);
     sendBreak(socket, salon.game);
@@ -156,6 +153,7 @@ export function registerJoin(socket, io) {
       tvSound: salon._tvSound ?? null,
       reclaims: pendingReclaims(salon),
       support: supportView(salon),
+      ...protocolView(salon),
     });
     sendNotice(socket);
     sendBreak(socket, salon.game);
@@ -250,6 +248,7 @@ export function joinPlayer(
     clearTimeout(existing._dcTimer);
     existing._dcTimer = null;
     existing._disconnected = false;
+    existing._offlineAt = null;
     existing.socketId = socket.id;
     if (userId) existing.userId = userId;
 
@@ -282,12 +281,7 @@ export function joinPlayer(
   socket.emit("salon_joined", {
     username,
     token: player.token,
-    settings: {
-      answerMode: salon.settings.answerMode,
-      maxRounds: salon.settings.maxRounds,
-      title: salon.settings.title,
-      rounds: roundsTotal(salon),
-    },
+    settings: phoneSettings(salon),
     team: player.team,
     ...phoneLists(salon, username),
   });

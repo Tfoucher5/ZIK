@@ -1,3 +1,4 @@
+// @ts-check
 import { fuzzyFilter } from "../fuzzy.js";
 
 const HOUR = 3_600_000;
@@ -68,5 +69,7 @@ export function sortRooms(rooms, sort) {
     tracks: (a, b) => (b.track_count || 0) - (a.track_count || 0),
     name: (a, b) => a.name.localeCompare(b.name, "fr"),
   }[sort];
-  return [...rooms].sort((a, b) => (b.online > 0) - (a.online > 0) || by(a, b));
+  return [...rooms].sort(
+    (a, b) => Number(b.online > 0) - Number(a.online > 0) || by(a, b),
+  );
 }

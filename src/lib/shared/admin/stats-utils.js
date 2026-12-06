@@ -1,3 +1,4 @@
+// @ts-check
 const val = (p) => (typeof p.n === "number" ? p.n : (p.y ?? 0));
 
 export function sumWindow(series, n, offset = 0) {
@@ -26,3 +27,12 @@ export function ago(iso, now = Date.now()) {
 
 export const euros = (cents) =>
   (cents / 100).toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
+
+// Rendu aussi sur le serveur (UTC) : l'heure de Paris partout
+export const clock = (ms, seconds = false) =>
+  new Date(ms).toLocaleTimeString("fr-FR", {
+    hour: "2-digit",
+    minute: "2-digit",
+    ...(seconds && { second: "2-digit" }),
+    timeZone: "Europe/Paris",
+  });

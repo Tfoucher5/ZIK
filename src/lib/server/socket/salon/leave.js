@@ -1,12 +1,14 @@
+// @ts-check
 import { salonRooms } from "../../state.js";
 import { broadcastRoster, broadcastScreens } from "./players.js";
 import { checkEveryoneDone } from "./rounds.js";
 import { departPlayer } from "./departed.js";
 import { cleanupNow } from "./timers.js";
 import { safe } from "../safe.js";
-import { note } from "./journal.js";
+import { note, record } from "./journal.js";
 import { dropReclaimOf } from "./reclaim.js";
 import { admitWaiting, leaveQueue, quitQueue } from "./queue.js";
+import { now } from "./clock.js";
 
 // Large : un PC de bar qui se met en veille ou un onglet rechargé ne doit pas
 // fermer la soirée
@@ -28,6 +30,7 @@ export function scheduleDeparture(
 ) {
   const player = salon.players[username];
   player._disconnected = true;
+  player._offlineAt ??= now();
   player.socketId = null;
   clearTimeout(player._dcTimer);
   player._dcTimer = setTimeout(() => {
@@ -69,6 +72,7 @@ function leaveSalon(socket, io) {
   socket.salonUsername = socket.salonAdmin = null;
   const salon = salonRooms[code];
   if (!salon) return;
+  record(salon, "ecran_parti", { role, pseudo: username ?? undefined });
 
   if (role === "screen" || role === "control") {
     // Un écran de moins : la régie doit le voir tout de suite.
@@ -127,12 +131,17 @@ function leaveSalon(socket, io) {
 // Un socket ne pilote ni ne joue deux salons à la fois : avant d'entrer
 // ailleurs, ou sous un autre rôle ou pseudo, il quitte l'ancien
 export function switchSalon(socket, io, code, role, username = null) {
-  if (!socket.salonCode) return;
   const same =
     socket.salonCode === code &&
     socket.salonRole === role &&
     (role !== "player" || socket.salonUsername === username);
   if (same) return;
-  dropReclaimOf(socket, io);
-  leaveSalon(socket, io);
+  if (socket.salonCode) {
+    dropReclaimOf(socket, io);
+    leaveSalon(socket, io);
+  }
+  record(salonRooms[code], "ecran_arrive", {
+    role,
+    pseudo: username ?? undefined,
+  });
 }

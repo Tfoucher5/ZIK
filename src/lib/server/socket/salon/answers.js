@@ -1,3 +1,4 @@
+// @ts-check
 import { calcSpeedBonus } from "../../services/music/playlist.js";
 import { cleanString } from "../../services/music/trackText.js";
 import { salonRooms } from "../../state.js";
@@ -13,17 +14,19 @@ import {
   broadcastScores,
   playerFullyFound,
   staff,
+  playerOf,
 } from "./players.js";
 import { checkEveryoneDone } from "./rounds.js";
 import { gamePlayers } from "./departed.js";
 import { roundMult } from "./specials.js";
 import { int, safe, str } from "../safe.js";
+import { now } from "./clock.js";
 // Téléphones des joueurs : équipe et réponses
 export function registerAnswers(socket, io) {
   // Le joueur choisit son équipe avant la partie, pas en cours de route
   safe(socket, "salon_pick_team", { team: int(0, 99) }, ({ team }) => {
     const salon = salonRooms[socket.salonCode];
-    const player = salon?.players[socket.salonUsername];
+    const player = playerOf(socket);
     if (!player || !salon.settings.teams?.some((t) => t.id === team)) return;
     if (salon.game.phase !== "lobby" && salon.game.phase !== "gameover") return;
     player.team = team;
@@ -44,16 +47,16 @@ export function registerAnswers(socket, io) {
     )
       return;
 
-    const player = salon.players[username];
+    const player = playerOf(socket);
     if (!player || player._fullFoundCounted) return;
-    if (Date.now() - player._lastGuessAt < 300) return;
-    player._lastGuessAt = Date.now();
+    if (now() - player._lastGuessAt < 300) return;
+    player._lastGuessAt = now();
 
     const track = salon.game.currentTrack;
     const input = cleanString(guess?.slice(0, 100) || "");
     if (!input) return;
 
-    const timeTaken = (Date.now() - salon.game.startTime) / 1000;
+    const timeTaken = (now() - salon.game.startTime) / 1000;
     const bonus = calcSpeedBonus(timeTaken);
     const pts = (1 + bonus) * roundMult(salon.game);
     const { hits, close } = gradeGuess(input, track, player);
@@ -80,8 +83,12 @@ export function registerAnswers(socket, io) {
     // Check if fully found now
     if (playerFullyFound(player, track) && !player._fullFoundCounted) {
       player._fullFoundCounted = true;
-      if (!salon.game.firstFinder) salon.game.firstFinder = username;
+      if (!salon.game.firstFinder) {
+        salon.game.firstFinder = username;
+        salon.game.firstFinderS = timeTaken;
+      }
     }
+    if (close) player._closeAt ??= now();
 
     // Notify host on every hit with full found state
     if (hit) {
@@ -120,13 +127,13 @@ export function registerAnswers(socket, io) {
       )
         return ack(null);
 
-      const player = salon.players[username];
+      const player = playerOf(socket);
       if (!player) return ack(null);
       // Renvoi après un accusé perdu : la première réponse reste
       if (player._fullFoundCounted) return ack(player._choiceIndex ?? null);
 
       const game = salon.game;
-      const timeTaken = (Date.now() - game.startTime) / 1000;
+      const timeTaken = (now() - game.startTime) / 1000;
 
       // Store choice for deferred scoring at round end (Kahoot-style suspense)
       player._choiceIndex = choiceIndex;

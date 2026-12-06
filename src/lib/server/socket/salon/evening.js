@@ -1,9 +1,11 @@
+// @ts-check
 import { salonRooms } from "../../state.js";
 import {
   adminSalon,
   broadcastNight,
   broadcastRoster,
   nightView,
+  playerOf,
   requirePro,
   staff,
 } from "./players.js";
@@ -11,6 +13,8 @@ import { bool, num, optional, safe } from "../safe.js";
 import { emitSplit, phoneNight } from "./phoneView.js";
 import { bankNight } from "./departed.js";
 import { recordSalonGameEnd } from "./persist.js";
+import { PROTOCOL } from "../../../shared/protocol/salon.js";
+import { now } from "./clock.js";
 
 // Entre deux parties : entracte (pour tous), podium final de la soirée (Pro)
 // et QR en grand (TV et régie seulement)
@@ -26,6 +30,17 @@ const idle = (salon) => ["lobby", "gameover"].includes(salon.game.phase);
 // Décompte, recherche du titre ou panne vidéo : la phase n'a pas encore changé
 const launching = ({ game }) =>
   !!(game._starting || game._resolving || game.videoOutage);
+// Envoyé à l'arrivée de la TV et de la régie : un écran resté sur une ancienne
+// version se recharge seulement à l'accueil, sans lancement ni podium de soirée
+// (un podium de fin de partie rechargé perdrait ses prix)
+export const protocolView = (salon) => ({
+  protocol: PROTOCOL,
+  calm:
+    salon.game.phase === "lobby" &&
+    !launching(salon) &&
+    !salon.game.breakTimer &&
+    !salon.finale,
+});
 export const emitEvening = (salon, io) => {
   const view = eveningView(salon);
   const finale = phoneNight(view.finale);
@@ -90,7 +105,7 @@ export function registerEvening(socket, io) {
       if (!salon || !idle(salon)) return;
       const m = Math.round(Number(minutes));
       salon.intermission = {
-        until: m >= 1 && m <= 120 ? Date.now() + m * 60000 : null,
+        until: m >= 1 && m <= 120 ? now() + m * 60000 : null,
       };
       salon.finale = false;
       emitEvening(salon, io);
@@ -123,10 +138,9 @@ export function registerEvening(socket, io) {
 
   // « Une autre ! » au podium : compté pour la TV et la régie, ne lance rien
   safe(socket, "salon_encore", { on: bool() }, ({ on }) => {
-    if (socket.salonRole !== "player") return;
     const salon = salonRooms[socket.salonCode];
-    const p = salon?.players[socket.salonUsername];
-    if (!p || p.socketId !== socket.id) return;
+    const p = playerOf(socket);
+    if (!p) return;
     if (salon.game.phase !== "gameover" || launching(salon)) return;
     if (!!p.encore === on) return;
     p.encore = on;

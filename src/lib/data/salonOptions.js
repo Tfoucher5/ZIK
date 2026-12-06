@@ -12,11 +12,13 @@ export const SPECIAL_INTRO_MS = 4000;
 // donne alors sa place (pas avant, sinon il gâche le suspense)
 export const FINALE_WINNER_MS = 8700;
 // Manches spéciales tirées au hasard (ZIK Pro)
+// Intro éclair : la musique s'arrête au bout de FLASH_S secondes
+export const FLASH_S = 5;
 export const SPECIALS = {
   double: { label: "Points doubles", hint: "Chaque bonne réponse vaut double" },
   flash: {
     label: "Intro éclair",
-    hint: "La musique s'arrête au bout de 5 secondes",
+    hint: `La musique s'arrête au bout de ${FLASH_S} secondes`,
   },
   sprint: { label: "Sprint", hint: "Deux fois moins de temps pour répondre" },
 };

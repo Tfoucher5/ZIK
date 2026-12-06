@@ -244,4 +244,11 @@ describe("sauvegardes", () => {
       vi.useRealTimers();
     }
   });
+
+  it("le choix de partager ses playlists survit au redémarrage", () => {
+    const salon = salonEnManche();
+    const revu = reviveSalon(viaBase(salon), null);
+    nettoie(salon);
+    expect(revu.settings.sharePlaylists).toBe(true);
+  });
 });

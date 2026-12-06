@@ -2,7 +2,7 @@
   import { teamColor } from '#lib/data/salonOptions.js';
   import { onMount } from 'svelte';
   import { flip } from 'svelte/animate';
-  import { podium } from './salonPlayer.svelte.js';
+  import { podium } from './endView.js';
 
   /** Fin de manche : la réponse, puis le classement qui bouge. */
   let {

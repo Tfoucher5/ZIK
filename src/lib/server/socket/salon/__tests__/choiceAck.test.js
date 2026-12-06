@@ -30,6 +30,7 @@ beforeEach(() => {
   io = h.io;
   socket = makeSocket("s1", h.rooms);
   socket.salonCode = CODE;
+  socket.salonRole = "player";
   socket.salonUsername = "Ana";
   registerAnswers(socket, h.io);
 });

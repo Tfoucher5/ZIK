@@ -19,7 +19,21 @@ const KEYS = [
   "teamCount",
   "specials",
   "title",
+  "sharePlaylists",
 ];
+
+// Playlists que l'hôte de la soirée d'origine laisse reprendre
+async function fetchShared(code) {
+  if (!code) return [];
+  try {
+    const res = await fetch(
+      `/api/salon/depuis?code=${encodeURIComponent(code)}`,
+    );
+    return res.ok ? ((await res.json()).playlistIds ?? []) : [];
+  } catch {
+    return [];
+  }
+}
 
 // Sans défaut : seules les playlists demandées (?playlist=) ou celles de la dernière préparation sont cochées
 export function initialSelection(list, wanted, remembered) {
@@ -37,6 +51,9 @@ export class SalonSetup {
   teamCount = $state(0);
   specials = $state(false);
   title = $state("");
+  sharePlaylists = $state(false);
+  sharedIds = $state([]); // playlists partagées par l'hôte de la soirée d'origine
+  #shared = null;
 
   proRow = $state(null);
   pro = $derived(proActive(this.proRow));
@@ -73,6 +90,11 @@ export class SalonSetup {
   constructor(zik, params) {
     this.zik = zik;
     this.params = params;
+  }
+
+  // Arrivée depuis l'invitation d'une soirée (?depuis=<code>)
+  get fromParty() {
+    return this.params.has("depuis");
   }
 
   settings() {
@@ -114,6 +136,8 @@ export class SalonSetup {
       })
       .catch(() => {});
     if (this.playlistsState === "error") this.playlistsState = "loading";
+    // En même temps que les playlists, une seule fois par arrivée
+    this.#shared ??= fetchShared(this.params.get("depuis"));
     try {
       const list = await loadSalonPlaylists(sb, userId);
       if (seq !== this.#seq) return;
@@ -125,7 +149,13 @@ export class SalonSetup {
         this.selectedIds = kept;
         return;
       }
-      const wanted = (this.params.get("playlist") ?? "").split(",");
+      const shared = await this.#shared;
+      // Un choix fait pendant l'attente n'est jamais écrasé
+      if (seq !== this.#seq || this.selectedIds.length) return;
+      this.sharedIds = shared;
+      const wanted = this.sharedIds.length
+        ? this.sharedIds
+        : (this.params.get("playlist") ?? "").split(",");
       this.selectedIds = initialSelection(
         list,
         wanted,

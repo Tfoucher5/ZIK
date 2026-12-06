@@ -3,7 +3,8 @@
   import { onMount, onDestroy } from 'svelte';
   import HostBuzz from './HostBuzz.svelte';
   import HostIntermission from './HostIntermission.svelte';
-  import AudioReveal from './AudioReveal.svelte';
+  import AudioReveal from './reveal/AudioReveal.svelte';
+  import RevealBand from './reveal/RevealBand.svelte';
   import { HostYoutube } from './hostYoutube.svelte.js';
   import { HostAudio } from './hostAudio.js';
 
@@ -61,7 +62,7 @@
 
   <div class="sh-cover" class:off={phase === 'summary'}></div>
   <!-- Sans vidéo, le lecteur garde la vidéo d'avant : la pochette la cache -->
-  {#if phase === 'summary' && enAudio && roundEnd}<AudioReveal cover={roundEnd.cover} />{/if}
+  {#if phase === 'summary' && enAudio && roundEnd}<AudioReveal {roundEnd} />{/if}
 
   <section class="sh-layer sh-roundview" class:on={phase === 'round'}>
     {#if special}<p class="sh-special">Manche spéciale · {SPECIALS[special].label}<small>{SPECIALS[special].hint}</small></p>{/if}
@@ -85,22 +86,7 @@
   </section>
 
   {#if phase === 'summary' && roundEnd}
-    <div class="sh-reveal">
-      {#if roundEnd.cover}<img src={roundEnd.cover} alt="">{/if}
-      <div class="sh-reveal-txt">
-        <p class="sx-kicker">{roundEnd.reason}{#if roundEnd.work} · {roundEnd.work.label}{/if}</p>
-        <div class="sh-reveal-answer">{roundEnd.work?.value ?? roundEnd.answer}</div>
-        {#if roundEnd.work}
-          <div class="sh-reveal-feat">{roundEnd.answer}</div>
-        {/if}
-        {#if roundEnd.featArtists?.length}
-          <div class="sh-reveal-feat">feat. {roundEnd.featArtists.join(', ')}</div>
-        {/if}
-      </div>
-      {#if roundEnd.firstFinder}
-        <div class="sh-reveal-first">Le plus rapide<b>{roundEnd.firstFinder}</b></div>
-      {/if}
-    </div>
+    <RevealBand {roundEnd} clip={!enAudio} />
   {/if}
 
   {#if intermission}<HostIntermission {intermission} {code} />{/if}

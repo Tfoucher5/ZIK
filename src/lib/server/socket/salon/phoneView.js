@@ -1,3 +1,4 @@
+// @ts-check
 // À 2 000 joueurs, la liste complète pèse 100 Ko : envoyée à chaque téléphone
 // jusqu'à une fois par seconde, elle saturait le serveur (compression) ou les
 // téléphones (décodage). Un téléphone n'affiche que le podium, sa place,
@@ -91,6 +92,8 @@ export function emitRoundEnd(io, code, summary, players, history = []) {
   const phone = {
     ...summary,
     scores: undefined,
+    // Les chiffres de la révélation sont pour la TV
+    reveal: undefined,
     teams: phoneTeams(summary.teams),
   };
   emitSplit(io, code, "salon_round_end", summary, (u) => ({
@@ -110,18 +113,26 @@ export function emitRoundEnd(io, code, summary, players, history = []) {
     });
 }
 
+// Réglages vus par le téléphone. invite : la carte « Organiser ma soirée »
+// en fin de partie, jamais dans une soirée Pro (le lieu paie sa soirée)
+export function phoneSettings(salon) {
+  return {
+    answerMode: salon.settings.answerMode,
+    maxRounds: salon.settings.maxRounds,
+    title: salon.settings.title,
+    rounds: roundsTotal(salon),
+    invite: !salon.pro,
+  };
+}
+
 // Reprise après une coupure : de quoi rétablir l'écran du téléphone
 export function reconnectView(salon, player) {
+  /** @type {Record<string, unknown>} */
   const data = {
     username: player.username,
     token: player.token,
     reconnecting: true,
-    settings: {
-      answerMode: salon.settings.answerMode,
-      maxRounds: salon.settings.maxRounds,
-      title: salon.settings.title,
-      rounds: roundsTotal(salon),
-    },
+    settings: phoneSettings(salon),
     phase: salon.game.phase,
     paused: salon.game.paused,
     round: salon.game.currentRound,

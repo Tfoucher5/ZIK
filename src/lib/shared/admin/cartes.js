@@ -1,3 +1,4 @@
+// @ts-check
 export const GRANT_STATUSES = {
   pending: "En attente",
   granted: "Donnée",

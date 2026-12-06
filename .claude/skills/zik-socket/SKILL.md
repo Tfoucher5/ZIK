@@ -33,6 +33,7 @@ Le serveur Socket.io fait tourner des soirées en public chez des clients payant
 8. **Débit** : en plus de l'anti-spam par réponse (300 ms), un plafond d'événements par socket. Un client qui boucle ne doit pas saturer la boucle d'événements.
 9. **Rien de bloquant dans un handler** : pas de `execFileSync`, pas de gros calcul synchrone, pas d'attente réseau dans le chemin d'une manche.
 10. **Les écritures en base se font en fin de partie**, groupées, avec `getAdminClient()`, et ne bloquent jamais le déroulé d'une manche (fire-and-forget avec journalisation de l'erreur).
+11. **Ce qui se passe dans un salon va au journal** par `record(salon, type, data, texte)` de `salon/journal.js` (`salon.events`, écrit par lots toutes les 2 s sans jamais attendre la base, budget de 600 lignes par minute et par salon, lu par le dossier d’un appel). Type court en snake_case, données de moins de 2 Ko : pseudos et nombres, jamais de lien de média ni de réponse tapée par un joueur (le journal se lit par l’admin seul). `note()` en plus pour une ligne lisible dans le direct de l'admin.
 
 ## Ajouter ou modifier un handler
 
@@ -41,6 +42,7 @@ Le serveur Socket.io fait tourner des soirées en public chez des clients payant
 3. Vérifie l'émetteur avant toute action de régie ou d'écran : `adminSalon(socket)` (clé du salon rejoint), puis `socket.salonRole` et `requirePro`. Jamais `salonRooms[socket.salonCode]` seul.
 4. Émets vers la bonne salle, avec le minimum de données. Repasse la règle 4.
 5. Ajoute ses tests : cas normal, entrées hostiles, et instantané si l'état change. Gabarits dans `references/tests.md`.
+6. ZIK Soirée : tout message `salon_*` nouveau ou retiré, dans un sens ou dans l'autre, va dans le contrat `src/lib/shared/protocol/salon.js` (sinon `contrat.test.js` casse) ; une commande y porte son rôle (`public`, `player`, `admin`) et ses vrais payloads vont dans `socket/__tests__/legit.js` : `roles.test.js` l'envoie depuis les autres rôles et vérifie que le salon n'a pas bougé. Tout fichier de `server/socket/` (hors `game/`) et de `shared/` (hors `reports/context.js`) commence par `// @ts-check` (svelte-check en CI, `tsCheck.test.js`). Dans `socket/salon/`, l'heure et le hasard passent par `clock.js` (`now()`, `random()`, `isoNow()`), jamais `Date.now`, `Math.random` ni `new Date()`. Un message ajouté, retiré, renommé ou de forme changée monte `PROTOCOL` (et sa signature dans `contrat.test.js`) : une TV ou une régie restée sur l'ancienne version se recharge seule à son arrivée si la soirée est à l'accueil et qu'elle n'est pas en plein écran (jamais les téléphones) (`components/salon/relance/perime.js`).
 
 ## Avant de dire « c'est fini »
 

@@ -1,3 +1,4 @@
+// @ts-check
 import { verifyToken } from "../middleware/auth.js";
 import {
   presence,

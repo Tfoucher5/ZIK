@@ -1,3 +1,4 @@
+// @ts-check
 import { randomBytes } from "crypto";
 import { salonRooms } from "../../state.js";
 import { FREE_MAX_TEAMS } from "../../../data/proPlans.js";
@@ -209,10 +210,20 @@ export function adminSalon(socket) {
   return salonRooms[socket.salonCode] ?? null;
 }
 
+// Joueur du téléphone qui envoie : jamais la TV ni la régie (pas de pseudo),
+// jamais un ancien appareil dont la place a été reprise
+export function playerOf(socket) {
+  if (socket.salonRole !== "player") return null;
+  const salon = salonRooms[socket.salonCode];
+  const player = salon?.players[socket.salonUsername];
+  return player && player.socketId === socket.id ? player : null;
+}
+
 export function resetStats(salon) {
   for (const p of Object.values(salon.players)) {
     p.score = 0;
     p.stats = { found: 0, first: 0 };
+    p.streak = 0;
     p.encore = false;
   }
   closeDeparted(salon);
@@ -229,6 +240,8 @@ export function resetRoundFlags(salon) {
     p._choiceIndex = null;
     p._choiceTimeTaken = null;
     p._buzzLocked = false;
+    p._closeAt = null;
+    p._buzzMissAt = null;
   }
 }
 

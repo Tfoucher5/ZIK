@@ -1,3 +1,4 @@
+// @ts-check
 import { salonRooms, getIO } from "../../state.js";
 import { displayString } from "../../services/music/trackText.js";
 import { kickPlayer } from "./players.js";

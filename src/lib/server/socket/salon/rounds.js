@@ -1,3 +1,4 @@
+// @ts-check
 import { salonRooms } from "../../state.js";
 import { answerText, displayString } from "../../services/music/trackText.js";
 import { reportTrackIssue } from "../../services/music/trackIssues.js";
@@ -8,6 +9,7 @@ import { saveSnapshot } from "./snapshot.js";
 import { noteMediaMiss } from "../../services/health/mediaMisses.js";
 import { scoreQcmRound } from "./answers.js";
 import { drawSpecial } from "./specials.js";
+import { countRound, revealFacts } from "./reveal.js";
 import { SPECIAL_INTRO_MS } from "../../../data/salonOptions.js";
 import { OUTAGE_AFTER, holdForVideos, clearOutage } from "./outage.js";
 import { currentTrackInfo, mediaOf } from "./tracks.js";
@@ -26,8 +28,9 @@ import {
   standings,
 } from "./players.js";
 import { emitGameOver, emitRoundEnd } from "./phoneView.js";
-import { note } from "./journal.js";
+import { note, record, recordGameOver, recordRoundEnd } from "./journal.js";
 import { armNext, clearPause, scheduleCleanup, startTimer } from "./timers.js";
+import { random } from "./clock.js";
 
 export function checkEveryoneDone(code, io) {
   const salon = salonRooms[code];
@@ -72,6 +75,7 @@ export function finishGame(code, io) {
       ...(p.left && { left: true }),
     }))
     .sort((a, b) => b.score - a.score);
+  recordGameOver(salon, scores);
   emitGameOver(io, code, {
     scores,
     teams: standings(salon),
@@ -100,14 +104,7 @@ export function endRound(code, reason, io) {
 
   if (salon.settings.answerMode === "multiple") scoreQcmRound(salon, io);
 
-  for (const p of gamePlayers(salon)) {
-    const ok =
-      salon.settings.answerMode === "multiple"
-        ? p._fullFoundCounted && p._choiceIndex === game.correctChoiceIndex
-        : p._fullFoundCounted;
-    if (ok) p.stats.found++;
-    if (p.username === game.firstFinder) p.stats.first++;
-  }
+  countRound(salon);
 
   const scores = gamePlayers(salon)
     .map((p) => ({
@@ -132,6 +129,7 @@ export function endRound(code, reason, io) {
       salon.settings.answerMode === "multiple"
         ? game.correctChoiceIndex
         : undefined,
+    reveal: revealFacts(salon),
   };
 
   const entry = { answer, cover: track.cover };
@@ -146,6 +144,7 @@ export function endRound(code, reason, io) {
     game.currentVideo,
   );
   game.lastRoundEnd = roundSummary;
+  recordRoundEnd(salon, reason, scores);
   emitRoundEnd(io, code, roundSummary, salon.players, game.history);
   scheduleCleanup(code);
   saveSnapshot(salon);
@@ -171,6 +170,7 @@ export async function startNextRound(code, io) {
 
   game.currentRound++;
   game.firstFinder = null;
+  game.firstFinderS = null;
   game.buzzer = null;
   game.special = drawSpecial(salon);
   resetRoundFlags(salon);
@@ -204,6 +204,7 @@ export async function startNextRound(code, io) {
       audio: !!audio,
     };
     game.phase = "round";
+    record(salon, "manche", { manche: game.currentRound, audio: !!audio });
     saveSnapshot(salon);
     clearInterval(game.interval);
     game.interval = null;
@@ -217,6 +218,7 @@ export async function startNextRound(code, io) {
         track,
         game.fullPlaylist,
         " - ",
+        random,
       );
       game.choices = c;
       game.correctChoiceIndex = idx;

@@ -52,7 +52,7 @@ beforeEach(() => {
 afterEach(() => setIO(null));
 
 describe("grantPro", () => {
-  it("prévient la TV et la régie seulement, sauvegarde une fois, 2e appel muet", () => {
+  it("prévient la TV, la régie et coupe l'invitation des téléphones, sauvegarde une fois, 2e appel muet", () => {
     const s = salon("PRO001", "u1");
     expect(grantPro(s, io)).toBe(true);
     expect(s.pro).toBe(true);
@@ -62,10 +62,15 @@ describe("grantPro", () => {
         event: "salon_pro",
         payload: { pro: true },
       },
+      {
+        cibles: ["salon:players:PRO001"],
+        event: "salon_invite",
+        payload: { invite: false },
+      },
     ]);
     expect(saves().filter(([, a]) => a.p_code === "PRO001")).toHaveLength(1);
     expect(grantPro(s, io)).toBe(false);
-    expect(emissions).toHaveLength(1);
+    expect(emissions).toHaveLength(2);
     expect(saves().filter(([, a]) => a.p_code === "PRO001")).toHaveLength(1);
     expect(s._journal[0].text).toMatch(/Pro/);
   });
@@ -82,6 +87,7 @@ describe("grantPro", () => {
         ["salon:screens:PRO003", "salon:ctrl:PRO003"],
         { pro: true },
       ],
+      ["salon_invite", ["salon:players:PRO003"], { invite: false }],
       ["salon_queue", ["salon:ctrl:PRO003"], { count: 0, names: [] }],
       ["salon_queue", ["salon:screens:PRO003"], { count: 0 }],
     ]);
@@ -110,8 +116,13 @@ describe("proForHost", () => {
       false,
       false,
     ]);
-    expect(emissions).toHaveLength(2);
-    expect(emissions.flatMap((e) => e.cibles).join()).not.toMatch(/players/);
+    expect(emissions).toHaveLength(4);
+    // Les téléphones n'apprennent que la fin de l'invitation
+    const tel = emissions.filter((e) => e.cibles.join().includes("players"));
+    expect(tel.map((e) => [e.event, e.payload])).toEqual([
+      ["salon_invite", { invite: false }],
+      ["salon_invite", { invite: false }],
+    ]);
   });
 
   it("sans compte, aucun salon invité n'est touché", () => {

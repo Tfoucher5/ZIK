@@ -1,3 +1,4 @@
+// @ts-check
 // Pages à paramètre (codes, pseudos, identifiants) : le chemin garde le
 // paramètre en crochets, jamais sa valeur. Tenu à jour par
 // shared/__tests__/analytics.test.js.

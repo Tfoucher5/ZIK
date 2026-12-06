@@ -2,6 +2,22 @@
 
 Décisions du board (`/board`) et de Théo, la plus récente en haut. Chaque entrée garde son critère d'arrêt pour qu'on sache quand revenir dessus.
 
+## 05/12/2026 — yt-dlp gardé pour les clips
+
+**Décision de Théo** : yt-dlp reste en prod, seulement pour trouver les clips (recherche de la nuit et recherche de l'admin). Le son reste Deezer. Il trouvait encore 16 726 clips en 30 jours au 05/12 ; la note « bloqué à 100 % » était périmée. Le lot 7 (sortie de yt-dlp) est abandonné. Critère d'arrêt : YouTube le bloque pour de bon (plus de clip trouvé pendant une semaine).
+
+## 05/12/2026 — Bac du disquaire : candidats du son préparés par Deezer seul
+
+**Décision de Théo** : la préparation de nuit des candidats du son (admin, poste « Choisir le son ») tourne sur le serveur, la nuit et hors soirée, avec Deezer seul. Plus aucun candidat YouTube préparé (yt-dlp reste pour les clips, voir plus haut). Critère d'arrêt : trop de titres sans extrait Deezer pour remplir une soirée.
+
+## 05/12/2026 — Soirée Pro : pas d'invitation à organiser sur les téléphones
+
+**Décision de Théo** : dans une soirée ZIK Pro, la carte « Organiser ma soirée » est coupée par défaut sur les téléphones des joueurs (fin de partie et fin de soirée) ; un salon qui devient Pro en cours de soirée la retire aussi. Le lieu paie pour sa soirée, pas pour notre promo. Critère d'arrêt : un lieu Pro qui demande à l'allumer (réglage du lieu, avec migration).
+
+## 05/12/2026 — Vague 2 : maquettes validées, révélation et boucle tranchées
+
+**Décision de Théo** : maquettes moteur (avec le dossier d'appel), admin et révélation sans clip validées. Quand personne n'a trouvé, la TV montre le **pseudo seul** du joueur le plus proche, jamais ce qu'il a tapé. Boucle joueur → organisateur : rien sur la TV d'une soirée gratuite, l'invitation passe seulement par les téléphones. Texte de /confidentialite sur le journal des soirées validé. Critère d'arrêt : un joueur gêné d'être nommé « le plus proche » ; un organisateur qui veut l'invitation sur sa TV.
+
 ## 04/12/2026 — Réponses de Théo aux actions du 4 décembre
 
 **Décision de Théo** (page de réponses https://claude.ai/artifact/1GBQvS7eX4ojwCuDasLFqt, plan https://claude.ai/artifact/2pBqpy2ary8JVh676NaA1i) :
