@@ -106,10 +106,9 @@ describe("SalonScreen, cas du serveur", () => {
     expect(t).toContain("2. Ana");
   });
 
-  it("lancement, réponse, panne, classement vide, frise masquée au-delà de 60", () => {
+  it("réponse, panne, classement vide, frise masquée au-delà de 60", () => {
     const t = (over) =>
       text(render(SalonScreen, { props: { s: salon(over) } }).body);
-    expect(t({ phase: "starting" })).toContain("Lancement");
     expect(t({ phase: "summary" })).toContain("Réponse");
     expect(t({ outage: true })).toContain("Musique en panne");
     expect(t({ roster: [] })).toContain("Personne encore");

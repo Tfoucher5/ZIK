@@ -14,9 +14,7 @@
   const title = $derived(
     s.phase === 'lobby'
       ? 'Accueil'
-      : s.phase === 'starting'
-        ? 'Lancement'
-        : s.phase === 'gameover'
+      : s.phase === 'gameover'
           ? 'Podium'
           : s.paused
             ? 'En pause'

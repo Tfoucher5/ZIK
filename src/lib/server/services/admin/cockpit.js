@@ -113,6 +113,7 @@ export function liveSalons() {
     .map((s) => ({
       code: s.code,
       pro: s.pro,
+      proGift: s.proGift,
       phase: s.phase,
       paused: s.paused,
       outage: s.outage,

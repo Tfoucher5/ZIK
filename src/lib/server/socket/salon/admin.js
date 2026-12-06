@@ -6,7 +6,7 @@ import { grantPro } from "./pro.js";
 import { nextRound, pauseGame, resumeGame, revealRound } from "./timers.js";
 import { applySettings } from "./rooms.js";
 import { supportView } from "./support.js";
-import { departed } from "./departed.js";
+import { gamePlayers } from "./departed.js";
 import { awaitsRetry } from "./alarms.js";
 import { searching } from "./phases.js";
 import { roundsTotal } from "./session.js";
@@ -54,7 +54,7 @@ export function salonLiveState(code) {
     phones: socketCount(io, `salon:players:${code}`),
     outage: !!g.videoOutage,
     players: Object.keys(salon.players).length,
-    roster: [...Object.values(salon.players), ...departed(salon)]
+    roster: gamePlayers(salon)
       .map((p) => ({
         username: p.username,
         score: p.score,

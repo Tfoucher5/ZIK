@@ -36,7 +36,7 @@
 
   <SalonScreen {s} />
 
-  <div class="facts4">
+  <div class="facts">
     <div class="a-card fact" class:bad={!s.hostConnected}>
       <span class="lbl">Hôte</span>
       <b>{s.hostConnected ? 'Connecté' : 'Déconnecté'}</b>
@@ -93,7 +93,7 @@
 
 <style>
   .fiche { display: grid; gap: 12px; min-width: 0; }
-  .facts4 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .facts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .fact { display: grid; gap: 3px; align-content: start; font-size: 0.85rem; min-width: 0; overflow-wrap: anywhere; }
   .fact b { font-size: 0.98rem; }
   .fact a { color: var(--a-cyan); }
@@ -108,7 +108,7 @@
   h3 { font-size: 0.8rem; font-weight: 700; color: var(--a-dim); text-transform: uppercase; letter-spacing: 0.04em; }
   .music { font-size: 0.82rem; overflow-wrap: anywhere; }
   @media (min-width: 900px) {
-    .facts4 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .tabs { display: none; }
     .cols { grid-template-columns: minmax(0, 1fr) 330px; align-items: start; }
     .pane { display: grid; gap: 12px; }
