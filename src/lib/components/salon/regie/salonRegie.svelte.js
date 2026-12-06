@@ -223,7 +223,7 @@ export class SalonRegie {
     this.stopWatch?.();
     this.stopWatch = watchConnection(socket, (v) => (this.connLost = v));
     socket.on("connect", () =>
-      this.send("salon_join_control", { code: this.code, key: this.key }),
+      socket.emit("salon_join_control", { code: this.code, key: this.key }),
     );
     this.chat.attach(socket);
 

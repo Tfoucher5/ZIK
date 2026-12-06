@@ -7,8 +7,8 @@
 // (contrat.test.js ne voit que les noms : la forme, c'est à nous). Une TV ou
 // une régie restée sur l'ancienne version se recharge alors à son arrivée si
 // la soirée est à l'accueil et qu'elle n'est pas en plein écran
-// (components/salon/relance/perime.js). Avant le premier passage à 2 : vérifier
-// en vrai le son de la TV après un rechargement sans geste.
+// (components/salon/relance/perime.js). Passage à 2 : le son de la TV après ce
+// rechargement sans geste se vérifie en recette, avant la mise en prod.
 // 2 : les commandes des écrans portent un cmdId et sont renvoyées
 // (components/salon/commande.js), seulement face à un serveur qui l'annonce
 export const PROTOCOL = 2;

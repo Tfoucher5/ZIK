@@ -148,7 +148,7 @@ describe("régie : commandes renvoyées face à un serveur qui l'annonce", () =>
     ]);
   });
 
-  it("volume et arrivée : envoi simple, sans cmdId", () => {
+  it("volume : envoi simple, sans cmdId", () => {
     const r = regie(vue({ pro: true }));
     r.setVolume(40);
     expect(r.socket.emit).toHaveBeenCalledWith("salon_volume", { volume: 40 });

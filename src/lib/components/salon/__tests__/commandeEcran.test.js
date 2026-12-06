@@ -70,6 +70,9 @@ describe("commandes de la TV et de la régie (commandeEcran)", () => {
     "salon_video_failed",
     "salon_pause",
     "salon_resume",
+    "salon_end_game",
+    "salon_restart",
+    "salon_report_video",
   ])("%s : manche changée pendant la coupure, rien au retour", (evt) => {
     const ecran = { socket: socket(), round: 3, protocole: 2 };
     commandeEcran(ecran, "salon_control_joined")(evt, {});
@@ -89,17 +92,15 @@ describe("commandes de la TV et de la régie (commandeEcran)", () => {
     },
   );
 
-  it.each([
-    "salon_volume",
-    "salon_join_control",
-    "salon_music_ready",
-    "salon_buzz_judge",
-  ])("%s : envoi simple, sans cmdId ni attente d'accusé", (evt) => {
-    const ecran = { socket: socket(), round: 1, protocole: 2 };
-    commandeEcran(ecran, "salon_control_joined")(evt, { volume: 40 });
-    expect(ecran.socket.emit).toHaveBeenCalledWith(evt, { volume: 40 });
-    expect(ecran.socket.envois).toHaveLength(0);
-  });
+  it.each(["salon_volume", "salon_music_ready", "salon_buzz_judge"])(
+    "%s : envoi simple, sans cmdId ni attente d'accusé",
+    (evt) => {
+      const ecran = { socket: socket(), round: 1, protocole: 2 };
+      commandeEcran(ecran, "salon_control_joined")(evt, { volume: 40 });
+      expect(ecran.socket.emit).toHaveBeenCalledWith(evt, { volume: 40 });
+      expect(ecran.socket.envois).toHaveLength(0);
+    },
+  );
 
   it("pas encore connecté : rien ne part, rien ne casse", () => {
     const ecran = { socket: null, round: 0, protocole: 2 };

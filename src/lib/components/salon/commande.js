@@ -71,13 +71,14 @@ const DE_MANCHE = new Set([
   "salon_next_round",
   "salon_pause",
   "salon_resume",
+  "salon_end_game",
+  "salon_restart",
 ]);
-// Sans renvoi : curseur de volume (un envoi par cran, le dernier compte),
-// entrée dans la soirée, et ce qui ne dit pas quel titre ou quel buzz il vise
-// (un titre remplacé garde son numéro de manche). La TV redit « musique
-// prête » en rechargeant le média ; un jugement perdu laisse ses boutons
+// Sans renvoi : curseur de volume (un envoi par cran, le dernier compte) et
+// ce qui ne dit pas quel titre ou quel buzz il vise (un titre remplacé garde
+// son numéro de manche). La TV redit « musique prête » en rechargeant le
+// média ; un jugement perdu laisse ses boutons
 const SANS_RENVOI = new Set([
-  "salon_join_control",
   "salon_music_ready",
   "salon_buzz_judge",
   "salon_volume",
@@ -90,7 +91,11 @@ export function commandeEcran(ecran, place) {
     const socket = ecran.socket;
     if (!socket) return;
     if (SANS_RENVOI.has(event)) return void socket.emit(event, payload);
-    const tient = DE_MANCHE.has(event) ? memeManche(ecran) : undefined;
+    // Signalement sans manche : il vise le titre en cours
+    const deManche =
+      DE_MANCHE.has(event) ||
+      (event === "salon_report_video" && payload.round == null);
+    const tient = deManche ? memeManche(ecran) : undefined;
     envoyer(socket, event, payload, {
       place,
       tient,
