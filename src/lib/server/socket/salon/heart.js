@@ -17,23 +17,26 @@ function step(g) {
   return g.timerActive || g.paused ? "round" : "media";
 }
 
+const LABELS = {
+  musicReady: "Filet du chrono",
+  outage: "Nouvel essai (panne de musique)",
+};
+const label = (type, g) =>
+  type === "break"
+    ? g._break?.kind === "start"
+      ? "Début de partie"
+      : "Manche suivante"
+    : LABELS[type];
+
 // Minuteurs armés : échéance quand on la connaît, sinon seulement leur nom
-function timers(salon, now) {
+function timers(salon) {
   const g = salon.game;
   const out = [];
   if (g.phase === "round" && g.timerActive && !g.paused && g.endsAt)
     out.push({ label: "Fin de manche", at: g.endsAt });
-  if (g.breakTimer && g._break?.endsAt > now)
-    out.push({
-      label: g._break.kind === "start" ? "Début de partie" : "Manche suivante",
-      at: g._break.endsAt,
-    });
-  // Seulement ceux que le moteur remet à null quand ils tombent ou sont annulés
-  const armed = [
-    [g.outageTimer, "Panne de musique"],
-    [salon._hostDcTimer, "Départ de l'hôte"],
-  ];
-  for (const [t, label] of armed) if (t) out.push({ label, at: null });
+  for (const t of g.timers ?? [])
+    out.push({ label: label(t.type, g), at: t.dueAt });
+  if (salon._hostDcTimer) out.push({ label: "Départ de l'hôte", at: null });
   return out;
 }
 
@@ -108,7 +111,7 @@ export function salonHeart(code, now = nowMs()) {
       text: safeText(r),
       data: r.data,
     })),
-    timers: timers(salon, now),
+    timers: timers(salon),
     health: health(now),
   };
 }

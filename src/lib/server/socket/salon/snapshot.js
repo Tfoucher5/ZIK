@@ -6,6 +6,7 @@ import { scheduleDeparture } from "./leave.js";
 import { nextRound, scheduleCleanup } from "./timers.js";
 import { refreshPro } from "./pro.js";
 import { now as nowMs } from "./clock.js";
+import { arm, disarmAll } from "./alarms.js";
 
 // Instantané d'un salon dans Postgres (salon.snapshots) : écrit à chaque
 // changement de phase, de joueurs ou de réglages et sur SIGTERM, relu quand un
@@ -16,14 +17,7 @@ import { now as nowMs } from "./clock.js";
 
 // Timers de game recréés au réveil ; le cache des vidéos (Map indexée par
 // titre) part à part, dans refs
-const SKIP = [
-  "interval",
-  "breakTimer",
-  "musicReadyTimer",
-  "outageTimer",
-  "videos",
-  "fullPlaylist",
-];
+const SKIP = ["interval", "videos", "fullPlaylist"];
 const TITRES = ":titres";
 // La ligne des titres est rafraîchie pour ne pas expirer avant celle de l'état
 const PLAYLIST_REFRESH_MS = 30 * 60 * 1000;
@@ -109,9 +103,7 @@ export function reviveSalon(data, playlist = null) {
     game.videos = new Map(videos.map(([i, v]) => [game.fullPlaylist[i], v]));
   Object.assign(game, {
     interval: null,
-    breakTimer: null,
-    musicReadyTimer: null,
-    outageTimer: null,
+    timers: [],
     timerActive: false,
     buzzer: null,
     videoOutage: null,
@@ -151,11 +143,7 @@ export function resumeAfterRestart(salon, io) {
     resumeIn: replay ? RESUME_DELAY_MS / 1000 : null,
   });
   if (!replay) return;
-  clearTimeout(game.breakTimer);
-  game.breakTimer = setTimeout(() => {
-    game.breakTimer = null;
-    nextRound(code, io);
-  }, RESUME_DELAY_MS);
+  arm(game, "break", RESUME_DELAY_MS, () => nextRound(code, io));
 }
 
 // Jamais bloquant ni levant : une base injoignable ne doit pas gêner la manche
@@ -222,9 +210,8 @@ export function freezeAndSaveAll() {
   for (const salon of Object.values(salonRooms)) {
     const g = salon.game;
     clearInterval(g.interval);
-    for (const t of ["breakTimer", "musicReadyTimer", "outageTimer"])
-      clearTimeout(g[t]);
-    g.interval = g.breakTimer = g.musicReadyTimer = g.outageTimer = null;
+    g.interval = null;
+    disarmAll(g);
   }
   const saves = Object.values(salonRooms).map(saveSnapshot);
   salonSnapshots.stopping = true;

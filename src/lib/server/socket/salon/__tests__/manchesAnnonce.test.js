@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
+import { disarm } from "../alarms.js";
 
 // Le vrai total est annoncé à tous les écrans dès qu'une pile est tirée
 // (lobby, podium, revanche) puis après la vérification de la musique.
@@ -90,7 +91,7 @@ describe("annonce du vrai total", () => {
     await regie.handlers.salon_restart();
     await fin();
     clearInterval(s.game.interval);
-    clearTimeout(s.game.breakTimer);
+    disarm(s.game, "break");
     expect(totaux().length).toBeGreaterThan(0);
     expect(totaux().every((n) => n === 3)).toBe(true);
   });

@@ -61,9 +61,8 @@
  * @property {"manche" | "resume"} [restored]
  * @property {string | null} [dbGameId]
  * @property {*} interval
- * @property {*} breakTimer
- * @property {*} musicReadyTimer
- * @property {*} [outageTimer]
+ * @property {import("./alarms.js").Alarm[]} timers minuteurs armés (alarms.js)
+ * @property {Partial<Record<import("./alarms.js").AlarmType, *>>} [_alarms]
  * @property {{ kind: string, endsAt: number, show?: boolean } | null} [_break]
  * @property {object | null} [_resolving]
  * @property {boolean} [_starting]
@@ -170,7 +169,7 @@ export const FIELDS = {
     timerMax startTime endsAt paused pausedAt remainingMs firstFinder
     firstFinderS buzzer special currentVideo videos prefetchedRound
     replaced mediaCheck lastRoundEnd skipStreak held videoOutage gen
-    restored dbGameId interval breakTimer musicReadyTimer outageTimer
+    restored dbGameId interval timers _alarms
     _break _resolving _starting
   `),
   player: words(`
@@ -195,8 +194,7 @@ export function newGame(fullPlaylist) {
     choices: null,
     correctChoiceIndex: null,
     interval: null,
-    breakTimer: null,
-    musicReadyTimer: null,
+    timers: [],
     timerValue: 0,
     timerActive: false,
     startTime: 0,

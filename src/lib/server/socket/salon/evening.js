@@ -15,6 +15,7 @@ import { bankNight } from "./departed.js";
 import { recordSalonGameEnd } from "./persist.js";
 import { PROTOCOL } from "../../../shared/protocol/salon.js";
 import { now } from "./clock.js";
+import { armed } from "./alarms.js";
 
 // Entre deux parties : entracte (pour tous), podium final de la soirée (Pro)
 // et QR en grand (TV et régie seulement)
@@ -38,7 +39,7 @@ export const protocolView = (salon) => ({
   calm:
     salon.game.phase === "lobby" &&
     !launching(salon) &&
-    !salon.game.breakTimer &&
+    !armed(salon.game, "break") &&
     !salon.finale,
 });
 export const emitEvening = (salon, io) => {

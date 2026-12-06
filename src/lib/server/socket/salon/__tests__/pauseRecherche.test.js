@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { disarmAll } from "../alarms.js";
 
 const m = vi.hoisted(() => ({ settings: vi.fn() }));
 
@@ -33,6 +34,7 @@ vi.mock("../../../services/admin/alerts.js", () => ({
 const { salonRooms } = await import("../../../state.js");
 const { startNextRound } = await import("../rounds.js");
 const { registerSalon } = await import("../index.js");
+const { arm, armed } = await import("../alarms.js");
 const { CODE, CLE, makeIo, makeSocket, salonDeTest } =
   await import("./salonHarness.js");
 
@@ -73,9 +75,7 @@ beforeEach(() => {
 afterEach(() => {
   const g = salonRooms[CODE]?.game;
   clearInterval(g?.interval);
-  clearTimeout(g?.musicReadyTimer);
-  clearTimeout(g?.breakTimer);
-  clearTimeout(g?.outageTimer);
+  if (g) disarmAll(g);
   clearTimeout(salonRooms[CODE]?._cleanupTimer);
   vi.useRealTimers();
   delete salonRooms[CODE];
@@ -93,7 +93,7 @@ describe("pause pendant la recherche du média", () => {
     expect(manches()).toHaveLength(0);
     expect(game.phase).toBe("summary");
     expect(game.paused).toBe(true);
-    expect(game.musicReadyTimer).toBeNull();
+    expect(armed(game, "musicReady")).toBe(false);
     // Le titre n'est pas consommé : il repart à la reprise
     expect(game.currentRound).toBe(1);
     expect(game.played).toEqual([]);
@@ -139,7 +139,7 @@ describe("pause pendant la recherche du média", () => {
     salonRooms[CODE].settings.manualNext = true;
     libere({ exclude: [], minStart: 15 });
     game.videoOutage = true;
-    game.outageTimer = setTimeout(() => startNextRound(CODE, h.io), 10_000);
+    arm(game, "outage", 10_000, () => startNextRound(CODE, h.io));
     await regie.handlers.salon_pause();
     await vi.advanceTimersByTimeAsync(20_000);
     await flush();

@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
+import { disarmAll } from "../alarms.js";
 
 vi.mock("../snapshot.js", () => ({
   saveSnapshot: async () => {},
@@ -46,8 +47,7 @@ const { CODE, CLE, makeIo, makeSocket, salonDeTest } =
 afterEach(() => {
   const g = salonRooms[CODE]?.game;
   clearInterval(g?.interval);
-  clearTimeout(g?.breakTimer);
-  clearTimeout(g?.musicReadyTimer);
+  if (g) disarmAll(g);
   clearTimeout(salonRooms[CODE]?._cleanupTimer);
   delete salonRooms[CODE];
 });

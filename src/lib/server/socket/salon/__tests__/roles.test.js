@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { disarm } from "../alarms.js";
 
 vi.mock("../snapshot.js", () => ({
   saveSnapshot: async () => {},
@@ -79,7 +80,7 @@ beforeEach(async () => {
 afterEach(() => {
   const g = salonRooms[CODE]?.game;
   clearInterval(g?.interval);
-  clearTimeout(g?.breakTimer);
+  if (g) disarm(g, "break");
   clearTimeout(salonRooms[CODE]?._cleanupTimer);
   delete salonRooms[CODE];
   erreurs.mockRestore();

@@ -1,4 +1,5 @@
 import { expect } from "vitest";
+import { disarm } from "../alarms.js";
 import { serializeSalon, reviveSalon } from "../snapshot.js";
 import { addPlayer } from "../players.js";
 import { departPlayer } from "../departed.js";
@@ -70,9 +71,8 @@ export function salonEnManche() {
       currentTrack: full[1],
       currentVideo: { id: "v1", start: 0, audio: false },
       interval: setInterval(() => {}, 1e6),
-      breakTimer: null,
-      musicReadyTimer: setTimeout(() => {}, 1e6),
-      outageTimer: null,
+      timers: [{ type: "musicReady", dueAt: 1_020_000 }],
+      _alarms: { musicReady: setTimeout(() => {}, 1e6) },
       videos: new Map([[full[1], { id: "v1" }]]),
       timerActive: true,
       timerValue: 12,
@@ -111,6 +111,6 @@ export function nettoie(salon) {
   clearTimeout(salon._hostDcTimer);
   clearTimeout(salon._cleanupTimer);
   clearInterval(salon.game.interval);
-  clearTimeout(salon.game.musicReadyTimer);
+  disarm(salon.game, "musicReady");
   for (const p of Object.values(salon.players)) clearTimeout(p._dcTimer);
 }

@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { disarm } from "../alarms.js";
 
 vi.mock("../snapshot.js", () => ({
   saveSnapshot: async () => {},
@@ -38,7 +39,7 @@ beforeEach(() => {
   registerSalon(h.io);
 });
 afterEach(() => {
-  clearTimeout(game().breakTimer);
+  disarm(game(), "break");
   clearTimeout(salonRooms[CODE]._cleanupTimer);
   delete salonRooms[CODE];
   vi.useRealTimers();

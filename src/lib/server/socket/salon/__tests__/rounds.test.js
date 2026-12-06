@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
+import { disarm } from "../alarms.js";
 
 // Pas de base en test : les instantanés sont couverts par snapshot.test.js
 vi.mock("../../game/audio.js", () => ({
@@ -111,7 +112,7 @@ describe("titre sans vidéo en salon", () => {
     expect(salonRooms[CODE]._journal[0].text).toBe(
       "Titre injouable passé : A - KO",
     );
-    clearTimeout(game.musicReadyTimer);
+    disarm(game, "musicReady");
   });
 
   it("une vidéo illisible à l'écran est remplacée dans la même manche", async () => {
@@ -131,7 +132,7 @@ describe("titre sans vidéo en salon", () => {
     expect(game.sessionPlaylist).toEqual([spare]);
     // La régie le verra barré dans les titres joués
     expect(game.replaced).toBe("A - a");
-    clearTimeout(game.musicReadyTimer);
+    disarm(game, "musicReady");
   });
 });
 
