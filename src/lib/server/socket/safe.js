@@ -6,7 +6,7 @@
 import { salonRooms } from "../state.js";
 import { record } from "./salon/journal.js";
 import { journalRefusal, refusedIn } from "./salon/phases.js";
-import { dispatch, enFile } from "./salon/actor.js";
+import { cmdIdOf, dejaVue, dispatch, enFile, retiens } from "./salon/actor.js";
 
 const MAX_STRING = 500;
 
@@ -54,8 +54,10 @@ export function safe(socket, name, schema, fn) {
   socket.on(name, async (...args) => {
     const ack = typeof args.at(-1) === "function" ? args.pop() : null;
     let replied = false;
+    let cmdId = null;
     const reply = (...res) => {
       replied = true;
+      if (cmdId) retiens(file, cmdId, res);
       ack?.(...res);
     };
     const data = validate(schema, args[0]);
@@ -66,7 +68,14 @@ export function safe(socket, name, schema, fn) {
       if (!replied) reply({ ok: false, code: "server_error" });
     };
     const file = enFile(name) ? salonRooms[socket.salonCode] : null;
+    const id = file && cmdIdOf(args[0]);
     const run = () => {
+      // Renvoi d'une commande déjà traitée : la première réponse, rien de plus
+      if (id) {
+        const vue = dejaVue(file, id);
+        if (vue) return ack?.(...vue.res);
+        cmdId = id;
+      }
       // Commande de soirée hors de sa phase (salon/phases.js) : refusée comme
       // son handler l'aurait fait, journalisée si la régie ou la TV l'envoie.
       // Jugée à son tour dans la file : la phase a pu changer en attendant

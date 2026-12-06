@@ -5,7 +5,7 @@
 // Une commande bloquée ne fige pas la soirée : passé LENTE_MS, la suivante part.
 // La file vit hors de l'état du salon : elle n'est pas sérialisable.
 
-import { salonQueues as files } from "../../state.js";
+import { salonQueues as files, salonCmdIds } from "../../state.js";
 import { ROLES } from "../../../shared/protocol/salon.js";
 
 export const LENTE_MS = 8000;
@@ -54,4 +54,45 @@ function step(fn, lente) {
     }, LENTE_MS);
   });
   return Promise.race([res, limite]).finally(() => clearTimeout(minuteur));
+}
+
+// Commandes déjà traitées, par cmdId : un écran qui renvoie une commande (son
+// accusé perdu sur un réseau qui coupe) reçoit la première réponse, la
+// commande ne compte pas deux fois. Les 200 dernières par salon, hors état.
+const VUES_MAX = 200;
+const CMD_ID = /^[\w-]{8,64}$/;
+
+/** @param {unknown} payload */
+export const cmdIdOf = (payload) => {
+  const id =
+    payload && typeof payload === "object" && "cmdId" in payload
+      ? payload.cmdId
+      : null;
+  return typeof id === "string" && CMD_ID.test(id) ? id : null;
+};
+
+/**
+ * Première réponse d'une commande déjà vue, ou null (et la note comme vue)
+ * @param {object} salon
+ * @param {string} cmdId
+ * @returns {{ res: unknown[] } | null}
+ */
+export function dejaVue(salon, cmdId) {
+  let vues = salonCmdIds.get(salon);
+  if (!vues) salonCmdIds.set(salon, (vues = new Map()));
+  const vue = vues.get(cmdId);
+  if (vue) return vue;
+  vues.set(cmdId, { res: [] });
+  if (vues.size > VUES_MAX) vues.delete(vues.keys().next().value);
+  return null;
+}
+
+/**
+ * @param {object} salon
+ * @param {string} cmdId
+ * @param {unknown[]} res
+ */
+export function retiens(salon, cmdId, res) {
+  const vue = salonCmdIds.get(salon)?.get(cmdId);
+  if (vue) vue.res = res;
 }
