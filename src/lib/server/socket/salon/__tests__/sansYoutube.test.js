@@ -58,7 +58,8 @@ const { salonRooms } = await import("../../../state.js");
 const { forgetVideo } = await import("../tracks.js");
 const { previewUrl } = await import("../media.js");
 const { registerSalon } = await import("../index.js");
-const { pauseGame, resumeGame, revealRound } = await import("../timers.js");
+const { pauseGame, resumeGame, revealRound, cleanupNow } =
+  await import("../timers.js");
 const { CODE, makeIo, makeSocket, salonDeTest } =
   await import("./salonHarness.js");
 
@@ -261,6 +262,17 @@ describe("vidéo refusée par une TV", () => {
     resumeGame(CODE, h.io);
     revealRound(CODE, "Révélé", h.io);
     expect(envois(h)).toEqual(["salon_round_end"]);
+  });
+
+  it("extrait déjà joué (chrono lancé) : la reprise ne le relance pas de zéro", () => {
+    const h = manche(EXTRAIT, {
+      timerActive: true,
+      endsAt: Date.now() + 9000,
+    });
+    pauseGame(CODE, h.io);
+    resumeGame(CODE, h.io);
+    expect(envois(h)).toEqual([]);
+    cleanupNow(CODE, h.io);
   });
 
   it.each([

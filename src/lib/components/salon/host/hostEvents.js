@@ -7,6 +7,9 @@ import { reloadIfStale } from "../relance/perime.js";
 // Réactions de l'écran TV aux événements du salon (état h : SalonHost).
 export function listenHost(h, socket) {
   const chrono = countdown((v) => (h.timerVal = v));
+  // Annonce de manche spéciale en cours, et extrait reçu pendant celle-ci
+  let annonce = null;
+  let extraitAnnonce = null;
   h.stopCountdowns = listenCountdowns(h, socket);
   socket.on("salon_server_restart", () => {
     h.restarting = true;
@@ -81,7 +84,8 @@ export function listenHost(h, socket) {
   // Pendant l'annonce d'une manche spéciale, il part à la fin de l'annonce
   socket.on("salon_use_audio", ({ audioUrl }) => {
     h.mediaId = audioUrl;
-    if (!h.specialIntro) h.hostCenter?.useAudio(audioUrl);
+    if (h.specialIntro) extraitAnnonce = audioUrl;
+    else h.hostCenter?.useAudio(audioUrl);
   });
   socket.on("salon_media_check", (check) => {
     h.mediaCheck = check;
@@ -162,15 +166,20 @@ export function listenHost(h, socket) {
       foundFeatCount: 0,
       totalFeatCount: data.featCount || 0,
     }));
+    // Titre remplacé pendant l'annonce : l'annonce périmée ne charge rien
+    clearTimeout(annonce);
+    extraitAnnonce = null;
+    h.specialIntro = false;
     if (!data.special) return h.hostCenter?.loadMedia(data);
     // Manche spéciale : on prévient tout le monde avant la musique
     h.specialIntro = true;
     const round = data.round;
-    setTimeout(() => {
+    annonce = setTimeout(() => {
       h.specialIntro = false;
       if (h.phase !== "round" || h.round !== round) return;
-      const prevu = h.mediaId === (data.videoId ?? data.audioUrl);
-      h.hostCenter?.loadMedia(prevu ? data : { audioUrl: h.mediaId });
+      h.hostCenter?.loadMedia(
+        extraitAnnonce ? { audioUrl: extraitAnnonce } : data,
+      );
     }, SPECIAL_INTRO_MS);
   });
 

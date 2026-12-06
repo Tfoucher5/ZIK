@@ -47,6 +47,15 @@ describe("TV : extrait pendant l'annonce d'une manche spéciale", () => {
     expect(h.hostCenter.loadMedia).toHaveBeenCalledWith(debut);
   });
 
+  it("titre remplacé pendant l'annonce : le remplaçant seul, l'annonce périmée ne charge rien", () => {
+    on.salon_round_start(debut);
+    const remplacant = { round: 1, total: 10, special: null, videoId: "vid2" };
+    on.salon_round_start(remplacant);
+    vi.advanceTimersByTime(SPECIAL_INTRO_MS);
+    expect(h.hostCenter.loadMedia.mock.calls).toEqual([[remplacant]]);
+    expect(h.specialIntro).toBe(false);
+  });
+
   it("hors annonce, l'extrait part tout de suite", () => {
     on.salon_round_start({ ...debut, special: null });
     on.salon_use_audio({ audioUrl: "https://cdn/x.mp3" });
