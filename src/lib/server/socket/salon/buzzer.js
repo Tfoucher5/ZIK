@@ -36,8 +36,7 @@ export function registerBuzzer(socket, io) {
     const salon = adminSalon(socket);
     const game = salon?.game;
     if (!game?.buzzer || game.phase !== "round") return;
-    // Manche tenue ou titre remplacé qui se cherche : rien à juger
-    if (game.held || searching(game)) return;
+    if (searching(game)) return;
     const { code } = salon;
     const { username, at } = game.buzzer;
     // Parti pendant le jugement : sa réponse compte quand même
@@ -49,6 +48,9 @@ export function registerBuzzer(socket, io) {
       username,
       correct: !!correct,
     });
+    // Manche tenue par la pause : son titre est remplacé, le jugement libère
+    // les écrans sans compter
+    if (game.held) return;
 
     if (correct && player) {
       const points =

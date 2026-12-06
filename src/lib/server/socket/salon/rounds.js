@@ -33,8 +33,10 @@ import { arm, awaitsRetry, disarm } from "./alarms.js";
 
 export function checkEveryoneDone(code, io) {
   const salon = salonRooms[code];
-  // Manche tenue par une pause : son titre a été remplacé, rien à clore
-  if (!salon || salon.game.phase !== "round" || salon.game.held) return;
+  if (!salon || salon.game.phase !== "round") return;
+  // Manche tenue par une pause ou ratée en attente de son nouvel essai : son
+  // titre est remplacé, rien à clore
+  if (salon.game.held || awaitsRetry(salon.game)) return;
   // Joueurs connectés : QCM, tous ont répondu ; libre, tous ont tout trouvé
   const players = Object.values(salon.players).filter((p) => !p._disconnected);
   if (players.length === 0) return;
@@ -264,10 +266,6 @@ export function skipTrack(code, io) {
     return holdForVideos(salon, io, () => startNextRound(code, io));
   if (!drawSpareTrack(game, game.currentTrack)) shortOfTracks(salon, io);
   // En pause, le remplaçant part à la reprise : la TV ne joue pas sous la pause
-  if (game.paused) {
-    game.held = true;
-    game.buzzer = null;
-    return;
-  }
+  if (game.paused) return void (game.held = true);
   startNextRound(code, io);
 }

@@ -27,12 +27,12 @@ export function registerLaunch(socket, io) {
     if (searching(g)) return;
     const code = salon.code;
 
-    if (!salon.game.sessionPlaylist.length) prepareSession(code, io);
-    salon.game.currentRound = 0;
-    salon.game.history = [];
-    salon.game.historyMedia = [];
-    salon.game.lastRoundEnd = null;
-    salon.game.replaced = null;
+    if (!g.sessionPlaylist.length) prepareSession(code, io);
+    g.currentRound = 0;
+    g.history = [];
+    g.historyMedia = [];
+    g.lastRoundEnd = null;
+    g.replaced = null;
     resetStats(salon);
     broadcastRoster(code, io);
 

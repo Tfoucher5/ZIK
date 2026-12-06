@@ -193,21 +193,45 @@ describe("titre remplacé pendant une pause", () => {
     expect(rounds()).toEqual([2, 2]);
   });
 
-  it("manche tenue : ni buzz à juger ni « tout le monde a répondu »", async () => {
+  it("manche tenue : « tout le monde a répondu » ne la clôt pas", async () => {
     const salon = salonRooms[CODE];
     const game = salon.game;
     salon.settings.answerMode = "multiple";
     await startNextRound(CODE, h.io);
     salon.players.Ana = { username: "Ana", score: 0, _fullFoundCounted: true };
     game.paused = true;
-    game.buzzer = { username: "Ana", at: 1 };
     skipTrack(CODE, h.io);
-    expect(game).toMatchObject({ held: true, buzzer: null });
-    game.buzzer = { username: "Ana", at: 1 };
-    await tv.handlers.salon_buzz_judge({ correct: true });
     checkEveryoneDone(CODE, h.io);
+    expect(game).toMatchObject({ held: true, phase: "round" });
     expect(game.history).toHaveLength(1);
+  });
+
+  it("buzz en attente sur une manche tenue : jugé sans compter", async () => {
+    const salon = salonRooms[CODE];
+    const game = salon.game;
+    salon.pro = true;
+    salon.settings.answerMode = "buzzer";
+    const tel = makeSocket("tel", h.rooms);
+    h.connecte(tel);
+    await tel.handlers.salon_join_player({ code: CODE, username: "Ana" });
+    await startNextRound(CODE, h.io);
+    await tv.handlers.salon_music_ready();
+    await tel.handlers.salon_buzz({});
+    expect(game.buzzer?.username).toBe("Ana");
+    // La réponse de Deezer arrive : plus d'extrait, le titre est remplacé
+    skipTrack(CODE, h.io);
+    expect(game).toMatchObject({ held: true, paused: true });
+
+    const avant = h.emissions.length;
+    await tv.handlers.salon_buzz_judge({ correct: true });
+    const emis = h.emissions.slice(avant).map((e) => e.event);
+    expect(emis).toEqual(["salon_buzz_result"]);
+    expect(game.buzzer).toBeNull();
     expect(salon.players.Ana.score).toBe(0);
+    expect(game.history).toHaveLength(1);
+    await tv.handlers.salon_resume();
+    await vi.advanceTimersByTimeAsync(10);
+    expect(rounds()).toEqual([2, 2]);
   });
 
   it("panne sous la pause : rien ne part avant la reprise", async () => {

@@ -96,7 +96,7 @@ const panne = async () => {
   }
 };
 // Les vidéos trouvées à l'accueil sont gardées : on les oublie aussi
-const recherche_ = (etat) => () => {
+const regleRecherche = (etat) => () => {
   Object.assign(recherche, etat);
   salonRooms[code()]?.game.videos?.clear();
 };
@@ -110,9 +110,9 @@ export const GESTES = fc.oneof(
     [5, "musique", () => envoie(tv, "salon_music_ready")],
     [1, "vidéo illisible", illisible],
     [1, "panne", panne],
-    [1, "recherche en panne", recherche_({ panne: true })],
-    [1, "recherche lente", recherche_({ lente: true })],
-    [1, "recherche revenue", recherche_({ panne: false, lente: false })],
+    [1, "recherche en panne", regleRecherche({ panne: true })],
+    [1, "recherche lente", regleRecherche({ lente: true })],
+    [1, "recherche revenue", regleRecherche({ panne: false, lente: false })],
     [1, "révéler", regieFait("salon_reveal")],
     [2, "suivante", regieFait("salon_next_round")],
     [1, "pause", regieFait("salon_pause")],
