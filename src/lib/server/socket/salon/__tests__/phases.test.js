@@ -6,6 +6,10 @@ vi.mock("../snapshot.js", () => ({
   restoreSalon: async () => {},
   resumeAfterRestart: () => {},
 }));
+vi.mock("../../../services/music/deezer.js", () => ({
+  fetchDeezerTrackPreview: async () => null,
+  deezerPreviewMatch: async () => null,
+}));
 // Client Supabase factice : toute chaîne d'appels finit en { data: null }
 const signale = vi.hoisted(() => vi.fn());
 vi.mock("../../../services/music/trackIssues.js", () => ({
@@ -182,13 +186,7 @@ describe("table des phases", () => {
   // gardes regardent. Pour chaque commande, chaque état où la table la refuse
   // est joué sans la table : le handler ne faisait déjà rien. « attente » :
   // manche ratée qui attend son nouvel essai pendant une panne de musique
-  const DRAPEAUX = [
-    "paused",
-    "timerActive",
-    "held",
-    "_starting",
-    "videoOutage",
-  ];
+  const DRAPEAUX = "paused timerActive held _starting videoOutage".split(" ");
   const BASES = ["lobby", "round", "summary", "gameover", "attente"];
   // L'attente fixe tous les drapeaux sauf pause, entracte et mode buzzer
   const fixes = "timerActive held _starting videoOutage resolving buzzer".split(

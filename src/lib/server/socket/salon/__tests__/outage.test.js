@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 
 // Pas de base en test : les instantanés sont couverts par snapshot.test.js
 vi.mock("../../game/audio.js", () => ({
@@ -134,6 +134,7 @@ describe("panne de recherche vidéo", () => {
     panne = true;
     vi.useRealTimers();
   });
+  afterEach(() => setIO(null));
 
   it("la partie attend au lieu de se terminer, sans perdre de titre", async () => {
     vi.useFakeTimers();
@@ -255,6 +256,5 @@ describe("panne de recherche vidéo", () => {
     expect(refusedIn("salon_music_ready", salon)).toBeNull();
     startTimer(CODE, io);
     expect(game.timerActive).toBe(true);
-    setIO(null);
   });
 });
