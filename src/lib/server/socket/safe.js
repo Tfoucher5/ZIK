@@ -71,7 +71,10 @@ export function safe(socket, name, schema, fn) {
       if (!replied) reply({ ok: true });
       notee.fini();
     };
-    const data = validate(schema, id ? sansCmdId(args[0]) : args[0]);
+    const brut = args[0];
+    const avecCmdId =
+      file && brut && typeof brut === "object" && Object.hasOwn(brut, "cmdId");
+    const data = validate(schema, avecCmdId ? sansCmdId(brut) : brut);
     if (data === null) return reply({ ok: false, code: "invalid_payload" });
     const fail = (err) => {
       console.error(`[socket] ${name}`, err?.stack ?? err);
@@ -83,7 +86,8 @@ export function safe(socket, name, schema, fn) {
       // la première finie, sans la rejouer
       if (emetteur) {
         const { vue: v, deja } = vue(file, emetteur, `${name}:${id}`);
-        if (deja) return v.done.then(() => ack?.(...v.res));
+        // Hors file : un renvoi n'y attend pas la fin d'une commande dépassée
+        if (deja) return void v.done.then(() => ack?.(...v.res)).catch(fail);
         notee = v;
       }
       // Commande de soirée hors de sa phase (salon/phases.js) : refusée comme

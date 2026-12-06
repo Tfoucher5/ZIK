@@ -43,7 +43,7 @@ export function emetteurOf(socket) {
 /** @typedef {{ res: unknown[], done: Promise<void>, fini: () => void }} Vue */
 
 /**
- * La commande déjà vue (sa réponse attend `done`), ou null après l'avoir notée
+ * La commande déjà vue (deja, sa réponse attend `done`), sinon notée neuve
  * @param {object} salon
  * @param {string} emetteur
  * @param {string} cle commande et cmdId

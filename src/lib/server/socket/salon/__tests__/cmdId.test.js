@@ -20,7 +20,7 @@ vi.mock("../../../config.js", () => {
 
 const { ouvreSalonPro, fermeSalonPro, manche } = await import("./salonPro.js");
 const { salonRooms } = await import("../../../state.js");
-const { CODE } = await import("./salonHarness.js");
+const { CODE, CLE, makeSocket } = await import("./salonHarness.js");
 const { safe } = await import("../../safe.js");
 const { LENTE_MS } = await import("../actor.js");
 const { cmdIdOf, PAR_EMETTEUR } = await import("../renvoi.js");
@@ -94,17 +94,56 @@ describe("commandes de soirée idempotentes (cmdId)", () => {
     expect(a).toHaveBeenCalledWith({ ok: true });
   });
 
-  it("entrées hostiles : même cmdId, autre commande ou autre émetteur, aucun accusé croisé", async () => {
+  it("entrées hostiles : même commande et même cmdId depuis un autre rôle, aucun accusé croisé", async () => {
     salonRooms[CODE].settings.answerMode = "multiple";
     manche(salonRooms[CODE].game);
-    const tel = await envoie(sockets.player, "salon_submit_choice", {
-      choiceIndex: 1,
-      cmdId: ID,
+    const p = { choiceIndex: 1, cmdId: ID };
+    const regie = await envoie(sockets.admin, "salon_submit_choice", p);
+    const tel = await envoie(sockets.player, "salon_submit_choice", p);
+    expect(regie).toHaveBeenCalledWith(null);
+    expect(tel).toHaveBeenCalledWith(1);
+  });
+
+  // Un écran qui se reconnecte (nouveau socket) garde sa mémoire
+  const entre = async (id, evt, payload) => {
+    const s = makeSocket(id, h.rooms);
+    s.recus = [];
+    s.emit = (event, p) => s.recus.push(event, p);
+    h.io.sockets.sockets.set(id, s);
+    h.connecte(s);
+    await s.handlers[evt](payload, () => {});
+    return s;
+  };
+
+  it("un joueur renvoie depuis le même téléphone ou après reconnexion : pas rejoué", async () => {
+    const ana = () => salonRooms[CODE].players.Ana;
+    const p = { team: 1, cmdId: ID };
+    const a1 = await envoie(sockets.player, "salon_pick_team", p);
+    expect(ana().team).toBe(1);
+    ana().team = 2;
+    const a2 = await envoie(sockets.player, "salon_pick_team", p);
+    expect(ana().team).toBe(2);
+    expect(a2.mock.calls).toEqual(a1.mock.calls);
+    const recus = sockets.player.recus;
+    const { token } = recus[recus.indexOf("salon_joined") + 1];
+    const neuf = await entre("tel-neuf", "salon_join_player", {
+      code: CODE,
+      username: "Ana",
+      token,
     });
-    const regie = await envoie(sockets.admin, "salon_pause", { cmdId: ID });
-    expect(salonRooms[CODE].game.paused).toBe(true);
-    expect(regie.mock.calls).toEqual([[{ ok: true }]]);
-    expect(regie.mock.calls).not.toBe(tel.mock.calls);
+    await envoie(neuf, "salon_pick_team", p);
+    expect(ana().team).toBe(2);
+  });
+
+  it("correction partie de la TV, renvoyée par la régie : comptée une fois", async () => {
+    const p = { username: "Julie", delta: 5, cmdId: ID };
+    await envoie(sockets.admin, "salon_adjust_score", p);
+    const regie = await entre("regie", "salon_join_control", {
+      code: CODE,
+      key: CLE,
+    });
+    await envoie(regie, "salon_adjust_score", p);
+    expect(julie().score).toBe(15);
   });
 
   it("entrées hostiles : un joueur qui reprend le cmdId d'un autre ne bloque pas sa réponse", async () => {
@@ -180,7 +219,11 @@ describe("commandes de soirée idempotentes (cmdId)", () => {
     handler({ cmdId: ID }, a1);
     await vi.advanceTimersByTimeAsync(LENTE_MS);
     handler({ cmdId: ID }, a2);
+    // Le renvoi n'attend pas dans la file : une autre commande passe
+    const autre = vi.fn();
+    safe({ ...s, on: (_, fn) => fn({}, () => {}) }, "salon_volume", {}, autre);
     await vi.advanceTimersByTimeAsync(10);
+    expect(autre).toHaveBeenCalled();
     expect(a2).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(1000);
     expect(n).toBe(1);
