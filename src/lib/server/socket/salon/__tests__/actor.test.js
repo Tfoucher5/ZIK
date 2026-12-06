@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { dispatch, LENTE_MS } from "../actor.js";
+import { dispatch, enFile, LENTE_MS } from "../actor.js";
 import { safe } from "../../safe.js";
 import { salonRooms, salonJournal } from "../../../state.js";
 
@@ -124,11 +124,11 @@ describe("safe passe les commandes d'un salon par sa file", () => {
     const socket = { salonCode: "ACT234" };
     const a = attente();
     const vu = [];
-    const premiere = branche(socket, "test_a", async () => {
+    const premiere = branche(socket, "salon_volume", async () => {
       await a.p;
       vu.push("a");
     })({});
-    const seconde = branche(socket, "test_b", () => vu.push("b"))({});
+    const seconde = branche(socket, "salon_tv_volume", () => vu.push("b"))({});
     await Promise.resolve();
     expect(vu).toEqual([]);
     a.fin();
@@ -144,7 +144,7 @@ describe("safe passe les commandes d'un salon par sa file", () => {
     const a = attente();
     const vu = [];
     // La commande en cours fait passer la soirée de la réponse à la manche
-    const enCours = branche(socket, "test_attend", async () => {
+    const enCours = branche(socket, "salon_adjust_score", async () => {
       await a.p;
       salon.game = { phase: "round", timerActive: true };
     })({});
@@ -172,14 +172,14 @@ describe("safe passe les commandes d'un salon par sa file", () => {
     const ack = vi.fn();
     branche(
       socket,
-      "test_tard",
+      "salon_report_video",
       () =>
         new Promise((_, rejette) =>
           setTimeout(() => rejette(new Error("tard")), LENTE_MS + 500),
         ),
     )({}, ack);
     const ok = vi.fn();
-    branche(socket, "test_suivante", (_, reply) => reply("ok"))({}, ok);
+    branche(socket, "salon_kick", (_, reply) => reply("ok"))({}, ok);
     await vi.advanceTimersByTimeAsync(LENTE_MS);
     expect(ok).toHaveBeenCalledWith("ok");
     expect(ack).not.toHaveBeenCalled();
@@ -191,19 +191,44 @@ describe("safe passe les commandes d'un salon par sa file", () => {
     delete salonRooms.TAR234;
   });
 
+  it.each(["salon_join_player", "presence:hello", "join_room", "disconnect"])(
+    "entrées hostiles : %s renvoyé en boucle (réseau lent) ne tient pas la file",
+    (nom) => {
+      salonRooms.ARR234 = { code: "ARR234" };
+      const socket = { salonCode: "ARR234" };
+      const lent = attente();
+      for (let i = 0; i < 100; i++) branche(socket, nom, () => lent.p)({});
+      const vu = [];
+      branche(socket, "salon_volume", () => vu.push("régie"))({});
+      dispatch(salonRooms.ARR234, () => vu.push("minuteur"));
+      expect(vu).toEqual(["régie", "minuteur"]);
+      lent.fin();
+      delete salonRooms.ARR234;
+    },
+  );
+
+  it("seules les commandes de soirée d'un écran placé entrent dans la file", () => {
+    expect(enFile("salon_pause")).toBe(true);
+    expect(enFile("salon_submit_guess")).toBe(true);
+    expect(enFile("salon_join_player")).toBe(false);
+    expect(enFile("salon_reclaim_request")).toBe(false);
+    expect(enFile("presence:hello")).toBe(false);
+    expect(enFile("constructor")).toBe(false);
+  });
+
   it("commande lente : notée dans le journal du salon", async () => {
     vi.useFakeTimers();
     salonRooms.LEN234 = { code: "LEN234" };
     salonJournal.queue.length = 0;
     const fin = branche(
       { salonCode: "LEN234" },
-      "test_lent",
+      "salon_qr_big",
       () => new Promise(() => {}),
     )({});
     await vi.advanceTimersByTimeAsync(LENTE_MS);
     await fin;
     expect(salonJournal.queue.map((e) => [e.type, e.data])).toEqual([
-      ["lente", { handler: "test_lent" }],
+      ["lente", { handler: "salon_qr_big" }],
     ]);
     delete salonRooms.LEN234;
   });

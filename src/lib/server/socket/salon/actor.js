@@ -6,8 +6,17 @@
 // La file vit hors de l'état du salon : elle n'est pas sérialisable.
 
 import { salonQueues as files } from "../../state.js";
+import { ROLES } from "../../../shared/protocol/salon.js";
 
 export const LENTE_MS = 8000;
+
+// Seules les commandes de soirée d'un écran déjà placé (contrat : rôle player
+// ou admin) passent par la file. Les arrivées, la présence, le jeu en ligne ou
+// la déconnexion attendent parfois le réseau et un téléphone peut les renvoyer
+// en boucle : en file, il tiendrait la régie, les réponses et les minuteurs.
+/** @param {string} name */
+export const enFile = (name) =>
+  Object.hasOwn(ROLES, name) && ROLES[name] !== "public";
 
 // Commande synchrone et file vide : elle passe tout de suite, comme avant.
 // La file n'existe que pendant qu'une commande attend.
