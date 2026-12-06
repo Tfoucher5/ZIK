@@ -120,6 +120,7 @@ export const GESTES = fc.oneof(
     [1, "revanche", regieFait("salon_restart")],
     [1, "entracte", regieFait("salon_intermission", { minutes: 5 })],
     [1, "manuel", regieFait("salon_update_settings", { manualNext: true })],
+    [1, "réglage", regieFait("salon_update_settings", { roundDuration: 20 })],
     [1, "redémarrage", redemarre],
   ].map(([weight, nom, fn]) => ({
     weight,

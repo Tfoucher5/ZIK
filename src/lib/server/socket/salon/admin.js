@@ -108,9 +108,9 @@ export function supportSkip(code) {
   // Manche tenue par une pause : rien à révéler, la reprise la relance
   if (salon.game.held)
     throw new Error("Manche en attente : reprends la partie.");
-  if (awaitsRetry(salon.game))
-    throw new Error("Musique en panne : la partie réessaie seule.");
   if (salon.game.phase === "round") {
+    if (awaitsRetry(salon.game))
+      throw new Error("Musique en panne : la partie réessaie seule.");
     revealRound(code, "Titre passé par le support ZIK", io);
     return "revealed";
   }

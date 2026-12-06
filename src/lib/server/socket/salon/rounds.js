@@ -158,7 +158,7 @@ export async function startNextRound(code, io) {
   const game = salon.game;
   // Un second « suivant » pendant la recherche ne doit pas consommer un titre
   if (game._resolving && game._resolving.gen === game.gen) return;
-
+  disarm(game, "outage"); // une manche lancée remplace le nouvel essai
   if (
     game.currentRound >= salon.settings.maxRounds ||
     game.sessionPlaylist.length === 0

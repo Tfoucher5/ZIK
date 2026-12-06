@@ -45,6 +45,7 @@ const { checkSession, findVideo } = await import("../media.js");
 const { refusedIn } = await import("../phases.js");
 const { startTimer, revealRound, nextRound } = await import("../timers.js");
 const { supportSkip } = await import("../admin.js");
+const { applySettings } = await import("../rooms.js");
 
 const CODE = "PANNE1";
 const sent = [];
@@ -168,11 +169,10 @@ describe("panne de recherche vidéo", () => {
     ]);
   });
 
-  // Trouvé par le test de modèle : la manche ratée gardait la phase « round »,
-  // un « musique prête » tardif de la TV la lançait sans titre ni numéro
   it("« Manche suivante » pendant la panne remplace le nouvel essai", async () => {
     vi.useFakeTimers();
     const game = salonDeTest();
+    Object.assign(game, { phase: "summary", currentRound: 1, history: [{}] });
     startNextRound(CODE, io);
     await vi.waitFor(() => expect(game.videoOutage).toBe(true));
     // Toujours en panne : la régie insiste, aucun titre n'est brûlé
@@ -180,7 +180,7 @@ describe("panne de recherche vidéo", () => {
       nextRound(CODE, io);
       await vi.advanceTimersByTimeAsync(0);
     }
-    expect(game).toMatchObject({ phase: "lobby", currentRound: 0 });
+    expect(game).toMatchObject({ phase: "summary", currentRound: 1 });
     expect(game.sessionPlaylist).toHaveLength(5);
 
     // YouTube revient : un appui lance la manche 1, le nouvel essai est annulé
@@ -189,15 +189,33 @@ describe("panne de recherche vidéo", () => {
     nextRound(CODE, io);
     await vi.advanceTimersByTimeAsync(0);
     startTimer(CODE, io);
-    expect(game).toMatchObject({ currentRound: 1, timerActive: true });
-    // Le nouvel essai aurait relancé une manche à 10 s, en pleine manche 1
-    await vi.advanceTimersByTimeAsync(20_000);
-    const manches = sent.filter(([ev]) => ev === "salon_round_start");
-    expect(manches.length).toBeGreaterThan(0);
-    expect(new Set(manches.map(([, d]) => d.round))).toEqual(new Set([1]));
-    expect(game.currentRound).toBe(1);
+    expect(game).toMatchObject({ currentRound: 2, timerActive: true });
+    expect(game.timers.map((t) => t.type)).not.toContain("outage");
   });
 
+  it("un réglage changé pendant la panne relance sans brûler de titre", async () => {
+    vi.useFakeTimers();
+    const game = salonDeTest();
+    Object.assign(game, { phase: "summary", currentRound: 1, history: [{}] });
+    startNextRound(CODE, io);
+    await vi.waitFor(() => expect(game.videoOutage).toBe(true));
+    // Toujours en panne : la file et le numéro de manche ne bougent pas
+    applySettings(CODE, { roundDuration: 20 }, io, () => true);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(game).toMatchObject({ phase: "summary", currentRound: 1 });
+    expect(game.sessionPlaylist).toHaveLength(5);
+
+    // YouTube revient : la manche 2 se joue, sans nouvel essai par-dessus
+    panne = false;
+    applySettings(CODE, { roundDuration: 25 }, io, () => true);
+    await vi.advanceTimersByTimeAsync(0);
+    startTimer(CODE, io);
+    expect(game).toMatchObject({ currentRound: 2, timerActive: true });
+    expect(game.timers.map((t) => t.type)).not.toContain("outage");
+  });
+
+  // Trouvé par le test de modèle : la manche ratée gardait la phase « round »,
+  // un « musique prête » tardif de la TV la lançait sans titre ni numéro
   it("en attente du nouvel essai, rien ne joue ni ne passe la manche ratée", async () => {
     vi.useFakeTimers();
     setIO(io);

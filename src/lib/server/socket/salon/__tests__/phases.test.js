@@ -129,6 +129,7 @@ const MOMENTS = [
     "panne en pause",
     (g) => manche(g, { ...resume, ...pause, held: true, videoOutage: true }),
   ],
+  ["outage", "manche ratée en attente", (g) => manche(g, ATTENTE)],
   ["gameover", "podium", (g) => fin(g)],
 ];
 
@@ -189,6 +190,10 @@ describe("table des phases", () => {
     "videoOutage",
   ];
   const BASES = ["lobby", "round", "summary", "gameover", "attente"];
+  // L'attente fixe tous les drapeaux sauf pause, entracte et mode buzzer
+  const fixes = "timerActive held _starting videoOutage resolving buzzer".split(
+    " ",
+  );
   const etats = BASES.flatMap((base) =>
     Array.from({ length: 2 ** (DRAPEAUX.length + 4) }, (_, n) => {
       const bit = (i) => Boolean(n & (1 << i));
@@ -202,7 +207,7 @@ describe("table des phases", () => {
         modeBuzzer: bit(DRAPEAUX.length + 3),
       };
     }),
-  );
+  ).filter((e) => e.base !== "attente" || !fixes.some((d) => e[d]));
   const poseEtat = (e) => (g, salon) => {
     if (e.modeBuzzer) salon.settings.answerMode = "buzzer";
     if (e.intermission) salon.intermission = { until: null };
