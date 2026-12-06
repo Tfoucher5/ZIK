@@ -101,6 +101,8 @@ export function reviveSalon(data, playlist = null) {
     : [];
   if (videos.length)
     game.videos = new Map(videos.map(([i, v]) => [game.fullPlaylist[i], v]));
+  // Panne : la manche ratée attendait son nouvel essai, elle repart pareil
+  const outage = game.phase === "round" && game.videoOutage;
   Object.assign(game, {
     interval: null,
     timers: [],
@@ -110,7 +112,7 @@ export function reviveSalon(data, playlist = null) {
   });
   // Manche coupée, même pendant la recherche de sa vidéo (phase pas encore
   // « round ») : elle est rejouée, son titre repasse en tête de la session
-  if (game.currentRound > game.history.length) {
+  if (game.currentRound > game.history.length || outage) {
     if (game.currentTrack && game.played.at(-1) === game.currentTrack) {
       game.played.pop();
       game.sessionPlaylist.push(game.currentTrack);

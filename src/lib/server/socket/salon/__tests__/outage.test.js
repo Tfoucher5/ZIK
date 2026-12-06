@@ -40,8 +40,9 @@ vi.mock("../tracks.js", () => ({
 }));
 
 const { salonRooms } = await import("../../../state.js");
-const { startNextRound } = await import("../rounds.js");
+const { startNextRound, skipTrack } = await import("../rounds.js");
 const { checkSession, findVideo } = await import("../media.js");
+const { refusedIn } = await import("../phases.js");
 
 const CODE = "PANNE1";
 const sent = [];
@@ -163,5 +164,40 @@ describe("panne de recherche vidéo", () => {
       "La musique joue de nouveau",
       "Musique en panne : la partie attend",
     ]);
+  });
+
+  // Trouvé par le test de modèle : la manche ratée gardait la phase « round »,
+  // un « musique prête » tardif de la TV la lançait sans titre ni numéro
+  it("en attente du nouvel essai, la TV et la régie ne lancent rien", async () => {
+    vi.useFakeTimers();
+    const game = salonDeTest();
+    const salon = salonRooms[CODE];
+    panne = false;
+    await startNextRound(CODE, io);
+    // La TV ne lit aucune des vidéos trouvées
+    for (let i = 0; i < 4; i++) {
+      skipTrack(CODE, io);
+      await vi.advanceTimersByTimeAsync(0);
+    }
+    expect(game.videoOutage).toBe(true);
+    expect(game.phase).toBe("round");
+    for (const cmd of [
+      "salon_music_ready",
+      "salon_video_failed",
+      "salon_reveal",
+      "salon_buzz_judge",
+    ])
+      expect(refusedIn(cmd, salon), cmd).toBe("outage");
+    // Pause mise avant la panne : la manche ratée attend toujours
+    game.paused = true;
+    expect(refusedIn("salon_reveal", salon)).toBe("outage");
+    game.paused = false;
+    expect(refusedIn("salon_pause", salon)).toBeNull();
+    expect(refusedIn("salon_end_game", salon)).toBeNull();
+
+    // Le nouvel essai trouve la vidéo : la TV peut de nouveau lancer la musique
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(game.currentRound).toBe(1);
+    expect(refusedIn("salon_music_ready", salon)).toBeNull();
   });
 });

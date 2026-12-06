@@ -37,6 +37,10 @@ export const PHASES = Object.freeze([
 export function phaseOf(salon) {
   const g = salon.game;
   if (g.phase === "round") {
+    // Panne : la manche ratée attend le nouvel essai (même en pause), un
+    // « musique prête » tardif de la TV ou « révéler » ne doit pas la jouer
+    const waits = g.videoOutage && g.timers.some((t) => t.type === "outage");
+    if (waits && !g.timerActive) return "outage";
     if (g.paused) return g.buzzer ? "buzz" : "paused";
     return g.timerActive ? "round" : "media";
   }
