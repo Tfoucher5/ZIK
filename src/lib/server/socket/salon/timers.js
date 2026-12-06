@@ -9,6 +9,7 @@ import { track } from "../../services/analytics/track.js";
 import { closeJournal, record } from "./journal.js";
 import { now as nowMs } from "./clock.js";
 import { arm, armed, awaitsRetry, disarm, disarmAll } from "./alarms.js";
+import { searching } from "./phases.js";
 
 const SALON_CLEANUP_DELAY = 30 * 60 * 1000; // 30 min
 
@@ -72,7 +73,8 @@ export function startTimer(code, io) {
     salon.game.phase !== "round" ||
     salon.game.interval ||
     salon.game.paused ||
-    awaitsRetry(salon.game)
+    awaitsRetry(salon.game) ||
+    searching(salon.game)
   )
     return;
   const game = salon.game;
@@ -141,7 +143,7 @@ export function pauseGame(code, io) {
 // commencé, elle repart à la reprise. Sinon la TV jouerait la musique pendant
 // que tout le monde voit « pause ». Gardé dans l'instantané (held).
 function holdRound(game) {
-  if (game._resolving && game._resolving.gen === game.gen) {
+  if (searching(game)) {
     // La recherche en cours devient périmée (stale() de startNextRound)
     game.gen = (game.gen ?? 0) + 1;
     game._resolving = null;
@@ -191,9 +193,10 @@ export function resumeGame(code, io) {
 }
 
 export function revealRound(code, reason, io) {
-  if (awaitsRetry(salonRooms[code].game)) return;
+  const game = salonRooms[code].game;
+  if (awaitsRetry(game) || searching(game)) return;
   clearPause(code, io);
-  disarm(salonRooms[code].game, "musicReady");
+  disarm(game, "musicReady");
   endRound(code, reason, io);
 }
 

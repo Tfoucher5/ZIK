@@ -86,6 +86,11 @@ const MOMENTS = [
   ],
   [
     "resolving",
+    "remplaçant cherché en pleine manche",
+    (g) => manche(g, { timerActive: false, ...cherche }),
+  ],
+  [
+    "resolving",
     "manche suivante cherchée",
     (g) => manche(g, { ...resume, ...cherche }),
   ],
@@ -189,9 +194,7 @@ describe("table des phases", () => {
   const DRAPEAUX = "paused timerActive held _starting videoOutage".split(" ");
   const BASES = ["lobby", "round", "summary", "gameover", "attente"];
   // L'attente fixe tous les drapeaux sauf pause, entracte et mode buzzer
-  const fixes = "timerActive held _starting videoOutage resolving buzzer".split(
-    " ",
-  );
+  const fixes = DRAPEAUX.slice(1).concat("resolving", "buzzer");
   const etats = BASES.flatMap((base) =>
     Array.from({ length: 2 ** (DRAPEAUX.length + 4) }, (_, n) => {
       const bit = (i) => Boolean(n & (1 << i));

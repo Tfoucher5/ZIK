@@ -33,6 +33,7 @@ vi.mock("../tracks.js", async (original) => {
   const vrai = await original();
   const knownVideo = async (...args) => {
     const { recherche } = await import("./modeleGestes.js");
+    if (recherche.lente) await new Promise((r) => setTimeout(r, 3000));
     if (recherche.panne) throw new Error("fetch failed");
     return vrai.knownVideo(...args);
   };
@@ -74,7 +75,7 @@ const { soiree, recherche, code, telephone, ouvreEcrans, GESTES, PSEUDOS } =
 
 const MEDIA = /"(videoId|audioUrl|hostInfo|startSeconds)"|video\d/;
 // Manche pas encore révélée : ni titre ni artiste vers les téléphones
-const CACHEE = ["media", "round", "paused", "buzz", "outage"];
+const CACHEE = ["media", "round", "paused", "buzz", "outage", "resolving"];
 let erreurs;
 
 // Ce que les téléphones ont reçu pendant le geste : salles du salon et des
@@ -172,6 +173,7 @@ describe("test de modèle de la soirée", () => {
           const hasard = clock.random;
           clock.random = suite(graine);
           recherche.panne = false;
+          recherche.lente = false;
           vi.setSystemTime(new Date("2026-12-06T21:00:00Z"));
           const h = (soiree.h = makeIo());
           registerSalon(h.io);
@@ -190,9 +192,16 @@ describe("test de modèle de la soirée", () => {
           try {
             for (const [i, g] of gestes.entries()) {
               const depuis = soiree.h.emissions.length;
+              const enPause = salonRooms[code()]?.game.paused;
               await g.fn();
               await vi.advanceTimersByTimeAsync(0);
               const etape = `geste ${i + 1} (${g.nom})`;
+              // En pause du début à la fin du geste : aucune manche ne part
+              if (enPause && salonRooms[code()]?.game.paused)
+                expect(
+                  soiree.h.emissions.slice(depuis).map((e) => e.event),
+                  etape,
+                ).not.toContain("salon_round_start");
               expect(imprevues(), etape).toEqual([]);
               secrets(etape, vuParTelephones(depuis));
               regles(etape);

@@ -11,7 +11,7 @@ export const PSEUDOS = ["Ana", "Bob", "Cléo"];
 export const soiree = { h: null, salon: null, ecrans: null, tels: {} };
 // Recherche de vidéo en panne côté serveur (incident du 30/10), lue par le
 // faux tracks.js du test
-export const recherche = { panne: false };
+export const recherche = { panne: false, lente: false };
 
 let n = 0;
 const id = (nom) => `${nom}-${++n}`;
@@ -96,8 +96,8 @@ const panne = async () => {
   }
 };
 // Les vidéos trouvées à l'accueil sont gardées : on les oublie aussi
-const coupeRecherche = () => {
-  recherche.panne = true;
+const regleRecherche = (etat) => () => {
+  Object.assign(recherche, etat);
   salonRooms[code()]?.game.videos?.clear();
 };
 const attend = (s) =>
@@ -110,8 +110,9 @@ export const GESTES = fc.oneof(
     [5, "musique", () => envoie(tv, "salon_music_ready")],
     [1, "vidéo illisible", illisible],
     [1, "panne", panne],
-    [1, "recherche en panne", coupeRecherche],
-    [1, "recherche revenue", () => (recherche.panne = false)],
+    [1, "recherche en panne", regleRecherche({ panne: true })],
+    [1, "recherche lente", regleRecherche({ lente: true })],
+    [1, "recherche revenue", regleRecherche({ panne: false, lente: false })],
     [1, "révéler", regieFait("salon_reveal")],
     [2, "suivante", regieFait("salon_next_round")],
     [1, "pause", regieFait("salon_pause")],

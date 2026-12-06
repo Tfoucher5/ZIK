@@ -40,7 +40,8 @@ vi.mock("../tracks.js", () => ({
 }));
 
 const { salonRooms, setIO } = await import("../../../state.js");
-const { startNextRound, skipTrack } = await import("../rounds.js");
+const { startNextRound, skipTrack, checkEveryoneDone } =
+  await import("../rounds.js");
 const { checkSession, findVideo } = await import("../media.js");
 const { refusedIn } = await import("../phases.js");
 const { startTimer, revealRound, nextRound } = await import("../timers.js");
@@ -245,6 +246,9 @@ describe("panne de recherche vidéo", () => {
     revealRound(CODE, "Réponse révélée", io);
     expect(() => supportSkip(CODE)).toThrow("Musique en panne");
     skipTrack(CODE, io); // vidéo ratée signalée encore une fois
+    salon.settings.answerMode = "multiple";
+    salon.players.Ana = { username: "Ana", score: 0, _fullFoundCounted: true };
+    checkEveryoneDone(CODE, io); // tout le monde avait déjà répondu
     expect(game).toMatchObject({ timerActive: false, currentRound: 0 });
     expect(game.history).toEqual([]);
     expect(JSON.stringify([game.sessionPlaylist, game.played])).toBe(avant);

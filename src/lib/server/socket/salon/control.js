@@ -1,28 +1,20 @@
 // @ts-check
 import { reportTrackIssue } from "../../services/music/trackIssues.js";
-import { recordSalonGameStart } from "./persist.js";
 import {
   adminSalon,
   broadcastRoster,
   broadcastScores,
-  getPlayerList,
   kickPlayer,
   requirePro,
-  resetStats,
 } from "./players.js";
 import { applySettings } from "./rooms.js";
 import { finishGame, skipTrack } from "./rounds.js";
-import { prepareSession } from "./session.js";
 import { cleanTeamName } from "./teams.js";
 import { previewUrl } from "./media.js";
 import { forgetVideo, mediaOf } from "./tracks.js";
-import { adjustNight, closeCutGame, closeEvening } from "./evening.js";
-import { emitSplit } from "./phoneView.js";
-import { clearOutage } from "./outage.js";
+import { adjustNight } from "./evening.js";
 import {
-  armStart,
   cleanupNow,
-  clearPause,
   nextRound,
   pauseGame,
   resumeGame,
@@ -30,7 +22,7 @@ import {
   startTimer,
 } from "./timers.js";
 import { int, key, num, object, optional, safe, str } from "../safe.js";
-import { disarm } from "./alarms.js";
+import { searching } from "./phases.js";
 
 const ADJUST_SCORE = {
   username: key(20),
@@ -138,29 +130,6 @@ export function registerControl(socket, io) {
     },
   );
 
-  // ── Host starts the game ──────────────────────────────────────────────────
-  safe(socket, "salon_start", {}, () => {
-    const salon = adminSalon(socket);
-    if (!salon || salon.game.phase !== "lobby" || salon.game._starting) return;
-    const code = salon.code;
-
-    if (!salon.game.sessionPlaylist.length) prepareSession(code, io);
-    salon.game.currentRound = 0;
-    salon.game.history = [];
-    salon.game.historyMedia = [];
-    salon.game.lastRoundEnd = null;
-    salon.game.replaced = null;
-    resetStats(salon);
-    broadcastRoster(code, io);
-
-    closeEvening(salon, io);
-    clearOutage(salon, io);
-    io.to(`salon:${code}`).emit("salon_game_starting");
-    recordSalonGameStart(salon);
-    armStart(salon, io);
-  });
-
-  // ── Host signals music has started playing ────────────────────────────────
   safe(socket, "salon_music_ready", {}, () => {
     const salon = adminSalon(socket);
     if (
@@ -188,6 +157,7 @@ export function registerControl(socket, io) {
         game.phase !== "round" ||
         game.timerActive ||
         game.held ||
+        searching(game) ||
         game.currentVideo?.id !== videoId
       )
         return;
@@ -202,7 +172,9 @@ export function registerControl(socket, io) {
       forgetVideo(track);
       const audio = await previewUrl(track);
       // L'hôte a avancé pendant l'attente : la manche en cours n'est pas en cause
-      if (game.currentTrack !== track || game.phase !== "round") return;
+      // Manche tenue par une pause entre-temps : déjà remplacée
+      if (game.currentTrack !== track || game.phase !== "round" || game.held)
+        return;
       if (!audio || game.timerActive) return skipTrack(salon.code, io);
       game.currentVideo = { id: audio, start: 0, audio: true };
       io.to(`salon:screens:${salon.code}`).emit("salon_use_audio", {
@@ -242,58 +214,4 @@ export function registerControl(socket, io) {
       );
     },
   );
-
-  // ── Host restarts the game with same players ──────────────────────────────
-  safe(socket, "salon_restart", {}, () => {
-    const salon = adminSalon(socket);
-    if (!salon) return;
-    const code = salon.code;
-    if (
-      (salon.game.phase !== "gameover" && salon.game.phase !== "summary") ||
-      salon.game._starting
-    )
-      return;
-    clearPause(code, io);
-    // Une recherche en cours appartient à la partie d'avant
-    salon.game.gen = (salon.game.gen ?? 0) + 1;
-
-    clearInterval(salon.game.interval);
-    salon.game.interval = null;
-    disarm(salon.game, "break");
-
-    closeCutGame(salon, io);
-    resetStats(salon);
-    broadcastRoster(code, io);
-    for (const p of Object.values(salon.players)) {
-      p.foundArtist = false;
-      p.foundTitle = false;
-      p.foundFeats = [];
-      p.foundExtras = [];
-      p._fullFoundCounted = false;
-    }
-
-    // Remis à zéro avant le tirage : le total annoncé est celui de la revanche.
-    // Au podium, les titres de la revanche sont déjà tirés et préchargés.
-    salon.game.currentRound = 0;
-    if (salon.game.phase === "summary") prepareSession(code, io);
-    salon.game.history = [];
-    salon.game.historyMedia = [];
-    salon.game.lastRoundEnd = null;
-    salon.game.replaced = null;
-    salon.game.firstFinder = null;
-    salon.game.currentTrack = null;
-
-    closeEvening(salon, io);
-    clearOutage(salon, io);
-    salon.game.skipStreak = 0;
-    emitSplit(
-      io,
-      code,
-      "salon_restarted",
-      { players: getPlayerList(salon) },
-      () => ({}),
-    );
-    recordSalonGameStart(salon);
-    armStart(salon, io);
-  });
 }
