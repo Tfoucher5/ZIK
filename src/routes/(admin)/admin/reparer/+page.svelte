@@ -4,19 +4,13 @@
   import Sheet from '#lib/components/admin/Sheet.svelte';
   import VideoFixer from '#lib/components/admin/VideoFixer.svelte';
   import TrackAudioDebugger from '#lib/components/admin/audio/TrackAudioDebugger.svelte';
+  import IssueRow from '#lib/components/admin/reparer/IssueRow.svelte';
   import { ago } from '#lib/shared/admin/stats-utils.js';
-  import { issueTally, hiddenText } from '#lib/shared/admin/issueTally.js';
+  import { issueTally, hiddenText, issuesTitle, issueWhere, ISSUE_KINDS as KINDS, ISSUE_SOURCES as SOURCES } from '#lib/shared/admin/issueTally.js';
 
   const adminCtx = getContext('adminToken');
   const alertsCtx = getContext('adminAlerts');
   const token = $derived(adminCtx?.token ?? '');
-
-  const KINDS = {
-    video: { label: 'Vidéo salon', hint: 'Mauvaise vidéo ou mauvais départ en mode salon' },
-    audio: { label: 'Audio room', hint: 'Pas de son ou mauvais extrait en room' },
-    answer: { label: 'Infos du titre', hint: 'Artiste ou titre faux, réponse refusée' },
-  };
-  const SOURCES = { auto: 'Détecté', host: 'Hôte de salon', player: 'Joueur' };
 
   let view = $state('open');
   let kind = $state('all');
@@ -86,31 +80,29 @@
     metaMsg = 'Titre corrigé.';
   }
 
-  function where(ctx) {
-    if (ctx.salon) return `salon ${ctx.salon}`;
-    if (ctx.room) return 'room';
-    return '';
-  }
 </script>
 
 <div class="adm-page">
-  <PageHeader title="Réparer">
-    <div class="a-chips seg" role="group" aria-label="État">
-      <button class="a-chip" aria-pressed={view === 'open'} onclick={() => (view = 'open')}>À faire</button>
-      <button class="a-chip" aria-pressed={view === 'done'} onclick={() => (view = 'done')}>Réglés</button>
+  <PageHeader title={issuesTitle(view, issues ? counts.all : null)}>
+    <div class="a-seg" role="group" aria-label="État">
+      <button type="button" aria-pressed={view === 'open'} onclick={() => (view = 'open')}>À faire</button>
+      <button type="button" aria-pressed={view === 'done'} onclick={() => (view = 'done')}>Réglés</button>
     </div>
   </PageHeader>
 
   <div class="a-stack">
-    <div class="a-chips" role="group" aria-label="Type de problème">
-      <button class="a-chip" aria-pressed={kind === 'all'} onclick={() => (kind = 'all')}>Tout{#if issues}<b>{counts.all}</b>{/if}</button>
+    <div class="a-seg kinds" role="group" aria-label="Type de problème">
+      <button type="button" aria-pressed={kind === 'all'} onclick={() => (kind = 'all')}>Tout{#if issues}<b>{counts.all}</b>{/if}</button>
       {#each Object.entries(KINDS) as [k, v] (k)}
-        <button class="a-chip" aria-pressed={kind === k} onclick={() => (kind = k)}>{v.label}{#if counts[k]}<b>{counts[k]}</b>{/if}</button>
+        <button type="button" aria-pressed={kind === k} title={v.hint} onclick={() => (kind = k)}>{v.label}{#if issues && counts[k]}<b>{counts[k]}</b>{/if}</button>
       {/each}
     </div>
 
     {#if view === 'open' && counts.video}
-      <a class="a-btn primary" href="/admin/reparer/videos">Réparer les vidéos à la chaîne</a>
+      <a class="chain" href="/admin/reparer/videos">
+        <span><b>{counts.video} vidéo{counts.video > 1 ? 's' : ''} de soirée</b> à réparer à la chaîne, une à la fois.</span>
+        <span class="a-btn primary">Lancer</span>
+      </a>
     {/if}
 
     {#if err}
@@ -122,29 +114,9 @@
     {:else if !shown.length}
       <p class="a-empty">{view === 'open' ? 'Rien à réparer. Tout tourne.' : 'Aucun problème réglé récemment.'}</p>
     {:else}
-      <ul class="a-list">
+      <ul class="list">
         {#each shown as i (i.id)}
-          <li>
-            <button class="a-row" type="button" onclick={() => open(i)}>
-              {#if i.track.cover_url}
-                <img class="cover" src={i.track.cover_url} alt="" loading="lazy" />
-              {:else}
-                <span class="cover"></span>
-              {/if}
-              <span class="a-row-main">
-                <span class="a-row-title">{i.track.artist} · {i.track.title}</span>
-                <span class="a-row-sub">
-                  {KINDS[i.kind].label} · {SOURCES[i.source]}{where(i.context) ? ` · ${where(i.context)}` : ''} · {ago(view === 'open' ? i.updated_at : i.resolved_at)}
-                </span>
-                {#if i.note}<span class="a-row-sub note">« {i.note} »</span>{/if}
-              </span>
-              {#if view === 'open'}
-                {#if i.count > 1}<em class="a-tag bad">×{i.count}</em>{/if}
-              {:else}
-                <em class="a-tag {i.status === 'fixed' ? 'good' : ''}">{i.status === 'fixed' ? 'réglé' : 'ignoré'}</em>
-              {/if}
-            </button>
-          </li>
+          <li><IssueRow issue={i} done={view === 'done'} onopen={() => open(i)} /></li>
         {/each}
       </ul>
       {#if tally.hidden}<p class="a-empty">{hiddenText(tally.hidden)}</p>{/if}
@@ -158,7 +130,7 @@
       <div class="fix">
         <p class="who"><b>{current.track.artist}</b> · {current.track.title}</p>
         <p class="ctx">
-          {SOURCES[current.source]}{where(current.context) ? ` · ${where(current.context)}` : ''}
+          {SOURCES[current.source]}{issueWhere(current.context) ? ` · ${issueWhere(current.context)}` : ''}
           {current.count > 1 ? ` · signalé ${current.count} fois` : ''} · {ago(current.updated_at)}
         </p>
         {#if current.note}<p class="a-card note">« {current.note} »</p>{/if}
@@ -199,13 +171,29 @@
 </Sheet>
 
 <style>
-  .seg { flex: 0 0 auto; }
-  .cover { flex: 0 0 44px; width: 44px; height: 44px; border-radius: 8px; background: var(--a-surface2); object-fit: cover; }
-  .note { white-space: normal; font-style: italic; }
+  .a-seg b { font-variant-numeric: tabular-nums; }
+  .kinds { justify-self: start; }
+  .chain {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 18px;
+    border: 1px solid transparent;
+    border-radius: 20px;
+    background:
+      linear-gradient(90deg, var(--a-accent-soft), var(--a-surface)) padding-box,
+      linear-gradient(170deg, color-mix(in srgb, var(--a-accent) 55%, transparent), rgba(255, 255, 255, 0.04)) border-box;
+    color: var(--a-fg);
+  }
+  .chain b { font-family: var(--a-display); font-size: 1.3rem; font-weight: 800; text-transform: uppercase; }
+  .list { display: grid; gap: 10px; list-style: none; }
+  @media (min-width: 1100px) { .list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .fix { display: grid; gap: 12px; }
   .who { font-size: 1.05rem; }
   .ctx { margin-top: -8px; font-size: 0.82rem; color: var(--a-dim); }
-  p.note { font-size: 0.9rem; }
+  p.note { font-size: 0.9rem; font-style: italic; }
   audio { width: 100%; }
   .meta { display: grid; gap: 10px; }
   details summary { cursor: pointer; font-size: 0.85rem; color: var(--a-muted); }

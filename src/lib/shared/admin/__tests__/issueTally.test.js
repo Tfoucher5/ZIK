@@ -1,5 +1,12 @@
 import { describe, it, expect } from "vitest";
-import { issueTally, hiddenText } from "../issueTally.js";
+import {
+  issueTally,
+  hiddenText,
+  issuesTitle,
+  issueWhere,
+  ISSUE_KINDS,
+  ISSUE_SOURCES,
+} from "../issueTally.js";
 
 const liste = (n, kind) => Array.from({ length: n }, () => ({ kind }));
 
@@ -36,5 +43,27 @@ describe("issueTally", () => {
     expect(hiddenText(212)).toMatch(
       /^212 autres attendent .* ils apparaîtront/,
     );
+  });
+});
+
+describe("textes de Réparer › Signalements", () => {
+  it("titre selon la vue et le total", () => {
+    expect(issuesTitle("open", null)).toBe("Signalements");
+    expect(issuesTitle("open", 0)).toBe("Rien à réparer");
+    expect(issuesTitle("open", 1)).toBe("1 problème à régler");
+    expect(issuesTitle("open", 1421)).toBe("1 421 problèmes à régler");
+    expect(issuesTitle("done", 12)).toBe("Réglés récemment");
+  });
+
+  it("lieu du signalement", () => {
+    expect(issueWhere({ salon: "K7P2QX" })).toBe("salon K7P2QX");
+    expect(issueWhere({ room: "abc" })).toBe("room");
+    expect(issueWhere({})).toBe("");
+    expect(issueWhere(null)).toBe("");
+  });
+
+  it("chaque type a son libellé, chaque source le sien", () => {
+    expect(Object.keys(ISSUE_KINDS)).toEqual(["video", "audio", "answer"]);
+    expect(ISSUE_SOURCES.host).toBe("Hôte de salon");
   });
 });

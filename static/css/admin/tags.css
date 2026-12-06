@@ -78,7 +78,8 @@
   border-radius: 99px;
   background: var(--a-surface);
 }
-.a-seg a {
+.a-seg a,
+.a-seg button {
   flex: none;
   display: inline-flex;
   white-space: nowrap;
@@ -92,10 +93,18 @@
   color: var(--a-muted);
   text-decoration: none;
 }
-.a-seg a:hover {
+.a-seg button {
+  border: 0;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+.a-seg a:hover,
+.a-seg button:hover {
   color: var(--a-fg);
 }
-.a-seg a.on {
+.a-seg a.on,
+.a-seg button[aria-pressed="true"] {
   background: var(--a-fg);
   color: #000;
 }

@@ -25,3 +25,41 @@ export const hiddenText = (n) =>
   n === 1
     ? "1 autre attend derrière les plus signalés : il apparaîtra au fil des réparations."
     : `${n} autres attendent derrière les plus signalés : ils apparaîtront au fil des réparations.`;
+
+export const ISSUE_KINDS = {
+  video: {
+    label: "Vidéo salon",
+    hint: "Mauvaise vidéo ou mauvais départ en soirée",
+  },
+  audio: { label: "Audio room", hint: "Pas de son ou mauvais extrait en room" },
+  answer: {
+    label: "Infos du titre",
+    hint: "Artiste ou titre faux, réponse refusée",
+  },
+};
+
+export const ISSUE_SOURCES = {
+  auto: "Détecté",
+  host: "Hôte de salon",
+  player: "Joueur",
+};
+
+/** Où le problème a été vu : « salon K7P2QX », « room » ou rien. */
+export function issueWhere(ctx) {
+  if (ctx?.salon) return `salon ${ctx.salon}`;
+  if (ctx?.room) return "room";
+  return "";
+}
+
+/**
+ * Titre de la page selon la vue et le total à faire.
+ * @param {"open" | "done"} view
+ * @param {number | null} n total ouvert, null pendant le chargement
+ */
+export function issuesTitle(view, n) {
+  if (view === "done") return "Réglés récemment";
+  if (n == null) return "Signalements";
+  if (!n) return "Rien à réparer";
+  const nb = n.toLocaleString("fr-FR");
+  return `${nb} problème${n > 1 ? "s" : ""} à régler`;
+}
