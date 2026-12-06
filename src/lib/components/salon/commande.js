@@ -33,6 +33,7 @@ export function envoyer(socket, event, payload, opts = {}) {
   const data = { ...payload, cmdId: nouveauCmdId() };
   suivrePlace(socket, place);
   const auRetour = () => {
+    if (!vivant()) return;
     const rang = enAttente.get(socket) ?? 0;
     enAttente.set(socket, rang + 1);
     setTimeout(() => {

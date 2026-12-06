@@ -85,6 +85,14 @@ describe("commande de soirée avec renvoi (commande.js)", () => {
     expect(s.envois).toHaveLength(1);
   });
 
+  it("un seul écouteur de place par socket, quel que soit le nombre de réponses", () => {
+    const s = socket([true, true, true]);
+    const on = vi.spyOn(s, "on");
+    for (const guess of ["a", "b", "c"])
+      envoie(s, "salon_submit_guess", { guess });
+    expect(on).toHaveBeenCalledTimes(1);
+  });
+
   it("le payload de l'appelant n'est pas modifié", () => {
     const p = { guess: "x" };
     envoie(socket([true]), "salon_submit_guess", p);
@@ -161,6 +169,29 @@ describe("coupure pendant l'attente de l'accusé", () => {
     s.revient("b");
     vi.runAllTimers();
     expect(s.envois).toHaveLength(1);
+  });
+
+  it("réponse périmée au retour : ne retarde pas les suivantes", () => {
+    vi.useFakeTimers();
+    let tient = true;
+    const s = socket([false, false, true]);
+    s.connected = false;
+    s.id = undefined;
+    envoie(
+      s,
+      "salon_submit_guess",
+      { guess: "vieille" },
+      { tient: () => tient },
+    );
+    envoie(s, "salon_submit_guess", { guess: "fraiche" });
+    tient = false;
+    s.revient("b");
+    vi.advanceTimersByTime(0);
+    expect(s.envois.map((e) => e.data.guess)).toEqual([
+      "vieille",
+      "fraiche",
+      "fraiche",
+    ]);
   });
 
   it("manche changée pendant la coupure : rien au retour", () => {
