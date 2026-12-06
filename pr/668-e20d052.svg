@@ -11,11 +11,11 @@
 <defs><linearGradient id="degrade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a371f7" stop-opacity=".35"/><stop offset="1" stop-color="#a371f7" stop-opacity="0"/></linearGradient></defs>
 <rect width="860" height="846" rx="12" class="fond"/><rect x=".5" y=".5" width="859" height="845" rx="12" class="bord"/>
 <text x="24" y="38" class="titre">Couverture des tests <tspan fill="#ff2bd6">·</tspan> serveur de jeu et services</text>
-<text x="836" y="38" class="petit" text-anchor="end">PR #668 · 0ad1c09 · 06/12 06:54</text>
+<text x="836" y="38" class="petit" text-anchor="end">PR #668 · e20d052 · 06/12 07:03</text>
 <g>
 <circle cx="120" cy="140" r="46" class="piste" stroke-width="12" fill="none"/>
 <circle cx="120" cy="140" r="46" stroke="#2ea043" stroke-width="12" fill="none" stroke-linecap="round"
-  stroke-dasharray="275.52898545337774 289.02652413026095" transform="rotate(-90 120 140)"/>
+  stroke-dasharray="275.5578881057908 289.02652413026095" transform="rotate(-90 120 140)"/>
 <polyline points="100.17440858577714,108.75986675642544 90.5295262761552,93.56196409738916" class="trait" stroke-width="3"/>
 <text x="120" y="147" class="valeur" text-anchor="middle">95,3<tspan class="unite"> %</tspan></text>
 <text x="120" y="206" class="nom" text-anchor="middle">Lignes</text>
@@ -24,30 +24,30 @@
 <g>
 <circle cx="327" cy="140" r="46" class="piste" stroke-width="12" fill="none"/>
 <circle cx="327" cy="140" r="46" stroke="#2ea043" stroke-width="12" fill="none" stroke-linecap="round"
-  stroke-dasharray="272.0028618589886 289.02652413026095" transform="rotate(-90 327 140)"/>
+  stroke-dasharray="272.1473751210537 289.02652413026095" transform="rotate(-90 327 140)"/>
 <polyline points="303.4153123792985,111.49101001729582 291.94168056382205,97.62177164733161" class="trait" stroke-width="3"/>
-<text x="327" y="147" class="valeur" text-anchor="middle">94,1<tspan class="unite"> %</tspan></text>
+<text x="327" y="147" class="valeur" text-anchor="middle">94,2<tspan class="unite"> %</tspan></text>
 <text x="327" y="206" class="nom" text-anchor="middle">Instructions</text>
 <text x="327" y="222" class="petit" text-anchor="middle">seuil 89 %</text>
 </g>
 <g>
 <circle cx="534" cy="140" r="46" class="piste" stroke-width="12" fill="none"/>
 <circle cx="534" cy="140" r="46" stroke="#2ea043" stroke-width="12" fill="none" stroke-linecap="round"
-  stroke-dasharray="269.11259661768594 289.02652413026095" transform="rotate(-90 534 140)"/>
+  stroke-dasharray="269.31491518457716 289.02652413026095" transform="rotate(-90 534 140)"/>
 <polyline points="508.6717570806385,113.02816078540778 496.34990917392213,99.90672549182239" class="trait" stroke-width="3"/>
-<text x="534" y="147" class="valeur" text-anchor="middle">93,1<tspan class="unite"> %</tspan></text>
+<text x="534" y="147" class="valeur" text-anchor="middle">93,2<tspan class="unite"> %</tspan></text>
 <text x="534" y="206" class="nom" text-anchor="middle">Fonctions</text>
 <text x="534" y="222" class="petit" text-anchor="middle">seuil 88 %</text>
-</g>
+<text x="534" y="238" class="petit" fill="#2ea043" text-anchor="middle">▲ +0,1 pt vs develop</text></g>
 <g>
 <circle cx="741" cy="140" r="46" class="piste" stroke-width="12" fill="none"/>
 <circle cx="741" cy="140" r="46" stroke="#2ea043" stroke-width="12" fill="none" stroke-linecap="round"
-  stroke-dasharray="255.61505794080276 289.02652413026095" transform="rotate(-90 741 140)"/>
+  stroke-dasharray="255.84627916010697 289.02652413026095" transform="rotate(-90 741 140)"/>
 <polyline points="707.5213990587573,124.24616621209233 691.234512114369,116.58213896392103" class="trait" stroke-width="3"/>
-<text x="741" y="147" class="valeur" text-anchor="middle">88,4<tspan class="unite"> %</tspan></text>
+<text x="741" y="147" class="valeur" text-anchor="middle">88,5<tspan class="unite"> %</tspan></text>
 <text x="741" y="206" class="nom" text-anchor="middle">Branches</text>
 <text x="741" y="222" class="petit" text-anchor="middle">seuil 82 %</text>
-</g>
+<text x="741" y="238" class="petit" fill="#2ea043" text-anchor="middle">▲ +0,1 pt vs develop</text></g>
 <text x="24" y="284" class="titre2">Par zone : lignes couvertes, de la moins à la mieux testée</text>
 <line x1="425" x2="425" y1="300" y2="616" class="repere"/>
 <text x="425" y="296" class="petit" text-anchor="middle">50 %</text><line x1="519" x2="519" y1="300" y2="616" class="repere"/>
@@ -84,9 +84,9 @@
 <text x="836" y="448" class="petit" text-anchor="end">701 / 715 lignes</text>
 <text x="24" y="473" class="zone">socket/salon</text>
 <rect x="190" y="462" width="470" height="14" rx="7" class="piste-plein"/>
-<rect x="190" y="462" width="461.7806041335453" height="14" rx="7" fill="#2ea043"/>
+<rect x="190" y="462" width="462.02967673555906" height="14" rx="7" fill="#2ea043"/>
 <text x="674" y="474" class="chiffre">98,3 %</text>
-<text x="836" y="474" class="petit" text-anchor="end">1854 / 1887 lignes</text>
+<text x="836" y="474" class="petit" text-anchor="end">1855 / 1887 lignes</text>
 <text x="24" y="499" class="zone">services/admin</text>
 <rect x="190" y="488" width="470" height="14" rx="7" class="piste-plein"/>
 <rect x="190" y="488" width="468.76963350785337" height="14" rx="7" fill="#2ea043"/>
