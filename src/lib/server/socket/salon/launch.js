@@ -13,6 +13,7 @@ import { clearOutage } from "./outage.js";
 import { armStart, clearPause } from "./timers.js";
 import { safe } from "../safe.js";
 import { disarm } from "./alarms.js";
+import { searching } from "./phases.js";
 
 // Régie : lancer la partie, ou la revanche avec les mêmes joueurs
 export function registerLaunch(socket, io) {
@@ -23,7 +24,7 @@ export function registerLaunch(socket, io) {
     if (!g || g.phase !== "lobby" || g._starting) return;
     // Partie déjà lancée, sa première manche se cherche : un second
     // « Lancer » remettait la manche à 0 sous la recherche en cours
-    if (g._resolving && g._resolving.gen === g.gen) return;
+    if (searching(g)) return;
     const code = salon.code;
 
     if (!salon.game.sessionPlaylist.length) prepareSession(code, io);
@@ -41,8 +42,6 @@ export function registerLaunch(socket, io) {
     recordSalonGameStart(salon);
     armStart(salon, io);
   });
-
-  // ── Host signals music has started playing ────────────────────────────────
 
   // ── Host restarts the game with same players ──────────────────────────────
   safe(socket, "salon_restart", {}, () => {

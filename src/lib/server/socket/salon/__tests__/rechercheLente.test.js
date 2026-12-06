@@ -32,7 +32,8 @@ vi.mock("../../../services/admin/alerts.js", () => ({
 }));
 
 const { salonRooms, setIO } = await import("../../../state.js");
-const { startNextRound } = await import("../rounds.js");
+const { startNextRound, skipTrack, checkEveryoneDone } =
+  await import("../rounds.js");
 const { supportSkip } = await import("../admin.js");
 const { applySettings } = await import("../rooms.js");
 const { registerSalon } = await import("../index.js");
@@ -173,7 +174,54 @@ describe("titre remplacé pendant une pause", () => {
     salonRooms[CODE].settings.showAnswerDuration = 15;
     applySettings(CODE, { roundDuration: 20 }, h.io, () => true);
     await vi.advanceTimersByTimeAsync(20_000);
-    expect(new Set(rounds().slice(1))).toEqual(new Set([2]));
+    expect(rounds()).toEqual([2, 2]);
     expect(game.currentRound).toBe(2);
+  });
+
+  it("deux signaux de vidéo ratée en vol : un seul remplaçant", async () => {
+    const game = salonRooms[CODE].game;
+    await startNextRound(CODE, h.io);
+    await tv.handlers.salon_pause();
+    const videoId = game.currentVideo.id;
+    await Promise.all([
+      tv.handlers.salon_video_failed({ videoId }),
+      tv.handlers.salon_video_failed({ videoId }),
+    ]);
+    expect(game).toMatchObject({ held: true, currentRound: 1, skipStreak: 1 });
+    await tv.handlers.salon_resume();
+    await vi.advanceTimersByTimeAsync(10);
+    expect(rounds()).toEqual([2, 2]);
+  });
+
+  it("manche tenue : ni buzz à juger ni « tout le monde a répondu »", async () => {
+    const salon = salonRooms[CODE];
+    const game = salon.game;
+    salon.settings.answerMode = "multiple";
+    await startNextRound(CODE, h.io);
+    salon.players.Ana = { username: "Ana", score: 0, _fullFoundCounted: true };
+    game.paused = true;
+    game.buzzer = { username: "Ana", at: 1 };
+    skipTrack(CODE, h.io);
+    expect(game).toMatchObject({ held: true, buzzer: null });
+    game.buzzer = { username: "Ana", at: 1 };
+    await tv.handlers.salon_buzz_judge({ correct: true });
+    checkEveryoneDone(CODE, h.io);
+    expect(game.history).toHaveLength(1);
+    expect(salon.players.Ana.score).toBe(0);
+  });
+
+  it("panne sous la pause : rien ne part avant la reprise", async () => {
+    const game = salonRooms[CODE].game;
+    game.skipStreak = 3;
+    await startNextRound(CODE, h.io);
+    await tv.handlers.salon_pause();
+    game.currentVideo.audio = true;
+    await tv.handlers.salon_video_failed({ videoId: game.currentVideo.id });
+    expect(game.timers).toEqual([]);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(rounds()).toEqual([2]);
+    await tv.handlers.salon_resume();
+    await vi.advanceTimersByTimeAsync(10);
+    expect(rounds()).toEqual([2, 2]);
   });
 });

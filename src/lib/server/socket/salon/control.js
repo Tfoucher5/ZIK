@@ -172,7 +172,9 @@ export function registerControl(socket, io) {
       forgetVideo(track);
       const audio = await previewUrl(track);
       // L'hôte a avancé pendant l'attente : la manche en cours n'est pas en cause
-      if (game.currentTrack !== track || game.phase !== "round") return;
+      // Manche tenue par une pause entre-temps : déjà remplacée
+      if (game.currentTrack !== track || game.phase !== "round" || game.held)
+        return;
       if (!audio || game.timerActive) return skipTrack(salon.code, io);
       game.currentVideo = { id: audio, start: 0, audio: true };
       io.to(`salon:screens:${salon.code}`).emit("salon_use_audio", {

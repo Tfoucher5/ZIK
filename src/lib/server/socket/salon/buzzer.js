@@ -35,7 +35,9 @@ export function registerBuzzer(socket, io) {
   safe(socket, "salon_buzz_judge", { correct: bool() }, ({ correct }) => {
     const salon = adminSalon(socket);
     const game = salon?.game;
-    if (!game?.buzzer || game.phase !== "round" || searching(game)) return;
+    if (!game?.buzzer || game.phase !== "round") return;
+    // Manche tenue ou titre remplacé qui se cherche : rien à juger
+    if (game.held || searching(game)) return;
     const { code } = salon;
     const { username, at } = game.buzzer;
     // Parti pendant le jugement : sa réponse compte quand même
