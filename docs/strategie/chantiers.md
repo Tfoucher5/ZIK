@@ -15,7 +15,7 @@ Un chantier fini passe en `fait`, puis est retiré à la release suivante.
 
 - **Statut** : en cours
 - **Équipe** : Technique
-- **Prochaine étape** : lot 1 base visuelle et Cockpit fusionné (#673), lot 2 En direct (#674), lot 3 Réparer › Choisir le son au format « bac du disquaire » en PR ; puis contrôle sur le staging en 1440 et 390 px
+- **Prochaine étape** : lot 1 base visuelle et Cockpit fusionné (#673), lot 2 En direct (#674), lot 3 Réparer › Choisir le son fusionné (#675), vérifié sur le staging ; Réparer › Signalements au même format en PR
 
 ## Vague 2 (maquettes validées par Théo le 05/12)
 
