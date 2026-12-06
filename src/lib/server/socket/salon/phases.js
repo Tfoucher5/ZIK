@@ -1,5 +1,6 @@
 // @ts-check
 import { ROLES } from "../../../shared/protocol/salon.js";
+import { awaitsRetry } from "./alarms.js";
 
 // Table des phases de ZIK Soirée : où en est un salon, et quelles commandes
 // des écrans y ont un sens. Une commande hors de sa phase est refusée par
@@ -37,6 +38,8 @@ export const PHASES = Object.freeze([
 export function phaseOf(salon) {
   const g = salon.game;
   if (g.phase === "round") {
+    // Panne : la manche ratée attend son nouvel essai, même en pause
+    if (awaitsRetry(g)) return "outage";
     if (g.paused) return g.buzzer ? "buzz" : "paused";
     return g.timerActive ? "round" : "media";
   }

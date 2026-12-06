@@ -54,7 +54,16 @@ export function disarmAll(game) {
 }
 
 /**
+ * Lu sur l'échéance notée, comme /admin/coeur et la table des phases
  * @param {import("./shape.js").Game} game
  * @param {AlarmType} type
  */
-export const armed = (game, type) => Boolean(game._alarms?.[type]);
+export const armed = (game, type) =>
+  Boolean(game.timers?.some((t) => t.type === type));
+
+/**
+ * Panne de musique : la manche ratée attend son nouvel essai, rien ne doit la
+ * lancer, la finir ni la passer
+ * @param {import("./shape.js").Game} game
+ */
+export const awaitsRetry = (game) => armed(game, "outage");

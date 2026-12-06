@@ -6,6 +6,10 @@ vi.mock("../snapshot.js", () => ({
   restoreSalon: async () => {},
   resumeAfterRestart: () => {},
 }));
+vi.mock("../../../services/music/deezer.js", () => ({
+  fetchDeezerTrackPreview: async () => null,
+  deezerPreviewMatch: async () => null,
+}));
 // Client Supabase factice : toute chaîne d'appels finit en { data: null }
 const signale = vi.hoisted(() => vi.fn());
 vi.mock("../../../services/music/trackIssues.js", () => ({
@@ -39,7 +43,7 @@ vi.mock("../journal.js", async (original) => ({
 const { ROLES } = await import("../../../../shared/protocol/salon.js");
 const { LEGIT } = await import("../../__tests__/legit.js");
 const { PHASES, ALLOWED, phaseOf } = await import("../phases.js");
-const { photo, ouvreSalonPro, fermeSalonPro, manche } =
+const { photo, ouvreSalonPro, fermeSalonPro, manche, ATTENTE } =
   await import("./salonPro.js");
 const { salonRooms } = await import("../../../state.js");
 const { CODE } = await import("./salonHarness.js");
@@ -129,6 +133,7 @@ const MOMENTS = [
     "panne en pause",
     (g) => manche(g, { ...resume, ...pause, held: true, videoOutage: true }),
   ],
+  ["outage", "manche ratée en attente", (g) => manche(g, ATTENTE)],
   ["gameover", "podium", (g) => fin(g)],
 ];
 
@@ -179,15 +184,15 @@ describe("table des phases", () => {
 
   // Tous les états croisés : chaque phase de départ, chaque drapeau que les
   // gardes regardent. Pour chaque commande, chaque état où la table la refuse
-  // est joué sans la table : le handler ne faisait déjà rien
-  const DRAPEAUX = [
-    "paused",
-    "timerActive",
-    "held",
-    "_starting",
-    "videoOutage",
-  ];
-  const etats = ["lobby", "round", "summary", "gameover"].flatMap((base) =>
+  // est joué sans la table : le handler ne faisait déjà rien. « attente » :
+  // manche ratée qui attend son nouvel essai pendant une panne de musique
+  const DRAPEAUX = "paused timerActive held _starting videoOutage".split(" ");
+  const BASES = ["lobby", "round", "summary", "gameover", "attente"];
+  // L'attente fixe tous les drapeaux sauf pause, entracte et mode buzzer
+  const fixes = "timerActive held _starting videoOutage resolving buzzer".split(
+    " ",
+  );
+  const etats = BASES.flatMap((base) =>
     Array.from({ length: 2 ** (DRAPEAUX.length + 4) }, (_, n) => {
       const bit = (i) => Boolean(n & (1 << i));
       const flags = Object.fromEntries(DRAPEAUX.map((d, i) => [d, bit(i)]));
@@ -200,7 +205,7 @@ describe("table des phases", () => {
         modeBuzzer: bit(DRAPEAUX.length + 3),
       };
     }),
-  );
+  ).filter((e) => e.base !== "attente" || !fixes.some((d) => e[d]));
   const poseEtat = (e) => (g, salon) => {
     if (e.modeBuzzer) salon.settings.answerMode = "buzzer";
     if (e.intermission) salon.intermission = { until: null };
@@ -213,6 +218,7 @@ describe("table des phases", () => {
       _resolving: resolving ? { gen: 3 } : null,
       buzzer: buzzer ? { username: "Julie", at: 1 } : null,
       ...(e.paused && { pausedAt: Date.now() }),
+      ...(base === "attente" && ATTENTE),
     });
   };
 

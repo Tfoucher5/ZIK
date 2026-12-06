@@ -31,7 +31,7 @@ import { emitGameOver, emitRoundEnd } from "./phoneView.js";
 import { note, record, recordGameOver, recordRoundEnd } from "./journal.js";
 import { armNext, clearPause, scheduleCleanup, startTimer } from "./timers.js";
 import { random } from "./clock.js";
-import { arm, disarm } from "./alarms.js";
+import { arm, awaitsRetry, disarm } from "./alarms.js";
 
 export function checkEveryoneDone(code, io) {
   const salon = salonRooms[code];
@@ -158,7 +158,7 @@ export async function startNextRound(code, io) {
   const game = salon.game;
   // Un second « suivant » pendant la recherche ne doit pas consommer un titre
   if (game._resolving && game._resolving.gen === game.gen) return;
-
+  disarm(game, "outage"); // une manche lancée remplace le nouvel essai
   if (
     game.currentRound >= salon.settings.maxRounds ||
     game.sessionPlaylist.length === 0
@@ -281,6 +281,7 @@ export async function startNextRound(code, io) {
 export function skipTrack(code, io) {
   const salon = salonRooms[code];
   const game = salon.game;
+  if (awaitsRetry(game)) return;
   disarm(game, "musicReady");
   // Chrono déjà lancé par le filet : il couperait la manche suivante
   clearInterval(game.interval);

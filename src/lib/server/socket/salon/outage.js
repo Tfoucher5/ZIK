@@ -17,6 +17,8 @@ export function holdForVideos(salon, io, retry) {
     game.played = game.played.filter((t) => t !== game.currentTrack);
     game.sessionPlaylist.unshift(game.currentTrack);
   }
+  // La TV peut encore signaler la vidéo ratée : ce n'est plus celle de la manche
+  game.currentVideo = null;
   const retryIn = Math.min(MAX_WAIT, 10 * (game.skipStreak - OUTAGE_AFTER + 1));
   if (!game.videoOutage) {
     note(salon, "Musique en panne : la partie attend");
