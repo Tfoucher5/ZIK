@@ -3,10 +3,12 @@
   import OnAir from '#lib/components/admin/cockpit/OnAir.svelte';
   import Inbox from '#lib/components/admin/cockpit/Inbox.svelte';
   import VisionTile from '#lib/components/admin/cockpit/VisionTile.svelte';
+  import { COCKPIT_GOALS } from '#lib/data/cockpitGoals.js';
   import Funnel from '#lib/components/admin/cockpit/Funnel.svelte';
   import PlayHeat from '#lib/components/admin/cockpit/PlayHeat.svelte';
 
   let { data } = $props();
+  const goals = $derived(COCKPIT_GOALS[data.days] ?? null);
 
   const v = $derived(data.stats?.vision);
   const dateLabel = $derived(
@@ -57,6 +59,7 @@
         value={v.success.value}
         previous={v.success.previous}
         series={v.success.series}
+        goal={goals?.success}
         note="Parties ZIK Soirée finies à 2 joueurs ou plus · courbe sur 12 semaines"
         href="/admin/salons"
       />
@@ -65,12 +68,14 @@
         value={v.loyal.value}
         previous={v.loyal.previous}
         series={v.loyal.series}
+        goal={goals?.loyal}
         note="Hôtes avec compte qui relancent une soirée sous 30 jours · 12 semaines"
         href="/admin/users"
       />
       <VisionTile
         label="Clients payants"
         value={v.paying.value}
+        goal={goals?.paying}
         extra="{v.paying.passes} Pass 24 h · {v.paying.pro} abonnés Pro"
         note="Pass 24 h achetés sur la période + abonnements Pro actifs"
         href="/admin/argent"

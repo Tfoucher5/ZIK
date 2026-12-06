@@ -58,6 +58,17 @@ describe("Admin › Cockpit, rendu", () => {
     expect(t).toContain("1 min 34");
   });
 
+  it("cibles choisies par Théo, sur 7 et 30 jours", () => {
+    const t7 = texte(base());
+    expect(t7).toContain("Cible 280 · encore 239");
+    expect(t7).toContain("Cible 10 atteinte");
+    expect(t7).toContain("Cible 6 atteinte");
+    const t30 = texte(base({ days: 30 }));
+    expect(t30).toContain("Cible 1 200 · encore 1 159");
+    expect(t30).toContain("Cible 30 · encore 13");
+    expect(t30).toContain("Cible 25 · encore 16");
+  });
+
   it("soirée qui appelle : en tête, et pas de mise en prod", () => {
     const t = texte(
       base({
