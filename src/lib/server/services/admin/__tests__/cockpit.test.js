@@ -9,16 +9,20 @@ const m = vi.hoisted(() => ({
 }));
 
 function query(table) {
+  const eqs = [];
   const q = {
     select: () => q,
-    eq: () => q,
+    eq: (k, v) => (eqs.push([k, v]), q),
     in: () => q,
     gte: () => q,
     order: () => q,
     range: async () => {
       m.reads++;
       if (m.fail) return { data: null, error: new Error("base injoignable") };
-      return { data: m.tables[table] ?? [], error: null };
+      const rows = (m.tables[table] ?? []).filter((r) =>
+        eqs.every(([k, v]) => !(k in r) || r[k] === v),
+      );
+      return { data: rows, error: null };
     },
   };
   return q;
@@ -75,7 +79,10 @@ describe("cockpitStats", () => {
     expect(s.calm.from).toBeGreaterThanOrEqual(9);
   });
   it("ne compte pas les comptes admin, ni leurs soirées ni leur abonnement", async () => {
-    m.tables.profiles = [{ id: "admin" }];
+    m.tables.profiles = [
+      { id: "admin", role: "super_admin" },
+      { id: "h", role: "player" },
+    ];
     m.tables.games.push(
       {
         host_id: "admin",

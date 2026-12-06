@@ -2,6 +2,10 @@
 
 Décisions du board (`/board`) et de Théo, la plus récente en haut. Chaque entrée garde son critère d'arrêt pour qu'on sache quand revenir dessus.
 
+## 06/12/2026 — Les comptes admin ne comptent pas dans les chiffres
+
+Théo : « faut pas que je compte dans les abonnements ni dans les scores ». Les comptes `super_admin` sont retirés des 3 chiffres de la vision (soirées qu'ils animent, abonnements Pro). Sur 30 jours, ça retire 7 soirées réussies et 1 abonnement : les cibles restent les mêmes.
+
 ## 06/12/2026 — Cibles des 3 chiffres de la vision
 
 **Décision de Théo** (carte, à partir des vrais chiffres de la prod du 6/11 au 6/12 : 1 185 soirées réussies, 22 organisateurs fidèles, environ 18 clients payants) : sur 30 jours, 1 200 soirées réussies (arrêter la baisse : 336 la semaine du 8/11, 201 celle du 29/11), 30 organisateurs fidèles (retrouver le pic de novembre, 10 par semaine), 25 clients payants (2 Pass 24 h de plus par semaine et 1 ou 2 Pro). Sur 7 jours : 280, 10, 6. Affichées dans le Cockpit. Critère pour y revenir : une cible tenue 4 semaines de suite, ou ratée de plus de moitié 4 semaines de suite.

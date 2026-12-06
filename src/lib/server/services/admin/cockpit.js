@@ -95,7 +95,7 @@ async function readStats(days, now) {
 }
 
 /**
- * Chiffres du Cockpit sur 7 ou 30 jours, gardés 5 minutes en mémoire. Base
+ * Chiffres du Cockpit sur 7 ou 30 jours (90 pour Chiffres), gardés 5 minutes en mémoire. Base
  * injoignable : les derniers chiffres lus, sinon null (le direct reste).
  */
 export async function cockpitStats(days, now = Date.now()) {
