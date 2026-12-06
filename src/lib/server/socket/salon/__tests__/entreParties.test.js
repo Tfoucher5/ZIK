@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { disarm } from "../alarms.js";
 
 vi.mock("../snapshot.js", () => ({
   saveSnapshot: async () => {},
@@ -72,7 +73,7 @@ beforeEach(async () => {
 });
 afterEach(() => {
   clearInterval(salon.game.interval);
-  clearTimeout(salon.game?._alarms?.break);
+  disarm(salon.game, "break");
   clearTimeout(salon._cleanupTimer);
   delete salonRooms[CODE];
   vi.useRealTimers();
@@ -250,7 +251,7 @@ describe("pendant un lancement", () => {
       await encore("Ana", true);
       expect(salon.qrBig, start).toBeFalsy();
       expect(salon.players.Ana.encore, start).toBe(false);
-      clearTimeout(salon.game?._alarms?.break);
+      disarm(salon.game, "break");
     }
   });
 

@@ -85,12 +85,7 @@ describe("cœur d'un salon", () => {
     });
     const h = salonHeart("AB12", NOW);
     expect(h.step).toBe("media");
-    expect(h.timers).toEqual([
-      {
-        label: "Lancement du chrono si la TV ne répond pas",
-        at: NOW + 12_000,
-      },
-    ]);
+    expect(h.timers).toEqual([{ label: "Filet du chrono", at: NOW + 12_000 }]);
   });
 
   it("décompte et minuteurs de départ : échéance si connue, sinon le nom", () => {

@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { disarmAll } from "../alarms.js";
 
 const m = vi.hoisted(() => ({ settings: vi.fn() }));
 
@@ -74,9 +75,7 @@ beforeEach(() => {
 afterEach(() => {
   const g = salonRooms[CODE]?.game;
   clearInterval(g?.interval);
-  clearTimeout(g?._alarms?.musicReady);
-  clearTimeout(g?._alarms?.break);
-  clearTimeout(g?._alarms?.outage);
+  if (g) disarmAll(g);
   clearTimeout(salonRooms[CODE]?._cleanupTimer);
   vi.useRealTimers();
   delete salonRooms[CODE];

@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
+import { disarm } from "../alarms.js";
 
 // Base simulée : chaque test choisit ce que renvoient les fonctions SQL
 const db = vi.hoisted(() => ({ reply: () => ({ data: null, error: null }) }));
@@ -152,7 +153,7 @@ describe("reprise d'un salon après un redémarrage, par les handlers", () => {
     });
     expect(armed(game, "break")).toBe(true);
     expect(game.restored).toBeUndefined();
-    clearTimeout(game?._alarms?.break);
+    disarm(game, "break");
 
     // Une TV qui se recharge ensuite ne relance rien
     h.emissions.length = 0;

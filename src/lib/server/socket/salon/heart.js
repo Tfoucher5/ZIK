@@ -18,7 +18,7 @@ function step(g) {
 }
 
 const LABELS = {
-  musicReady: "Lancement du chrono si la TV ne répond pas",
+  musicReady: "Filet du chrono",
   outage: "Nouvel essai (panne de musique)",
 };
 const label = (type, g) =>

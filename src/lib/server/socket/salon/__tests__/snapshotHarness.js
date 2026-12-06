@@ -1,4 +1,5 @@
 import { expect } from "vitest";
+import { disarm } from "../alarms.js";
 import { serializeSalon, reviveSalon } from "../snapshot.js";
 import { addPlayer } from "../players.js";
 import { departPlayer } from "../departed.js";
@@ -110,6 +111,6 @@ export function nettoie(salon) {
   clearTimeout(salon._hostDcTimer);
   clearTimeout(salon._cleanupTimer);
   clearInterval(salon.game.interval);
-  clearTimeout(salon.game?._alarms?.musicReady);
+  disarm(salon.game, "musicReady");
   for (const p of Object.values(salon.players)) clearTimeout(p._dcTimer);
 }
