@@ -20,6 +20,8 @@
   let ficheOpen = $state(!!wanted);
   let fixer = $state(false);
   let busy = $state(false);
+  let allHosts = $state(false);
+  const HOSTS = 8;
 
   const fiche = $derived(data.live.find((s) => s.code === ficheCode) ?? null);
   const calls = $derived(data.live.filter((s) => s.support?.open && s.support.requestedAt).length);
@@ -69,15 +71,17 @@
 </script>
 
 <div class="adm-page">
-  <PageHeader title="Salons" />
+  <PageHeader title="Soirées en cours">
+    {#if calls}<span class="a-tag bad">{calls} appel{calls > 1 ? 's' : ''} à l'aide</span>{/if}
+    {#if data.live.length}<span class="a-tag">{data.live.length} ouverte{data.live.length > 1 ? 's' : ''}</span>{/if}
+  </PageHeader>
 
   <div class="a-stack">
-    <h2 class="a-h2">En direct{#if calls} · <span class="calling">{calls} appel{calls > 1 ? 's' : ''} à l'aide</span>{/if}</h2>
     <div class="live-grid">
     {#each data.live as s (s.code)}
       <SalonLiveCard {s} selected={ficheOpen && ficheCode === s.code} onOpen={(withFixer) => open(s, withFixer)} />
     {:else}
-      <p class="a-card a-empty">Aucun salon en cours.</p>
+      <p class="a-card a-empty">Aucune soirée en cours. Elles apparaissent ici dès qu'un salon s'ouvre.</p>
     {/each}
     </div>
     {#if wanted && !data.live.some((s) => s.code === wanted)}
@@ -96,7 +100,7 @@
     <h2 class="a-h2">Hôtes</h2>
     <p class="a-muted hint">Les hôtes gratuits qui butent sur la limite sont les meilleurs candidats au Pro.</p>
     <ul class="a-list">
-      {#each data.hosts as h (h.id)}
+      {#each allHosts ? data.hosts : data.hosts.slice(0, HOSTS) as h (h.id)}
         <li>
           <a class="a-row" href="/admin/users/{h.id}">
             <span class="a-row-main">
@@ -114,6 +118,9 @@
         <li class="a-empty">Aucun salon avec un hôte connecté ce mois-ci.</li>
       {/each}
     </ul>
+    {#if !allHosts && data.hosts.length > HOSTS}
+      <button class="a-btn small more" type="button" onclick={() => (allHosts = true)}>Voir les {data.hosts.length - HOSTS} autres hôtes</button>
+    {/if}
     </div>
     <div>
     <h2 class="a-h2">Ces 30 derniers jours</h2>
@@ -141,11 +148,11 @@
 
 <style>
   .live-grid { display: grid; gap: 12px; }
-  @media (min-width: 900px) { .live-grid { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); } }
-  .calling { color: var(--a-bad); }
+  @media (min-width: 700px) { .live-grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; } }
   .issues { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .stat { display: grid; gap: 6px; }
   .stat.bad { border-color: rgba(248, 113, 113, 0.4); background: var(--a-bad-soft); }
   .lbl { font-size: 0.8rem; color: var(--a-muted); }
   .hint { margin-top: -6px; font-size: 0.82rem; }
+  .more { justify-self: start; }
 </style>

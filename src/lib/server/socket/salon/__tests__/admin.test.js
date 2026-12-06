@@ -48,8 +48,7 @@ const {
   supportGiftPro,
   supportSettings,
 } = await import("../admin.js");
-const { departPlayer } = await import("../departed.js");
-const { note } = await import("../journal.js");
+const { departPlayer, closeDeparted } = await import("../departed.js");
 const { saveSnapshot } = await import("../snapshot.js");
 
 const CODE = "AIDE01";
@@ -168,6 +167,11 @@ describe("dépannage d'un salon depuis l'admin", () => {
       ["Mehdi", true],
       ["Camille", false],
     ]);
+    // Sprint : la manche dure la moitié
+    const salon = salonRooms[CODE];
+    expect(salonLiveState(CODE).timerMax).toBe(salon.settings.roundDuration);
+    salon.game.timerMax = 15;
+    expect(salonLiveState(CODE).timerMax).toBe(15);
   });
 
   it("montre les partis, les titres joués, les téléphones et le journal", () => {
@@ -189,11 +193,19 @@ describe("dépannage d'un salon depuis l'admin", () => {
     ]);
   });
 
-  it("garde les 30 derniers événements", () => {
+  it("classement : les partis d'une partie précédente n'y sont plus", () => {
     const salon = salonRooms[CODE];
-    for (let i = 0; i < 40; i++) note(salon, `e${i}`);
-    expect(salon._journal).toHaveLength(30);
-    expect(salon._journal[0].text).toBe("e39");
+    salon.players.Mehdi.night = 1;
+    salon.players.Mehdi.score = 900;
+    departPlayer(salon, "Mehdi");
+    expect(salonLiveState(CODE).roster[0]).toMatchObject({
+      username: "Mehdi",
+      left: true,
+    });
+    closeDeparted(salon);
+    expect(salonLiveState(CODE).roster.map((p) => p.username)).toEqual([
+      "Camille",
+    ]);
   });
 
   it("renvoie null pour un salon inconnu", () => {
