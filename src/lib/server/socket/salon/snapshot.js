@@ -43,13 +43,13 @@ const plain = (o) =>
 // sérialise qu'une fois
 export function serializeSalon(salon) {
   const g = salon.game;
-  const game = plain(g);
-  for (const k of SKIP) delete game[k];
+  const saved = plain(g);
+  for (const k of SKIP) delete saved[k];
   // session.js compare les titres par identité : on note leur place dans
   // fullPlaylist pour relier les copies au réveil (deux titres peuvent avoir
   // le même id)
   const at = (t) => g.fullPlaylist.indexOf(t);
-  game.refs = {
+  saved.refs = {
     playlist: salon._playlistAt ?? null,
     session: g.sessionPlaylist.map(at),
     played: g.played.map(at),
@@ -60,7 +60,7 @@ export function serializeSalon(salon) {
   };
   const players = {};
   for (const [u, p] of Object.entries(salon.players)) players[u] = plain(p);
-  return { ...plain(salon), banned: [...salon.banned], players, game };
+  return { ...plain(salon), banned: [...salon.banned], players, game: saved };
 }
 
 // Copie du dernier titre joué = titre en cours : la manche coupée est rejouée

@@ -1,6 +1,8 @@
+import { expect } from "vitest";
 import { serializeSalon, reviveSalon } from "../snapshot.js";
 import { addPlayer } from "../players.js";
 import { departPlayer } from "../departed.js";
+import { undeclared } from "../shape.js";
 
 // Salon de test des instantanés (snapshot*.test.js)
 export const titres = Array.from({ length: 4 }, (_, i) => ({
@@ -16,7 +18,12 @@ export const viaBase = (salon) => {
 };
 export const titresDe = (salon) =>
   json({ at: salon._playlistAt, tracks: salon.game.fullPlaylist });
-export const revive = (salon) => reviveSalon(viaBase(salon), titresDe(salon));
+export const revive = (salon) => {
+  const back = reviveSalon(viaBase(salon), titresDe(salon));
+  // Une reprise ne fait naître aucun champ hors de shape.js
+  expect(undeclared(back)).toEqual([]);
+  return back;
+};
 
 // Salon en pleine manche 2, avec tout ce que l'état peut contenir
 export function salonEnManche() {

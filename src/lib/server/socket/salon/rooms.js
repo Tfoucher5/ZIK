@@ -14,6 +14,7 @@ import { armNext, scheduleCleanup } from "./timers.js";
 import { track } from "../../services/analytics/track.js";
 import { syncShared } from "../../services/rooms/sharedPlaylists.js";
 import { now, random } from "./clock.js";
+import { newGame } from "./shape.js";
 
 const TROP_COURTES =
   "Ces playlists sont introuvables ou trop courtes : il faut au moins 3 titres au total.";
@@ -45,6 +46,7 @@ export async function createSalonRoom({
 
   const code = generateCode();
   const pro = await isPro(hostUserId);
+  /** @type {Omit<import("./shape.js").SalonSettings, "playlistIds">} */
   const s = {
     maxRounds: Math.min(Math.max(settings.maxRounds || 10, 5), 20),
     roundDuration: Math.min(Math.max(settings.roundDuration || 30, 15), 60),
@@ -73,7 +75,8 @@ export async function createSalonRoom({
   // Clé de la régie : seul celui qui a créé le salon peut le piloter
   const adminKey = randomBytes(9).toString("base64url");
 
-  salonRooms[code] = {
+  /** @type {import("./shape.js").Salon} */
+  const salon = {
     code,
     adminKey,
     pro,
@@ -85,27 +88,9 @@ export async function createSalonRoom({
     settings: { ...s, playlistIds },
     players: {},
     banned: new Set(),
-    game: {
-      phase: "lobby",
-      currentRound: 0,
-      sessionPlaylist: [],
-      fullPlaylist: tracks,
-      currentTrack: null,
-      choices: null,
-      correctChoiceIndex: null,
-      interval: null,
-      breakTimer: null,
-      musicReadyTimer: null,
-      timerValue: 0,
-      timerActive: false,
-      startTime: 0,
-      firstFinder: null,
-      history: [],
-      historyMedia: [],
-      played: [],
-      paused: false,
-    },
+    game: newGame(tracks),
   };
+  salonRooms[code] = salon;
 
   scheduleCleanup(code);
   saveSnapshot(salonRooms[code]);

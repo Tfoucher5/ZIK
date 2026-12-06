@@ -23,6 +23,7 @@ import {
   restoreDeparted,
 } from "./departed.js";
 
+/** @returns {import("./shape.js").Player} */
 function makePlayer(username, socketId) {
   return {
     username,
