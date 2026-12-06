@@ -13,6 +13,7 @@ export const codeOf = (v) => {
 };
 
 // Les 6 étapes de la frise de /admin/coeur, depuis la table des phases
+/** @type {Record<import("./phases.js").Phase, string>} */
 const STEP = {
   lobby: "lobby",
   intermission: "lobby",

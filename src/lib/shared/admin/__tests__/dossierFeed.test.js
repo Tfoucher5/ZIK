@@ -1,7 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { feedLine } from "../dossierFeed.js";
-import { ALLOWED, PHASES } from "../../../server/socket/salon/phases.js";
-import { ROLES } from "../../protocol/salon.js";
+import {
+  ALLOWED,
+  PHASES,
+  journalRefusal,
+} from "../../../server/socket/salon/phases.js";
 
 describe("ligne « refus » du dossier d'appel", () => {
   it("dit qui, quel geste et à quel moment, en français", () => {
@@ -22,11 +25,7 @@ describe("ligne « refus » du dossier d'appel", () => {
   });
 
   it("chaque geste de la régie de la table et chaque phase ont leur mot", () => {
-    const gestes = Object.keys(ALLOWED).filter(
-      (c) =>
-        ROLES[c] === "admin" &&
-        !["salon_music_ready", "salon_video_failed"].includes(c),
-    );
+    const gestes = Object.keys(ALLOWED).filter(journalRefusal);
     for (const handler of gestes)
       for (const phase of PHASES) {
         const { what } = feedLine({ type: "refus", data: { handler, phase } });

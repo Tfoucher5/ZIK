@@ -188,7 +188,7 @@ describe("table des phases", () => {
     "videoOutage",
   ];
   const etats = ["lobby", "round", "summary", "gameover"].flatMap((base) =>
-    Array.from({ length: 2 ** (DRAPEAUX.length + 3) }, (_, n) => {
+    Array.from({ length: 2 ** (DRAPEAUX.length + 4) }, (_, n) => {
       const bit = (i) => Boolean(n & (1 << i));
       const flags = Object.fromEntries(DRAPEAUX.map((d, i) => [d, bit(i)]));
       return {
@@ -197,13 +197,15 @@ describe("table des phases", () => {
         resolving: bit(DRAPEAUX.length),
         buzzer: bit(DRAPEAUX.length + 1),
         intermission: bit(DRAPEAUX.length + 2),
+        modeBuzzer: bit(DRAPEAUX.length + 3),
       };
     }),
   );
   const poseEtat = (e) => (g, salon) => {
-    if (e.buzzer) salon.settings.answerMode = "buzzer";
+    if (e.modeBuzzer) salon.settings.answerMode = "buzzer";
     if (e.intermission) salon.intermission = { until: null };
-    const { base, resolving, buzzer, intermission, ...flags } = e;
+    // eslint-disable-next-line no-unused-vars
+    const { base, resolving, buzzer, intermission, modeBuzzer, ...flags } = e;
     manche(g, {
       ...flags,
       phase: base,
@@ -215,28 +217,31 @@ describe("table des phases", () => {
   };
 
   it.each(Object.keys(ALLOWED))(
-    "%s ne faisait déjà rien dans chaque état refusé",
+    "%s : la table refuse exactement ce que le handler refusait",
     async (cmd) => {
       table.on = false;
-      const agit = [];
+      const agitHors = [];
+      const agitDans = new Set();
       for (const e of etats) {
         fermeSalonPro();
         ({ h, sockets } = await ouvreSalonPro());
         const salon = pose(poseEtat(e));
         const phase = phaseOf(salon);
-        if (ALLOWED[cmd].includes(phase)) continue;
         await vi.advanceTimersByTimeAsync(10_000);
         const r = await joue(cmd);
         const ack = r.acks.some((a) => a != null && a.ok !== false);
-        if (r.bouge || r.emis.length || r.recus.length || ack)
-          agit.push(`${phase} ${JSON.stringify(e)}`);
+        if (!(r.bouge || r.emis.length || r.recus.length || ack)) continue;
+        if (ALLOWED[cmd].includes(phase)) agitDans.add(phase);
+        else agitHors.push(`${phase} ${JSON.stringify(e)}`);
       }
-      expect(agit).toEqual([]);
+      expect(agitHors).toEqual([]);
+      // Pas de case morte : chaque phase permise sert au moins une fois
+      expect([...agitDans].sort()).toEqual([...ALLOWED[cmd]].sort());
     },
     120_000,
   );
 
-  it("refus de la régie journalisé, accusé null, handler jamais appelé", async () => {
+  it("refus de la régie journalisé, rien ne bouge", async () => {
     await posee((g) => manche(g, resume));
     const r = await joue("salon_reveal");
     expect(r.bouge).toBe(false);

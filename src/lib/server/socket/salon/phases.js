@@ -66,12 +66,13 @@ const IDLE = [
 ];
 
 // Phases où chaque commande peut agir. Une commande absente vaut partout.
-// Chaque liste couvre tout ce que la garde de son handler accepte (phase de
-// départ comprise : la panne, la recherche ou le décompte d'une revanche
-// partent d'une manche, d'une réponse ou d'un podium) ; phases.test.js joue
-// chaque commande dans chaque phase refusée et vérifie que rien ne bouge.
-// Une commande dont la garde dépend du payload (salon_qr_big : fermer passe
-// partout) reste hors de la table.
+// Chaque liste est exactement ce que la garde de son handler accepte : le
+// décompte, la recherche et la panne gardent la phase de départ (accueil,
+// réponse ou podium), d'où start à l'accueil pendant une panne ou restart
+// pendant une recherche. phases.test.js joue chaque commande dans chaque état
+// croisé : rien ne bouge là où la table refuse, et chaque phase permise a un
+// état où le handler agit. Une commande dont la garde dépend du payload ou
+// d'états impossibles (fermer le QR, reprendre) reste hors de la table.
 /** @type {Partial<Record<string, readonly Phase[]>>} */
 export const ALLOWED = Object.freeze({
   salon_start: ["lobby", "intermission", "resolving", "outage"],
@@ -80,9 +81,9 @@ export const ALLOWED = Object.freeze({
   salon_submit_guess: ["round"],
   salon_submit_choice: ["round"],
   salon_buzz: ["round"],
-  salon_buzz_judge: [...LIVE, "resolving", "outage"],
-  salon_reveal: [...LIVE, "starting", "resolving", "outage"],
-  salon_next_round: [...BETWEEN, "starting"],
+  salon_buzz_judge: ["media", "round", "buzz"],
+  salon_reveal: LIVE,
+  salon_next_round: ["summary", "summaryPaused", "starting", "outage"],
   salon_pause: ["media", "round", "summary", "starting", "resolving", "outage"],
   salon_end_game: [...LIVE, ...BETWEEN, "starting"],
   salon_restart: [...BETWEEN, "gameover"],
@@ -99,7 +100,7 @@ export const ALLOWED = Object.freeze({
  * @returns {Phase | null}
  */
 export function refusedIn(name, salon) {
-  if (!ALLOWED[name]) return null;
+  if (!Object.hasOwn(ALLOWED, name)) return null;
   const phase = phaseOf(salon);
   return ALLOWED[name].includes(phase) ? null : phase;
 }
