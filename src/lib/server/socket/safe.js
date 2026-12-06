@@ -6,7 +6,8 @@
 import { salonRooms } from "../state.js";
 import { record } from "./salon/journal.js";
 import { journalRefusal, refusedIn } from "./salon/phases.js";
-import { cmdIdOf, dejaVue, dispatch, enFile, retiens } from "./salon/actor.js";
+import { dispatch, enFile } from "./salon/actor.js";
+import { cmdIdOf, emetteurOf, sansCmdId, vue } from "./salon/renvoi.js";
 
 const MAX_STRING = 500;
 
@@ -53,28 +54,37 @@ export function validate(schema, payload) {
 export function safe(socket, name, schema, fn) {
   socket.on(name, async (...args) => {
     const ack = typeof args.at(-1) === "function" ? args.pop() : null;
+    const file = enFile(name) ? salonRooms[socket.salonCode] : null;
+    const id = file ? cmdIdOf(args[0]) : null;
+    const emetteur = id ? emetteurOf(socket) : null;
+    /** @type {import("./salon/renvoi.js").Vue | null} */
+    let notee = null;
     let replied = false;
-    let cmdId = null;
     const reply = (...res) => {
       replied = true;
-      if (cmdId) retiens(file, cmdId, res);
+      if (notee) notee.res = res;
       ack?.(...res);
     };
-    const data = validate(schema, args[0]);
+    // Avec un cmdId, un accusé part toujours, le même au renvoi
+    const finit = () => {
+      if (!notee) return;
+      if (!replied) reply({ ok: true });
+      notee.fini();
+    };
+    const data = validate(schema, id ? sansCmdId(args[0]) : args[0]);
     if (data === null) return reply({ ok: false, code: "invalid_payload" });
     const fail = (err) => {
       console.error(`[socket] ${name}`, err?.stack ?? err);
       record(salonRooms[socket.salonCode], "erreur", { handler: name });
       if (!replied) reply({ ok: false, code: "server_error" });
     };
-    const file = enFile(name) ? salonRooms[socket.salonCode] : null;
-    const id = file && cmdIdOf(args[0]);
     const run = () => {
-      // Renvoi d'une commande déjà traitée : la première réponse, rien de plus
-      if (id) {
-        const vue = dejaVue(file, id);
-        if (vue) return ack?.(...vue.res);
-        cmdId = id;
+      // Renvoi d'une commande déjà vue (salon/renvoi.js) : sa réponse, une fois
+      // la première finie, sans la rejouer
+      if (emetteur) {
+        const { vue: v, deja } = vue(file, emetteur, `${name}:${id}`);
+        if (deja) return v.done.then(() => ack?.(...v.res));
+        notee = v;
       }
       // Commande de soirée hors de sa phase (salon/phases.js) : refusée comme
       // son handler l'aurait fait, journalisée si la régie ou la TV l'envoie.
@@ -92,17 +102,20 @@ export function safe(socket, name, schema, fn) {
       }
       return fn(data, reply);
     };
+    let depassee = false;
     try {
       // Les commandes d'un salon passent une par une (salon/actor.js)
       // Dépassée, elle tourne encore : son erreur tardive reste traitée
       await (file
         ? dispatch(file, run, (enCours) => {
+            depassee = true;
             record(file, "lente", { handler: name });
-            enCours.catch(fail);
+            enCours.catch(fail).finally(finit);
           })
         : run());
     } catch (err) {
       fail(err);
     }
+    if (!depassee) finit();
   });
 }

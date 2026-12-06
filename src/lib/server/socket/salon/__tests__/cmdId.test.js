@@ -1,105 +1,204 @@
-import { describe, it, expect, vi, afterEach } from "vitest";
-import { safe } from "../../safe.js";
-import { salonRooms } from "../../../state.js";
-import { cmdIdOf } from "../actor.js";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 
-// Renvoi sûr : un écran qui renvoie une commande avec le même cmdId (accusé
-// perdu sur un réseau qui coupe) reçoit la première réponse, sans rejouer
-const branche = (socket, nom, fn) => {
-  let handler;
-  safe({ ...socket, on: (_, h) => (handler = h) }, nom, {}, fn);
-  return handler;
-};
+vi.mock("../snapshot.js", () => ({
+  saveSnapshot: async () => {},
+  dropSnapshot: async () => {},
+  restoreSalon: async () => {},
+  resumeAfterRestart: () => {},
+}));
+vi.mock("../../../services/music/trackIssues.js", () => ({
+  reportTrackIssue: () => {},
+}));
+vi.mock("../../../config.js", () => {
+  const db = new Proxy(function () {}, {
+    get: (_, prop) =>
+      prop === "then" ? (resolve) => resolve({ data: null, error: null }) : db,
+    apply: () => db,
+  });
+  return { supabase: db, getAdminClient: () => db };
+});
+
+const { ouvreSalonPro, fermeSalonPro, manche } = await import("./salonPro.js");
+const { salonRooms } = await import("../../../state.js");
+const { CODE } = await import("./salonHarness.js");
+const { safe } = await import("../../safe.js");
+const { LENTE_MS } = await import("../actor.js");
+const { cmdIdOf, PAR_EMETTEUR } = await import("../renvoi.js");
+
+// Renvoi sûr (salon/renvoi.js) sur le vrai salon Pro : la régie et la TV
+// (« tv » ici), deux téléphones (Ana, Julie)
+let h, sockets;
 const ID = "c-81f2abcd";
+const julie = () => salonRooms[CODE].players.Julie;
+const envoie = (s, evt, payload) => {
+  const ack = vi.fn();
+  return s.handlers[evt](payload, ack).then(() => ack);
+};
 
-afterEach(() => delete salonRooms.CMD234);
+beforeEach(async () => {
+  ({ h, sockets } = await ouvreSalonPro());
+  julie().score = 10;
+});
+afterEach(() => {
+  fermeSalonPro();
+  vi.useRealTimers();
+});
 
-describe("commandes idempotentes (cmdId)", () => {
-  const salon = () => (salonRooms.CMD234 = { code: "CMD234" });
-  const socket = { salonCode: "CMD234" };
-
-  it("même cmdId renvoyé : la commande ne compte qu'une fois, même réponse", async () => {
-    salon();
-    let n = 0;
-    const handler = branche(socket, "salon_adjust_score", (_, reply) =>
-      reply({ ok: true, n: ++n }),
-    );
-    const a1 = vi.fn();
-    const a2 = vi.fn();
-    await handler({ cmdId: ID }, a1);
-    await handler({ cmdId: ID }, a2);
-    expect(n).toBe(1);
-    expect(a2).toHaveBeenCalledWith({ ok: true, n: 1 });
-    await handler({ cmdId: "c-autre-123" }, vi.fn());
-    expect(n).toBe(2);
-  });
-
-  it("renvoi pendant que la première attend encore : réponse après elle, sans rejouer", async () => {
-    salon();
-    let fin;
-    let n = 0;
-    const handler = branche(socket, "salon_adjust_score", async (_, reply) => {
-      n++;
-      await new Promise((r) => (fin = r));
-      reply("fait");
+describe("commandes de soirée idempotentes (cmdId)", () => {
+  it("la régie renvoie sa correction : comptée une fois, le même accusé", async () => {
+    const p = { username: "Julie", delta: 5, cmdId: ID };
+    const a1 = await envoie(sockets.admin, "salon_adjust_score", p);
+    const a2 = await envoie(sockets.admin, "salon_adjust_score", p);
+    expect(julie().score).toBe(15);
+    expect(a1).toHaveBeenCalledWith({ ok: true });
+    expect(a2.mock.calls).toEqual(a1.mock.calls);
+    await envoie(sockets.admin, "salon_adjust_score", {
+      ...p,
+      cmdId: "c-autre-1234",
     });
-    const a2 = vi.fn();
-    const p1 = handler({ cmdId: ID }, vi.fn());
-    const p2 = handler({ cmdId: ID }, a2);
-    fin();
-    await Promise.all([p1, p2]);
-    expect(n).toBe(1);
-    expect(a2).toHaveBeenCalledWith("fait");
+    expect(julie().score).toBe(20);
   });
 
-  it("sans cmdId, ou hors file : comme avant, chaque envoi compte", async () => {
-    salon();
-    let n = 0;
-    const regie = branche(socket, "salon_adjust_score", () => n++);
-    await regie({});
-    await regie({});
-    const arrivee = branche(socket, "salon_join_player", () => n++);
-    await arrivee({ cmdId: ID });
-    await arrivee({ cmdId: ID });
-    expect(n).toBe(4);
-  });
-
-  it("deux salons : le même cmdId ne se mélange pas", async () => {
-    salon();
-    salonRooms.CMD999 = { code: "CMD999" };
-    let n = 0;
-    branche(socket, "salon_adjust_score", () => n++)({ cmdId: ID });
-    branche(
-      { salonCode: "CMD999" },
-      "salon_adjust_score",
-      () => n++,
-    )({
+  it("même émetteur, même cmdId, autre commande : les deux comptent", async () => {
+    manche(salonRooms[CODE].game);
+    await envoie(sockets.admin, "salon_adjust_score", {
+      username: "Julie",
+      delta: 5,
       cmdId: ID,
     });
-    expect(n).toBe(2);
-    delete salonRooms.CMD999;
+    await envoie(sockets.admin, "salon_pause", { cmdId: ID });
+    expect(julie().score).toBe(15);
+    expect(salonRooms[CODE].game.paused).toBe(true);
   });
 
-  it("au-delà de 200 commandes retenues, les plus anciennes sont oubliées", async () => {
-    salon();
+  it("sans cmdId, comme avant : chaque envoi compte", async () => {
+    const p = { username: "Julie", delta: 5 };
+    await envoie(sockets.admin, "salon_adjust_score", p);
+    await envoie(sockets.admin, "salon_adjust_score", p);
+    expect(julie().score).toBe(20);
+  });
+
+  it("entrées hostiles : un téléphone qui réutilise le cmdId de la régie ne bloque rien", async () => {
+    await envoie(sockets.player, "salon_adjust_score", {
+      username: "Julie",
+      delta: 5,
+      cmdId: ID,
+    });
+    expect(julie().score).toBe(10);
+    const a = await envoie(sockets.admin, "salon_adjust_score", {
+      username: "Julie",
+      delta: 5,
+      cmdId: ID,
+    });
+    expect(julie().score).toBe(15);
+    expect(a).toHaveBeenCalledWith({ ok: true });
+  });
+
+  it("entrées hostiles : même cmdId, autre commande ou autre émetteur, aucun accusé croisé", async () => {
+    salonRooms[CODE].settings.answerMode = "multiple";
+    manche(salonRooms[CODE].game);
+    const tel = await envoie(sockets.player, "salon_submit_choice", {
+      choiceIndex: 1,
+      cmdId: ID,
+    });
+    const regie = await envoie(sockets.admin, "salon_pause", { cmdId: ID });
+    expect(salonRooms[CODE].game.paused).toBe(true);
+    expect(regie.mock.calls).toEqual([[{ ok: true }]]);
+    expect(regie.mock.calls).not.toBe(tel.mock.calls);
+  });
+
+  it("entrées hostiles : un joueur qui reprend le cmdId d'un autre ne bloque pas sa réponse", async () => {
+    salonRooms[CODE].settings.answerMode = "multiple";
+    manche(salonRooms[CODE].game);
+    await envoie(sockets.player, "salon_submit_choice", {
+      choiceIndex: 1,
+      cmdId: ID,
+    });
+    await envoie(h.io.sockets.sockets.get("tel2"), "salon_submit_choice", {
+      choiceIndex: 0,
+      cmdId: ID,
+    });
+    expect(julie()._choiceIndex).toBe(0);
+  });
+
+  it("entrées hostiles : le flot d'un téléphone n'efface pas la mémoire de la régie", async () => {
+    const p = { username: "Julie", delta: 5, cmdId: ID };
+    await envoie(sockets.admin, "salon_adjust_score", p);
+    for (let i = 0; i < PAR_EMETTEUR * 4; i++)
+      await envoie(sockets.player, "salon_buzz", { cmdId: `buzz-${1000 + i}` });
+    await envoie(sockets.admin, "salon_adjust_score", p);
+    expect(julie().score).toBe(15);
+  });
+
+  it("mémoire bornée par émetteur : au-delà, la plus ancienne commande est oubliée", async () => {
+    const p = (i) => ({
+      username: "Julie",
+      delta: 1,
+      cmdId: `cmd-${1000 + i}`,
+    });
+    for (let i = 0; i <= PAR_EMETTEUR; i++)
+      await envoie(sockets.admin, "salon_adjust_score", p(i));
+    expect(julie().score).toBe(10 + PAR_EMETTEUR + 1);
+    await envoie(sockets.admin, "salon_adjust_score", p(PAR_EMETTEUR));
+    expect(julie().score).toBe(10 + PAR_EMETTEUR + 1);
+    await envoie(sockets.admin, "salon_adjust_score", p(0));
+    expect(julie().score).toBe(10 + PAR_EMETTEUR + 2);
+  });
+
+  it("un réglage avec cmdId est traité comme sans : le cmdId n'atteint pas le handler", async () => {
+    const salon = salonRooms[CODE];
+    salon.pro = false;
+    manche(salon.game);
+    h.emissions.length = 0;
+    await envoie(sockets.admin, "salon_update_settings", {
+      buzzSound: false,
+      cmdId: ID,
+    });
+    expect(salon.settings.buzzSound).toBe(false);
+    expect(salon.settings).not.toHaveProperty("cmdId");
+    expect(h.emissions.map((e) => e.event)).toContain("salon_settings");
+    expect(sockets.admin.recus).not.toContain("salon_pro_required");
+  });
+
+  it("renvoi pendant une première commande dépassée (plus de LENTE_MS) : la vraie réponse, à sa fin", async () => {
+    vi.useFakeTimers();
+    salonRooms.LEN234 = { code: "LEN234" };
+    let handler;
+    const s = {
+      salonCode: "LEN234",
+      salonAdmin: "LEN234",
+      on: (_, fn) => (handler = fn),
+    };
     let n = 0;
-    const handler = branche(socket, "salon_adjust_score", () => n++);
-    for (let i = 0; i < 201; i++) await handler({ cmdId: `cmd-${1000 + i}` });
-    await handler({ cmdId: "cmd-1200" });
-    expect(n).toBe(201);
-    await handler({ cmdId: "cmd-1000" });
-    expect(n).toBe(202);
+    safe(s, "salon_report_video", {}, async (_, reply) => {
+      n++;
+      await new Promise((r) => setTimeout(r, LENTE_MS + 1000));
+      reply({ ok: true, vu: n });
+    });
+    const a1 = vi.fn();
+    const a2 = vi.fn();
+    handler({ cmdId: ID }, a1);
+    await vi.advanceTimersByTimeAsync(LENTE_MS);
+    handler({ cmdId: ID }, a2);
+    await vi.advanceTimersByTimeAsync(10);
+    expect(a2).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(n).toBe(1);
+    expect(a1).toHaveBeenCalledWith({ ok: true, vu: 1 });
+    expect(a2).toHaveBeenCalledWith({ ok: true, vu: 1 });
+    delete salonRooms.LEN234;
   });
 
   it("entrées hostiles : cmdId mal formé ignoré", () => {
     for (const p of [
       null,
       "texte",
+      [ID],
       { cmdId: 12345678 },
       { cmdId: "court" },
       { cmdId: "x".repeat(65) },
       { cmdId: "a b c d e f g h" },
-      { cmdId: { toString: () => "c-81f2abcd" } },
+      { cmdId: { toString: () => ID } },
     ])
       expect(cmdIdOf(p), JSON.stringify(p)).toBe(null);
     expect(cmdIdOf({ cmdId: ID })).toBe(ID);
