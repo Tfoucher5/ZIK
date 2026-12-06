@@ -20,6 +20,7 @@ import {
   resumeGame,
   revealRound,
   startTimer,
+  useAudio,
 } from "./timers.js";
 import { int, key, num, object, optional, safe, str } from "../safe.js";
 import { searching } from "./phases.js";
@@ -177,9 +178,8 @@ export function registerControl(socket, io) {
         return;
       if (!audio || game.timerActive) return skipTrack(salon.code, io);
       game.currentVideo = { id: audio, start: 0, audio: true };
-      io.to(`salon:screens:${salon.code}`).emit("salon_use_audio", {
-        audioUrl: audio,
-      });
+      // En pause, l'extrait part à la reprise ou à la révélation (timers.js)
+      if (!game.paused) useAudio(salon.code, io);
     },
   );
 

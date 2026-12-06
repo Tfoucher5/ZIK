@@ -26,7 +26,12 @@ vi.mock("../../../config.js", () => {
 });
 vi.mock("../../../services/music/deezer.js", () => ({
   fetchDeezerTrackPreview: async () => null,
-  deezerPreviewMatch: async () => null,
+  deezerPreviewMatch: async (artist, title) => {
+    const { recherche } = await import("./modeleGestes.js");
+    return recherche.extrait
+      ? `https://cdnt-preview.dzcdn.net/${title}.mp3`
+      : null;
+  },
   iTunesPreviewMatch: async () => null,
 }));
 vi.mock("../tracks.js", async (original) => {
@@ -174,6 +179,7 @@ describe("test de modèle de la soirée", () => {
           clock.random = suite(graine);
           recherche.panne = false;
           recherche.lente = false;
+          recherche.extrait = false;
           vi.setSystemTime(new Date("2026-12-06T21:00:00Z"));
           const h = (soiree.h = makeIo());
           registerSalon(h.io);
@@ -196,12 +202,15 @@ describe("test de modèle de la soirée", () => {
               await g.fn();
               await vi.advanceTimersByTimeAsync(0);
               const etape = `geste ${i + 1} (${g.nom})`;
-              // En pause du début à la fin du geste : aucune manche ne part
-              if (enPause && salonRooms[code()]?.game.paused)
-                expect(
-                  soiree.h.emissions.slice(depuis).map((e) => e.event),
-                  etape,
-                ).not.toContain("salon_round_start");
+              // En pause du début à la fin du geste : la TV ne joue rien
+              if (enPause && salonRooms[code()]?.game.paused) {
+                const partis = soiree.h.emissions.slice(depuis);
+                for (const e of ["salon_round_start", "salon_use_audio"])
+                  expect(
+                    partis.map((x) => x.event),
+                    etape,
+                  ).not.toContain(e);
+              }
               expect(imprevues(), etape).toEqual([]);
               secrets(etape, vuParTelephones(depuis));
               regles(etape);

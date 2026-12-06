@@ -186,15 +186,27 @@ export function resumeGame(code, io) {
       });
       runTimer(code, io);
     } else {
+      if (game.currentVideo?.audio) useAudio(code, io);
       arm(game, "musicReady", 12000, () => startTimer(code, io));
     }
   } else if (game.phase === "summary" && !salon.settings.manualNext)
     armNext(code, io, 3);
 }
 
+// La TV passe à l'extrait du titre en cours (vidéo bloquée par YouTube)
+export function useAudio(code, io) {
+  const { game } = salonRooms[code];
+  io.to(`salon:screens:${code}`).emit("salon_use_audio", {
+    audioUrl: game.currentVideo.id,
+  });
+}
+
 export function revealRound(code, reason, io) {
   const game = salonRooms[code].game;
   if (awaitsRetry(game) || searching(game)) return;
+  // Extrait retenu sous la pause : la TV en a besoin pour la révélation
+  if (game.paused && !game.timerActive && game.currentVideo?.audio)
+    useAudio(code, io);
   clearPause(code, io);
   disarm(game, "musicReady");
   endRound(code, reason, io);
