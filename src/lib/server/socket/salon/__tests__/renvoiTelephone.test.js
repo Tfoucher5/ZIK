@@ -37,6 +37,7 @@ function telephone(s, perdus) {
     envois,
     id: "tel",
     connected: true,
+    on() {},
     timeout: () => ({
       emit(evt, data, cb) {
         envois.push(data);
@@ -90,15 +91,5 @@ describe("téléphone : renvoi d'une réponse dont l'accusé se perd", () => {
     for (let i = 0; i < 5; i++) await fin();
     expect(tel.envois[0].cmdId).not.toBe(tel.envois[1].cmdId);
     expect(feedbacks(sockets.player)).toBe(2);
-  });
-
-  it("buzz renvoyé : un seul buzz, le buzzer reste à Ana", async () => {
-    salonRooms[CODE].settings.answerMode = "buzzer";
-    const tel = telephone(sockets.player, 2);
-    envoyer(tel, "salon_buzz", {});
-    for (let i = 0; i < 8; i++) await fin();
-    expect(tel.envois).toHaveLength(3);
-    expect(new Set(tel.envois.map((d) => d.cmdId)).size).toBe(1);
-    expect(salonRooms[CODE].game.buzzer).toMatchObject({ username: "Ana" });
   });
 });

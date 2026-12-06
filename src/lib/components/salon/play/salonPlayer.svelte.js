@@ -164,8 +164,7 @@ export class SalonPlayer {
   buzz = () => {
     if (this.buzzer || this.buzzLocked || this.allFound) return;
     navigator.vibrate?.(60);
-    const tient = memeManche(this, () => !this.buzzer);
-    envoyer(this.socket, "salon_buzz", {}, { tient });
+    this.socket.emit("salon_buzz");
   };
 
   checkResume = (urlCode) => {

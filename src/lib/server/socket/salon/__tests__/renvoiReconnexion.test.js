@@ -86,7 +86,7 @@ afterAll(async () => {
 });
 
 describe("téléphone coupé pendant l'attente de l'accusé", () => {
-  it("coupure plus longue que tous les essais : la réponse est jugée au retour, une fois", async () => {
+  it("deux réponses tapées pendant la coupure, retour lent : les deux jugées au retour, une fois chacune", async () => {
     const { tv, regie } = await ouvrir();
     const alice = await joueur("alice");
     await joueur("bob");
@@ -97,26 +97,27 @@ describe("téléphone coupé pendant l'attente de l'accusé", () => {
 
     const s = alice.socket;
     s.disconnect();
-    envoyer(
-      s,
-      "salon_submit_guess",
-      { guess: "pas ça du tout" },
-      { attente: 100 },
-    );
-    // Plus de 3 délais dépassés pendant la coupure
-    await pause(600);
+    const opts = { attente: 100 };
+    envoyer(s, "salon_submit_guess", { guess: "pas ça du tout" }, opts);
+    envoyer(s, "salon_submit_guess", { guess: "toujours pas" }, opts);
+    // Plusieurs délais dépassés coupé, puis reconnecté sans place
+    await pause(400);
     s.on("connect", () =>
-      s.emit("salon_join_player", {
-        code: h.code,
-        username: "alice",
-        token: alice.moi.token,
-      }),
+      setTimeout(
+        () =>
+          s.emit("salon_join_player", {
+            code: h.code,
+            username: "alice",
+            token: alice.moi.token,
+          }),
+        500,
+      ),
     );
     s.connect();
     await alice.attend("salon_joined", 2);
-    await alice.attend("salon_feedback");
-    await pause(400);
-    expect(alice.de("salon_feedback")).toHaveLength(1);
+    await alice.attend("salon_feedback", 2);
+    await pause(600);
+    expect(alice.de("salon_feedback")).toHaveLength(2);
     expect(alice.de("salon_feedback")[0]).toMatchObject({ correct: false });
   });
 });

@@ -1,22 +1,23 @@
 import { describe, it, expect, vi } from "vitest";
 
 const { SalonPlayer } = await import("../salonPlayer.svelte.js");
-const { ESSAIS } = await import("../../commande.js");
 
 // Socket du téléphone : les accusés ne reviennent jamais, `avant(n)` est
-// appelé avant de rendre le délai dépassé du n-ième envoi
+// appelé pendant le n-ième envoi
 function joueur(avant = () => {}) {
   const p = new SalonPlayer(null);
   const envois = [];
   p.socket = {
     connected: true,
     id: "a",
+    on() {},
+    once() {},
     emit: vi.fn(),
     timeout: () => ({
       emit(evt, data, cb) {
         envois.push({ evt, data });
         avant(envois.length);
-        cb(new Error("timeout"));
+        if (envois.length < 10) cb(new Error("timeout"));
       },
     }),
   };
@@ -25,12 +26,12 @@ function joueur(avant = () => {}) {
 }
 vi.stubGlobal("navigator", {});
 
-describe("téléphone : réponse et buzz renvoyés tant que la manche est la même", () => {
+describe("téléphone : réponse renvoyée tant que la manche est la même", () => {
   it("réponse sans accusé : renvoyée avec le même cmdId", () => {
     const { p, envois } = joueur();
     p.guess = "  daft punk ";
     p.submitGuess();
-    expect(envois).toHaveLength(ESSAIS);
+    expect(envois.length).toBeGreaterThan(1);
     expect(envois[0]).toMatchObject({
       evt: "salon_submit_guess",
       data: { guess: "daft punk" },
@@ -53,19 +54,10 @@ describe("téléphone : réponse et buzz renvoyés tant que la manche est la mê
     expect(envois).toHaveLength(1);
   });
 
-  it("buzz sans accusé : renvoyé, jamais sur la manche suivante", () => {
-    const a = joueur();
-    a.p.buzz();
-    expect(a.envois).toHaveLength(ESSAIS);
-    expect(a.envois[0].evt).toBe("salon_buzz");
-    const b = joueur(() => (b.p.round = 3));
-    b.p.buzz();
-    expect(b.envois).toHaveLength(1);
-  });
-
-  it("quelqu'un a buzzé entre-temps : plus de renvoi", () => {
-    const { p, envois } = joueur(() => (p.buzzer = "Julie"));
+  it("le buzz n'est jamais renvoyé : un buzz en retard tomberait sur un autre titre", () => {
+    const { p, envois } = joueur();
     p.buzz();
-    expect(envois).toHaveLength(1);
+    expect(envois).toHaveLength(0);
+    expect(p.socket.emit).toHaveBeenCalledWith("salon_buzz");
   });
 });
