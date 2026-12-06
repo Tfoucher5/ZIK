@@ -1,4 +1,5 @@
 import { watchConnection } from "../connection.js";
+import { envoyer, memeManche } from "../commande.js";
 import { io } from "socket.io-client";
 import { listenPlayer } from "./playerEvents.js";
 import { forgetResume, leaveResume, readResume } from "./resume.js";
@@ -121,7 +122,9 @@ export class SalonPlayer {
 
   submitGuess = () => {
     if (this.allFound || !this.guess.trim()) return;
-    this.socket.emit("salon_submit_guess", { guess: this.guess.trim() });
+    const guess = this.guess.trim();
+    const tient = memeManche(this, () => !this.allFound);
+    envoyer(this.socket, "salon_submit_guess", { guess }, { tient });
     this.guess = "";
   };
 
