@@ -2,6 +2,10 @@
 
 Décisions du board (`/board`) et de Théo, la plus récente en haut. Chaque entrée garde son critère d'arrêt pour qu'on sache quand revenir dessus.
 
+## 06/12/2026 — Cibles des 3 chiffres de la vision
+
+**Décision de Théo** (carte, à partir des vrais chiffres de la prod du 6/11 au 6/12 : 1 185 soirées réussies, 22 organisateurs fidèles, environ 18 clients payants) : sur 30 jours, 1 200 soirées réussies (arrêter la baisse : 336 la semaine du 8/11, 201 celle du 29/11), 30 organisateurs fidèles (retrouver le pic de novembre, 10 par semaine), 25 clients payants (2 Pass 24 h de plus par semaine et 1 ou 2 Pro). Sur 7 jours : 280, 10, 6. Affichées dans le Cockpit. Critère pour y revenir : une cible tenue 4 semaines de suite, ou ratée de plus de moitié 4 semaines de suite.
+
 ## 06/12/2026 — Admin « régie » : maquette validée
 
 **Décision de Théo** : l'admin de la vague 2 n'avait changé que de menu, il en veut une vraiment refaite. Il valide la direction « régie » (maquette `/mnt/project-files/admin-v3/`, Cockpit, En direct, Réparer, en PC et en 390 px) : soirées en mini-TV, boîte « À toi de jouer », 3 chiffres de la vision en grand avec leur courbe, parcours d'une soirée, heures de jeu et créneau calme pour livrer. Construite par lots, une PR chacun vers develop (1 base visuelle et Cockpit, 2 En direct, 3 Réparer). Pas d'entrée dans `/nouveautes` ni de montée de version pour l'admin. Critère d'arrêt : Théo trouve un écran refait moins pratique que l'ancien.

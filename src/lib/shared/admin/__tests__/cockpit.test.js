@@ -9,6 +9,7 @@ import {
   funnelFromEvents,
   playHeat,
   calmSlot,
+  goalProgress,
   WEEKS,
 } from "../cockpit.js";
 
@@ -146,5 +147,18 @@ describe("playHeat et calmSlot", () => {
     const slot = calmSlot(heat, NOW);
     expect(slot.from).toBeGreaterThanOrEqual(9);
     expect(slot.to).toBeLessThanOrEqual(19);
+  });
+});
+
+describe("goalProgress", () => {
+  it("part atteinte et ce qui manque, plafonnée à la cible", () => {
+    expect(goalProgress(1185, 1200)).toEqual({
+      goal: 1200,
+      part: 1185 / 1200,
+      left: 15,
+    });
+    expect(goalProgress(31, 30)).toEqual({ goal: 30, part: 1, left: 0 });
+    expect(goalProgress(null, 25)).toEqual({ goal: 25, part: 0, left: 25 });
+    expect(goalProgress(10, null)).toBeNull();
   });
 });
