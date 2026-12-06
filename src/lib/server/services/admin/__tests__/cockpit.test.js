@@ -9,22 +9,26 @@ const m = vi.hoisted(() => ({
 }));
 
 function query(table) {
+  const eqs = [];
   const q = {
     select: () => q,
-    eq: () => q,
+    eq: (k, v) => (eqs.push([k, v]), q),
     in: () => q,
     gte: () => q,
     order: () => q,
     range: async () => {
       m.reads++;
       if (m.fail) return { data: null, error: new Error("base injoignable") };
-      return { data: m.tables[table] ?? [], error: null };
+      const rows = (m.tables[table] ?? []).filter((r) =>
+        eqs.every(([k, v]) => !(k in r) || r[k] === v),
+      );
+      return { data: rows, error: null };
     },
   };
   return q;
 }
 vi.mock("../../../config.js", () => ({
-  getAdminClient: () => ({ schema: () => ({ from: query }) }),
+  getAdminClient: () => ({ from: query, schema: () => ({ from: query }) }),
 }));
 vi.mock("../../../state.js", () => ({ salonRooms: m.salons }));
 vi.mock("../../../socket/salon/admin.js", () => ({
@@ -73,6 +77,36 @@ describe("cockpitStats", () => {
     expect(s.funnel.firstMusicMs).toBe(30000);
     expect(s.heat).toHaveLength(7);
     expect(s.calm.from).toBeGreaterThanOrEqual(9);
+  });
+  it("ne compte pas les comptes admin, ni leurs soirées ni leur abonnement", async () => {
+    m.tables.profiles = [
+      { id: "admin", role: "super_admin" },
+      { id: "h", role: "player" },
+    ];
+    m.tables.games.push(
+      {
+        host_id: "admin",
+        player_count: 5,
+        started_at: iso(2),
+        ended_at: iso(2),
+      },
+      {
+        host_id: "admin",
+        player_count: 3,
+        started_at: iso(3),
+        ended_at: iso(3),
+      },
+    );
+    m.tables.pro_subscriptions.push({
+      user_id: "admin",
+      plan: "yearly",
+      status: "active",
+      current_period_end: iso(-200),
+    });
+    const s = await cockpitStats(7, NOW);
+    expect(s.vision.success.value).toBe(1);
+    expect(s.vision.loyal.value).toBe(1);
+    expect(s.vision.paying).toEqual({ value: 1, pro: 0, passes: 1 });
   });
   it("garde le résultat 5 minutes", async () => {
     await cockpitStats(7, NOW);
