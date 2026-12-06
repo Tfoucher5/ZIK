@@ -90,7 +90,7 @@ describe("annonce du vrai total", () => {
     await regie.handlers.salon_restart();
     await fin();
     clearInterval(s.game.interval);
-    clearTimeout(s.game.breakTimer);
+    clearTimeout(s.game?._alarms?.break);
     expect(totaux().length).toBeGreaterThan(0);
     expect(totaux().every((n) => n === 3)).toBe(true);
   });

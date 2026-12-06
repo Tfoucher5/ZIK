@@ -79,7 +79,7 @@ beforeEach(async () => {
 afterEach(() => {
   const g = salonRooms[CODE]?.game;
   clearInterval(g?.interval);
-  clearTimeout(g?.breakTimer);
+  clearTimeout(g?._alarms?.break);
   clearTimeout(salonRooms[CODE]?._cleanupTimer);
   delete salonRooms[CODE];
   erreurs.mockRestore();

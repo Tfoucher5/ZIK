@@ -79,9 +79,9 @@ beforeEach(() => {
 afterEach(() => {
   const g = salonRooms[CODE]?.game;
   clearInterval(g?.interval);
-  clearTimeout(g?.musicReadyTimer);
-  clearTimeout(g?.breakTimer);
-  clearTimeout(g?.outageTimer);
+  clearTimeout(g?._alarms?.musicReady);
+  clearTimeout(g?._alarms?.break);
+  clearTimeout(g?._alarms?.outage);
   clearTimeout(salonRooms[CODE]?._cleanupTimer);
   vi.useRealTimers();
   setIO(null);

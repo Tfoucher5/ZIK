@@ -46,8 +46,8 @@ const { CODE, CLE, makeIo, makeSocket, salonDeTest } =
 afterEach(() => {
   const g = salonRooms[CODE]?.game;
   clearInterval(g?.interval);
-  clearTimeout(g?.breakTimer);
-  clearTimeout(g?.musicReadyTimer);
+  clearTimeout(g?._alarms?.break);
+  clearTimeout(g?._alarms?.musicReady);
   clearTimeout(salonRooms[CODE]?._cleanupTimer);
   delete salonRooms[CODE];
 });

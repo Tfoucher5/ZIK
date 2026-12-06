@@ -14,6 +14,7 @@ import { armNext, scheduleCleanup } from "./timers.js";
 import { track } from "../../services/analytics/track.js";
 import { syncShared } from "../../services/rooms/sharedPlaylists.js";
 import { now, random } from "./clock.js";
+import { armed } from "./alarms.js";
 import { newGame } from "./shape.js";
 
 const TROP_COURTES =
@@ -259,7 +260,7 @@ export function applySettings(code, patch, io, allow) {
   if (
     game.phase === "summary" &&
     !s.manualNext &&
-    !game.breakTimer &&
+    !armed(game, "break") &&
     !game.paused
   )
     armNext(code, io, s.showAnswerDuration);

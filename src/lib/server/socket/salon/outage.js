@@ -1,6 +1,7 @@
 // @ts-check
 import { alertAdminsSafe } from "../../services/admin/alerts.js";
 import { note } from "./journal.js";
+import { arm, disarm } from "./alarms.js";
 
 // Panne vidéo (YouTube bloque le serveur, réseau coupé…) : après plusieurs
 // échecs d'affilée, ce ne sont plus des titres injouables. Le 30/10, chaque
@@ -32,19 +33,16 @@ export function holdForVideos(salon, io, retry) {
   }
   game.videoOutage = true;
   io.to(`salon:${salon.code}`).emit("salon_video_outage", { retryIn });
-  clearTimeout(game.outageTimer);
   const gen = game.gen;
-  game.outageTimer = setTimeout(() => {
-    game.outageTimer = null;
+  arm(game, "outage", retryIn * 1000, () => {
     if (game.gen === gen && game.videoOutage) retry();
-  }, retryIn * 1000);
+  });
 }
 
 // Une musique joue de nouveau, la partie se termine ou repart de zéro
 export function clearOutage(salon, io) {
   const game = salon.game;
-  clearTimeout(game.outageTimer);
-  game.outageTimer = null;
+  disarm(game, "outage");
   if (!game.videoOutage) return;
   game.videoOutage = false;
   note(salon, "La musique joue de nouveau");

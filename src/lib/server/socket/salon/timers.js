@@ -8,6 +8,7 @@ import { recordSalonGameEnd } from "./persist.js";
 import { track } from "../../services/analytics/track.js";
 import { closeJournal, record } from "./journal.js";
 import { now as nowMs } from "./clock.js";
+import { arm, armed, disarm, disarmAll } from "./alarms.js";
 
 const SALON_CLEANUP_DELAY = 30 * 60 * 1000; // 30 min
 
@@ -26,8 +27,7 @@ export function scheduleCleanup(code) {
     const s = salonRooms[code];
     if (s) {
       clearInterval(s.game.interval);
-      clearTimeout(s.game.breakTimer);
-      clearTimeout(s.game.musicReadyTimer);
+      disarmAll(s.game);
     }
     delete salonRooms[code];
     closeJournal(s);
@@ -50,9 +50,7 @@ export function cleanupNow(
   clearTimeout(salon._hostDcTimer);
   clearTimeout(salon._ctrlLeaveTimer);
   clearInterval(salon.game.interval);
-  clearTimeout(salon.game.breakTimer);
-  clearTimeout(salon.game.musicReadyTimer);
-  clearTimeout(salon.game.outageTimer);
+  disarmAll(salon.game);
   // ended : l'hôte a fermé la soirée lui-même, le téléphone montre l'écran
   // de fin ; une TV tombée garde le simple message
   io?.to([`salon:${code}`, `salon:wait:${code}`]).emit("salon_closed", {
@@ -82,10 +80,9 @@ export function startTimer(code, io) {
       ? Math.max(10, Math.round(salon.settings.roundDuration / 2))
       : salon.settings.roundDuration;
 
-  clearTimeout(game.musicReadyTimer);
+  disarm(game, "musicReady");
   game.skipStreak = 0;
   clearOutage(salon, io);
-  game.musicReadyTimer = null;
   game.startTime = nowMs();
   game.endsAt = game.startTime + duration * 1000;
   game.timerValue = duration;
@@ -130,10 +127,8 @@ export function pauseGame(code, io) {
     game.remainingMs = Math.max(0, game.endsAt - game.pausedAt);
   clearInterval(game.interval);
   game.interval = null;
-  clearTimeout(game.musicReadyTimer);
-  game.musicReadyTimer = null;
-  clearTimeout(game.breakTimer);
-  game.breakTimer = null;
+  disarm(game, "musicReady");
+  disarm(game, "break");
   game._starting = false;
   holdRound(game);
   record(salonRooms[code], "pause", { phase: game.phase });
@@ -154,9 +149,8 @@ function holdRound(game) {
       game.sessionPlaylist.push(game.currentTrack);
     }
     game.currentRound--;
-  } else if (!game.outageTimer) return;
-  clearTimeout(game.outageTimer);
-  game.outageTimer = null;
+  } else if (!armed(game, "outage")) return;
+  disarm(game, "outage");
   game.held = true;
 }
 
@@ -189,8 +183,7 @@ export function resumeGame(code, io) {
       });
       runTimer(code, io);
     } else {
-      clearTimeout(game.musicReadyTimer);
-      game.musicReadyTimer = setTimeout(() => startTimer(code, io), 12000);
+      arm(game, "musicReady", 12000, () => startTimer(code, io));
     }
   } else if (game.phase === "summary" && !salon.settings.manualNext)
     armNext(code, io, 3);
@@ -198,15 +191,14 @@ export function resumeGame(code, io) {
 
 export function revealRound(code, reason, io) {
   clearPause(code, io);
-  clearTimeout(salonRooms[code].game.musicReadyTimer);
+  disarm(salonRooms[code].game, "musicReady");
   endRound(code, reason, io);
 }
 
 export function nextRound(code, io) {
   const game = salonRooms[code].game;
   clearPause(code, io);
-  clearTimeout(game.breakTimer);
-  game.breakTimer = null;
+  disarm(game, "break");
   game._starting = false;
   startNextRound(code, io);
 }
@@ -215,16 +207,14 @@ export function nextRound(code, io) {
 // part à tous les écrans, qui affichent le décompte
 export function armNext(code, io, s, kind = "next") {
   const { game, settings } = salonRooms[code];
-  clearTimeout(game.breakTimer);
-  game.breakTimer = null;
+  disarm(game, "break");
   game._starting = false;
   if (!s) return startNextRound(code, io);
   game._starting = kind === "start";
-  game.breakTimer = setTimeout(() => {
-    game.breakTimer = null;
+  arm(game, "break", s * 1000, () => {
     game._starting = false;
     startNextRound(code, io);
-  }, s * 1000);
+  });
   const now = nowMs();
   // Gardé pour un écran qui rejoint pendant le décompte (join.js)
   game._break = {
@@ -240,7 +230,7 @@ export function armNext(code, io, s, kind = "next") {
 // Décompte en cours pour un écran qui (re)joint : rien s'il est annulé ou passé
 export function sendBreak(socket, game) {
   const now = nowMs();
-  if (game.breakTimer && game._break?.endsAt > now)
+  if (armed(game, "break") && game._break?.endsAt > now)
     socket.emit("salon_countdown", { ...game._break, now });
 }
 

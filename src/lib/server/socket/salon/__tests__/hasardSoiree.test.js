@@ -73,7 +73,7 @@ async function mancheQcm() {
   await startNextRound(CODE, io);
   const g = salonRooms[CODE].game;
   clearInterval(g.interval);
-  clearTimeout(g.musicReadyTimer);
+  clearTimeout(g?._alarms?.musicReady);
   return g.choices;
 }
 

@@ -31,6 +31,7 @@ import { emitGameOver, emitRoundEnd } from "./phoneView.js";
 import { note, record, recordGameOver, recordRoundEnd } from "./journal.js";
 import { armNext, clearPause, scheduleCleanup, startTimer } from "./timers.js";
 import { random } from "./clock.js";
+import { arm, disarm } from "./alarms.js";
 
 export function checkEveryoneDone(code, io) {
   const salon = salonRooms[code];
@@ -53,11 +54,9 @@ export function finishGame(code, io) {
   const game = salon.game;
   clearInterval(game.interval);
   game.interval = null;
-  clearTimeout(game.breakTimer);
-  game.breakTimer = null;
+  disarm(game, "break");
   game._starting = false;
-  clearTimeout(game.musicReadyTimer);
-  game.musicReadyTimer = null;
+  disarm(game, "musicReady");
   if (game.paused) clearPause(code, io);
   game.phase = "gameover";
   game.gen = (game.gen ?? 0) + 1;
@@ -251,9 +250,11 @@ export async function startNextRound(code, io) {
 
     // L'hôte signale le début de la musique ; filet si son lecteur ne répond
     // pas. Large : sur une connexion lente, la vidéo met du temps à démarrer.
-    game.musicReadyTimer = setTimeout(
-      () => startTimer(code, io),
+    arm(
+      game,
+      "musicReady",
       game.special ? SPECIAL_INTRO_MS + 12000 : 12000,
+      () => startTimer(code, io),
     );
 
     prefetchNextVideo(code, io);
@@ -280,7 +281,7 @@ export async function startNextRound(code, io) {
 export function skipTrack(code, io) {
   const salon = salonRooms[code];
   const game = salon.game;
-  clearTimeout(game.musicReadyTimer);
+  disarm(game, "musicReady");
   // Chrono déjà lancé par le filet : il couperait la manche suivante
   clearInterval(game.interval);
   game.interval = null;

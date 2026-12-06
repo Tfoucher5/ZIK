@@ -71,7 +71,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   clearInterval(salonRooms[CODE]?.game.interval);
-  clearTimeout(salonRooms[CODE]?.game.musicReadyTimer);
+  clearTimeout(salonRooms[CODE]?.game?._alarms?.musicReady);
   clearTimeout(salonRooms[CODE]?._cleanupTimer);
   vi.useRealTimers();
   delete salonRooms[CODE];

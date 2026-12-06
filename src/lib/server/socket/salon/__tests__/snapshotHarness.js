@@ -70,9 +70,8 @@ export function salonEnManche() {
       currentTrack: full[1],
       currentVideo: { id: "v1", start: 0, audio: false },
       interval: setInterval(() => {}, 1e6),
-      breakTimer: null,
-      musicReadyTimer: setTimeout(() => {}, 1e6),
-      outageTimer: null,
+      timers: [{ type: "musicReady", dueAt: 1_020_000 }],
+      _alarms: { musicReady: setTimeout(() => {}, 1e6) },
       videos: new Map([[full[1], { id: "v1" }]]),
       timerActive: true,
       timerValue: 12,
@@ -111,6 +110,6 @@ export function nettoie(salon) {
   clearTimeout(salon._hostDcTimer);
   clearTimeout(salon._cleanupTimer);
   clearInterval(salon.game.interval);
-  clearTimeout(salon.game.musicReadyTimer);
+  clearTimeout(salon.game?._alarms?.musicReady);
   for (const p of Object.values(salon.players)) clearTimeout(p._dcTimer);
 }

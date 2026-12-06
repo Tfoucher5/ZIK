@@ -30,6 +30,7 @@ import {
   startTimer,
 } from "./timers.js";
 import { int, key, num, object, optional, safe, str } from "../safe.js";
+import { disarm } from "./alarms.js";
 
 const ADJUST_SCORE = {
   username: key(20),
@@ -257,9 +258,8 @@ export function registerControl(socket, io) {
     salon.game.gen = (salon.game.gen ?? 0) + 1;
 
     clearInterval(salon.game.interval);
-    clearTimeout(salon.game.breakTimer);
     salon.game.interval = null;
-    salon.game.breakTimer = null;
+    disarm(salon.game, "break");
 
     closeCutGame(salon, io);
     resetStats(salon);

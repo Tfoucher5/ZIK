@@ -72,7 +72,7 @@ describe("les manches suivent les titres", () => {
     expect(settingsView(s)).toMatchObject({ maxRounds: 5, rounds: 3 });
     for (let i = 0; i < 3; i++) {
       await startNextRound(CODE, io);
-      clearTimeout(s.game.musicReadyTimer);
+      clearTimeout(s.game?._alarms?.musicReady);
     }
     expect(new Set(debuts())).toEqual(new Set([3]));
     expect(roundsTotal(s)).toBe(3);
@@ -96,11 +96,11 @@ describe("les manches suivent les titres", () => {
     const c = t("c");
     const s = salon([a, b, c], [c, b, a], 5);
     await startNextRound(CODE, io);
-    clearTimeout(s.game.musicReadyTimer);
+    clearTimeout(s.game?._alarms?.musicReady);
     expect(roundsTotal(s)).toBe(3);
     skipTrack(CODE, io);
     await vi.waitFor(() => expect(s.game.currentTrack).toBe(b));
-    clearTimeout(s.game.musicReadyTimer);
+    clearTimeout(s.game?._alarms?.musicReady);
     expect(roundsTotal(s)).toBe(2);
     await vi.waitFor(() => expect(debuts().at(-1)).toBe(2));
     expect(new Set(debuts())).toEqual(new Set([3, 2]));
@@ -121,12 +121,12 @@ describe("les manches suivent les titres", () => {
     const spare = t("spare");
     const s = salon([a, b, spare], [b, a], 2);
     await startNextRound(CODE, io);
-    clearTimeout(s.game.musicReadyTimer);
+    clearTimeout(s.game?._alarms?.musicReady);
     skipTrack(CODE, io);
     // La réserve passe sous la pile : le titre suivant reste le prochain
     await vi.waitFor(() => expect(s.game.currentTrack).toBe(b));
     expect(s.game.sessionPlaylist).toEqual([spare]);
-    clearTimeout(s.game.musicReadyTimer);
+    clearTimeout(s.game?._alarms?.musicReady);
     expect(roundsTotal(s)).toBe(2);
     expect(envois.some((e) => e.ev === "salon_short")).toBe(false);
   });
@@ -147,7 +147,7 @@ describe("les manches suivent les titres", () => {
     expect(roundsTotal(s)).toBe(2);
     for (let i = 0; i < 3; i++) {
       await startNextRound(CODE, io);
-      clearTimeout(s.game.musicReadyTimer);
+      clearTimeout(s.game?._alarms?.musicReady);
     }
     await vi.waitFor(() => expect(s.game.phase).toBe("gameover"));
     expect(new Set(debuts())).toEqual(new Set([2]));

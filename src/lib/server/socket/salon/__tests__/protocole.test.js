@@ -38,7 +38,7 @@ beforeEach(() => {
   registerSalon(h.io);
 });
 afterEach(() => {
-  clearTimeout(game().breakTimer);
+  clearTimeout(game()._alarms?.break);
   clearTimeout(salonRooms[CODE]._cleanupTimer);
   delete salonRooms[CODE];
   vi.useRealTimers();

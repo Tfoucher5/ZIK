@@ -111,7 +111,7 @@ describe("titre sans vidéo en salon", () => {
     expect(salonRooms[CODE]._journal[0].text).toBe(
       "Titre injouable passé : A - KO",
     );
-    clearTimeout(game.musicReadyTimer);
+    clearTimeout(game?._alarms?.musicReady);
   });
 
   it("une vidéo illisible à l'écran est remplacée dans la même manche", async () => {
@@ -131,7 +131,7 @@ describe("titre sans vidéo en salon", () => {
     expect(game.sessionPlaylist).toEqual([spare]);
     // La régie le verra barré dans les titres joués
     expect(game.replaced).toBe("A - a");
-    clearTimeout(game.musicReadyTimer);
+    clearTimeout(game?._alarms?.musicReady);
   });
 });
 
