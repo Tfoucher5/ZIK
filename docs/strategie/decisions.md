@@ -2,6 +2,14 @@
 
 Décisions du board (`/board`) et de Théo, la plus récente en haut. Chaque entrée garde son critère d'arrêt pour qu'on sache quand revenir dessus.
 
+## 07/12/2026 — /admin/coeur à côté de /admin/salons
+
+**Décision de Théo** (QG) : le cœur reste la vue détaillée d'un salon ; /admin/salons garde la liste, les hôtes et le dépannage (pause, passer, chat). Déjà fait ainsi dans le lot 2b, rien à changer. Critère pour y revenir : l'admin en 9 espaces (lot 5), où la fusion sera plus simple.
+
+## 07/12/2026 — Fonction Supabase `send-contact` gardée telle quelle
+
+**Décision de Théo** (QG) : ne rien changer. La fonction reste déployée sans appelant, appelable avec la clé publique, et envoie un mail à Théo à chaque appel. Critère pour y revenir : des mails non sollicités qui arrivent par elle.
+
 ## 07/12/2026 — #682 fusionnée sans essai préalable sur le staging
 
 Théo : « bah merge ». La migration de ménage du pouls (suppression d'`ops.admin_weekly_kpis` et des colonnes `north_*`) part dans develop sans essai à la main sur le staging : la CI l'applique, Claude relit les conseillers juste après. Critère pour y revenir : une migration appliquée par la CI qui échoue sur le staging.
