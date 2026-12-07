@@ -15,15 +15,6 @@ Les questions qui attendent Théo, affichées dans le QG (`/qg`, bouton « À tr
 
 Une décision tranchée est retirée d'ici et notée dans `decisions.md`. La plus urgente en haut.
 
-## PR #682 : fusionner sans essai du SQL sur le staging ?
-
-- **Chantier** : Admin « régie » (ménage de l'étoile polaire)
-- **Depuis** : 07/12
-- **Question** : la routine n'a pas pu essayer la migration sur le staging avant la fusion (le MCP Supabase demande une confirmation pour un `drop function`, personne pour répondre). CI verte, relecture « fusionnable ». On fusionne et la CI l'applique au staging ?
-- **Options** : (a) fusionner : la CI applique la migration sur le staging, Claude relit les conseillers juste après (si elle échouait, le déploiement `[DEV]` attend le correctif) ; (b) tu confirmes l'essai sur le staging dans une session où tu es là, puis fusion
-- **Recommandation** : (a), deux `drop function` et une fonction recopiée sans deux colonnes, comparée ligne à ligne par la relecture
-- **Lien** : https://github.com/Tfoucher5/ZIK/pull/682
-
 ## /admin/coeur : à côté de /admin/salons ou à sa place ?
 
 - **Chantier** : Vague 2, lot 2b (question 2 de la fiche moteur)

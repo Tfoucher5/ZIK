@@ -2,6 +2,10 @@
 
 Décisions du board (`/board`) et de Théo, la plus récente en haut. Chaque entrée garde son critère d'arrêt pour qu'on sache quand revenir dessus.
 
+## 07/12/2026 — #682 fusionnée sans essai préalable sur le staging
+
+Théo : « bah merge ». La migration de ménage du pouls (suppression d'`ops.admin_weekly_kpis` et des colonnes `north_*`) part dans develop sans essai à la main sur le staging : la CI l'applique, Claude relit les conseillers juste après. Critère pour y revenir : une migration appliquée par la CI qui échoue sur le staging.
+
 ## 06/12/2026 — Les comptes admin ne comptent pas dans les chiffres
 
 Théo : « faut pas que je compte dans les abonnements ni dans les scores ». Les comptes `super_admin` sont retirés des 3 chiffres de la vision (soirées qu'ils animent, abonnements Pro). Sur 30 jours, ça retire 7 soirées réussies et 1 abonnement : les cibles restent les mêmes.
