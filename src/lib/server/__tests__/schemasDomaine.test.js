@@ -120,7 +120,6 @@ const RPC_SCHEMA = {
   admin_traffic_daily: "ops",
   admin_traffic_landings: "ops",
   admin_traffic_sources: "ops",
-  admin_weekly_kpis: "ops",
   admin_zikle_per_day: "ops",
   db_stats: "ops",
   health_history: "ops",

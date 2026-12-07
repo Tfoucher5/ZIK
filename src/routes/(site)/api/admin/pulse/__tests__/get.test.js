@@ -1,0 +1,80 @@
+import { describe, it, expect, vi } from "vitest";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+const PULSE = {
+  activation_cohort: 40,
+  activation_played: 30,
+  return_cohort: 20,
+  return_back: 5,
+  salon_guests: 100,
+  salon_invite_hosts: 4,
+  visits: 200,
+  visits_social: 30,
+};
+
+vi.mock("#lib/server/middleware/auth.js", () => ({
+  requireAdminToken: async () => ({ id: "admin" }),
+}));
+vi.mock("#lib/server/config.js", () => ({
+  getAdminClient: () => ({
+    schema: () => ({
+      rpc: async (name) => ({
+        data: name === "admin_pulse" ? [PULSE] : [],
+        error: null,
+      }),
+      from: () => {
+        const q = {
+          select: () => q,
+          eq: () => q,
+          maybeSingle: async () => ({ data: null, error: null }),
+          then: (ok) => ok({ data: [], error: null }),
+        };
+        return q;
+      },
+    }),
+  }),
+}));
+
+const { GET } = await import("../+server.js");
+
+function lastPulseColumns() {
+  const dir = "supabase/migrations";
+  const file = readdirSync(dir)
+    .filter((f) => f.endsWith(".sql"))
+    .sort()
+    .reverse()
+    .find((f) =>
+      /create (or replace )?function ops\.admin_pulse/.test(
+        readFileSync(join(dir, f), "utf8"),
+      ),
+    );
+  const sql = readFileSync(join(dir, file), "utf8");
+  const cols = sql.match(
+    /function ops\.admin_pulse[^]*?returns table\(([^)]*)\)/,
+  )[1];
+  return cols.split(",").map((c) => c.trim().split(" ")[0]);
+}
+
+describe("GET /api/admin/pulse", () => {
+  it("lit seulement des colonnes que la dernière ops.admin_pulse rend", () => {
+    const src = readFileSync(
+      "src/routes/(site)/api/admin/pulse/+server.js",
+      "utf8",
+    );
+    const read = [...src.matchAll(/\bp\.(\w+)/g)].map((m) => m[1]);
+    expect(read.length).toBeGreaterThan(0);
+    expect(lastPulseColumns()).toEqual(expect.arrayContaining(read));
+    expect(lastPulseColumns()).toEqual(Object.keys(PULSE));
+  });
+
+  it("calcule les objectifs depuis le pouls, sans étoile polaire", async () => {
+    const r = await GET({
+      url: new URL("http://x/api/admin/pulse?token=t&days=7"),
+    });
+    const d = await r.json();
+    expect(d.goals.activation).toMatchObject({ n: 30, of: 40, target: 60 });
+    expect(d.goals.social).toMatchObject({ n: 30, of: 200 });
+    expect(JSON.stringify(d)).not.toMatch(/north/);
+  });
+});
