@@ -15,7 +15,7 @@ Un chantier fini passe en `fait`, puis est retiré à la release suivante.
 
 - **Statut** : en cours
 - **Équipe** : Technique
-- **Prochaine étape** : lot 1 base visuelle et Cockpit fusionné (#673), lot 2 En direct (#674), lot 3 Réparer › Choisir le son fusionné (#675), vérifié sur le staging ; Réparer › Signalements fusionné (#676) ; cibles des 3 chiffres (#679) et page Chiffres sans comptes admin (#680) fusionnées, parties en v3.39.0 ; 07/12 : ménage de l'étoile polaire (`ops.admin_weekly_kpis` et colonnes `north_*` du pouls supprimées), PR `chore/pouls-sans-etoile-polaire` ; reste : comptes admin encore comptés dans le pouls et le parcours anonyme
+- **Prochaine étape** : lot 1 base visuelle et Cockpit fusionné (#673), lot 2 En direct (#674), lot 3 Réparer › Choisir le son fusionné (#675), vérifié sur le staging ; Réparer › Signalements fusionné (#676) ; cibles des 3 chiffres (#679) et page Chiffres sans comptes admin (#680) fusionnées dans develop, partiront avec la prochaine release ; 07/12 : ménage de l'étoile polaire (`ops.admin_weekly_kpis` et colonnes `north_*` du pouls supprimées), PR `chore/pouls-sans-etoile-polaire` ; reste : comptes admin encore comptés dans le pouls et le parcours anonyme
 
 ## Vague 2 (maquettes validées par Théo le 05/12)
 
