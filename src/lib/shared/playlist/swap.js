@@ -1,3 +1,4 @@
+// @ts-check
 // Manches restantes après un changement de playlist en pleine partie, comme le
 // serveur les tire : le choix de l'organisateur moins la manche en cours, sans
 // dépasser les titres de la nouvelle sélection (doublons entre playlists

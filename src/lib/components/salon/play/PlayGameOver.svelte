@@ -1,11 +1,11 @@
 <script>
   import { teamColor } from '#lib/data/salonOptions.js';
-  import { podium } from './salonPlayer.svelte.js';
-  import { endView, nb } from './endView.js';
+  import { endView, nb, podium } from './endView.js';
   import { storyData } from './podiumStory.js';
   import StoryShare from './StoryShare.svelte';
   import TeamBand from './TeamBand.svelte';
   import PlayTop from './PlayTop.svelte';
+  import InviteCard from './InviteCard.svelte';
 
   /** Téléphone en fin de partie : sa place en aplat, les classements, « Une autre ! ». */
   let { p } = $props();
@@ -75,8 +75,9 @@
 
   {#if story}<StoryShare data={story} />{/if}
 
+  {#if p.invite}<InviteCard code={p.code} />{/if}
+
   <p class="fuite">
-    <a class="lien" href="/salon?ref=invite">Organiser ma propre soirée</a>
     <button class="lien" onclick={p.leave}>Rejoindre une autre soirée</button>
   </p>
 </div>

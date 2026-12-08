@@ -3,7 +3,6 @@
   import { page } from '$app/state';
   import JsonLd from '#lib/components/ui/JsonLd.svelte';
   import PlaylistPicker from '#lib/components/salon/playlists/PlaylistPicker.svelte';
-  import { rememberSignupRef } from '#lib/client/signupRef.js';
   import ProUpsell from '#lib/components/salon/setup/ProUpsell.svelte';
   import SetupHero from '#lib/components/salon/setup/SetupHero.svelte';
   import ResumeSalon from '#lib/components/salon/setup/ResumeSalon.svelte';
@@ -28,8 +27,7 @@
   });
 
   function login(view = 'register') {
-    rememberSignupRef('salon-setup');
-    zik.openAuthModal(view);
+    zik.openAuthModal(view, { ref: 'salon-setup' });
   }
 </script>
 
@@ -56,7 +54,7 @@
 <main class="cr-page">
   <div class="cr">
     <section class="cr-tete">
-      <SetupHero />
+      <SetupHero fromParty={s.fromParty} shared={s.sharedIds.some((id) => s.selectedIds.includes(id))} />
       <SetupPro user={zik.user} pro={s.pro} proRow={s.proRow} portalBusy={s.portalBusy} onPortal={() => s.openPortal()} onLogin={() => login('login')} />
     </section>
 

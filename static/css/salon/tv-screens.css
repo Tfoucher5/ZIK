@@ -13,10 +13,11 @@
   border-top: 3px solid var(--accent);
   animation: sh-up 0.4s ease;
 }
-.sh-reveal img {
+.sh-reveal-cover {
+  flex: none;
   width: 88px;
   height: 88px;
-  object-fit: cover;
+  overflow: hidden;
   border-radius: 2px;
 }
 .sh-reveal-txt {
@@ -36,12 +37,19 @@
   color: var(--mid);
 }
 .sh-reveal-first {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 22%;
+  margin-left: 24px;
   text-align: right;
   font-size: 0.95rem;
   color: var(--mid);
 }
 .sh-reveal-first b {
   display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   font-family: var(--s-cond);
   font-size: 1.6rem;
   color: var(--text);

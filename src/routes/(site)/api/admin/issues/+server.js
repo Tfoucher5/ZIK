@@ -4,6 +4,7 @@ import {
   logAdminAction,
 } from "#lib/server/middleware/auth.js";
 import { getAdminClient } from "#lib/server/config.js";
+import { openIssueCounts } from "#lib/server/services/admin/issues.js";
 
 const SELECT =
   "id, kind, source, note, context, count, status, created_at, updated_at, resolved_at, track:track_id(id, artist, title, cover_url, youtube_id, youtube_start, preview_url)";
@@ -34,7 +35,16 @@ export async function GET({ url }) {
       { status: 503 },
     );
   }
-  return json({ issues: data });
+  return json({
+    issues: data,
+    counts:
+      open && !kind
+        ? await openIssueCounts().catch((e) => {
+            console.error("[admin/issues] comptage", e);
+            return null;
+          })
+        : null,
+  });
 }
 
 const STATUS = { fix: "fixed", ignore: "ignored", reopen: "open" };

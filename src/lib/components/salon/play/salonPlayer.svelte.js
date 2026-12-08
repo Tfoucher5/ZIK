@@ -1,14 +1,10 @@
 import { watchConnection } from "../connection.js";
+import { envoyer, memeManche } from "../commande.js";
 import { io } from "socket.io-client";
 import { listenPlayer } from "./playerEvents.js";
+import { joinInputError } from "./playerJoin.js";
 import { forgetResume, leaveResume, readResume } from "./resume.js";
-
-// Les trois premiers, plus soi-même si on n'y est pas
-export function podium(ranking) {
-  if (!ranking) return [];
-  const { top, me } = ranking;
-  return me && me.rank > 3 ? [...top, me] : top;
-}
+import { podium } from "./endView.js";
 
 // État du téléphone d'un joueur du mode Salon et connexion à la partie.
 export class SalonPlayer {
@@ -34,6 +30,8 @@ export class SalonPlayer {
   username = $state("");
   code = $state("");
   title = $state(null); // nom de la soirée, dessiné sur la story
+  invite = $state(false); // carte « Organiser ma soirée » (jamais en soirée Pro)
+  ended = $state(false); // l'hôte a fermé la soirée : écran de fin, l'invitation devant
   answerMode = $state("free");
   phase = $state("lobby");
   round = $state(0);
@@ -93,6 +91,7 @@ export class SalonPlayer {
   replaying = $state(false);
 
   socket = null;
+  protocole = 0; // annoncé à l'arrivée : renvoi des réponses à partir de 2
   revealTimer = null; // délai avant de passer au résumé
   #feedbackTimer = null;
   errorTimer = null;
@@ -125,7 +124,14 @@ export class SalonPlayer {
 
   submitGuess = () => {
     if (this.allFound || !this.guess.trim()) return;
-    this.socket.emit("salon_submit_guess", { guess: this.guess.trim() });
+    const guess = this.guess.trim();
+    const tient = memeManche(this, () => !this.allFound);
+    envoyer(
+      this.socket,
+      "salon_submit_guess",
+      { guess },
+      { tient, protocole: this.protocole },
+    );
     this.guess = "";
   };
 
@@ -204,9 +210,9 @@ export class SalonPlayer {
   };
 
   leave = () => {
-    // Sinon l'ancienne connexion se reconnecte à l'ancien salon après une
-    // coupure et y ramène le téléphone
+    // Sinon l'ancienne connexion ramène le téléphone à l'ancien salon
     this.socket?.disconnect();
+    this.stopWatch?.();
     this.socket = null;
     this.resume = null;
     try {
@@ -224,14 +230,8 @@ export class SalonPlayer {
 
     const c = this.codeInput.trim().toUpperCase();
     const u = this.usernameInput.trim();
-    if (!c || c.length < 6) {
-      this.joinError = "Le code fait 6 caractères : il est affiché sur la TV.";
-      this.joining = false;
-      return;
-    }
-    if (!u) {
-      this.joinError =
-        "Choisis un pseudo pour que les autres te reconnaissent.";
+    this.joinError = joinInputError(c, u);
+    if (this.joinError) {
       this.joining = false;
       return;
     }
@@ -283,6 +283,7 @@ export class SalonPlayer {
 
   changeName = () => {
     this.socket?.disconnect();
+    this.stopWatch?.();
     this.nameTaken = null;
     this.reclaimPending = false;
     this.usernameInput = "";

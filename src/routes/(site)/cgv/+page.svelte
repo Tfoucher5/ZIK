@@ -20,7 +20,7 @@
 <main class="legal-page">
   <button onclick={() => history.back()} class="legal-back">&larr; Retour</button>
   <h1>Conditions Générales de Vente</h1>
-  <p class="legal-date">Dernière mise à jour : novembre 2026</p>
+  <p class="legal-date">Dernière mise à jour : décembre 2026</p>
 
   <section>
     <h2>1. Objet</h2>
@@ -93,7 +93,9 @@
 
   <section>
     <h2>10. Musique et diffusion publique</h2>
-    <p>ZIK diffuse de courts extraits musicaux via des services tiers (YouTube, Deezer). ZIK Pro ne comprend <strong>aucune licence de diffusion publique de musique</strong>. Un établissement qui diffuse de la musique au public (bar, restaurant, camping, événement) reste seul responsable des autorisations et redevances nécessaires, notamment auprès de la <strong>SACEM</strong>, comme pour toute musique diffusée dans ses locaux.</p>
+    <p>ZIK fait entendre de courts extraits musicaux par des services tiers (YouTube, Deezer, Apple). ZIK Pro est un outil d'animation : il ne comprend <strong>aucune autorisation ni licence de diffusion d'œuvres musicales ou de vidéomusiques au public</strong>.</p>
+    <p>Le client qui utilise ZIK Pro hors du cercle de famille (bar, restaurant, camping, entreprise, association, salle louée, événement ouvert ou payant) est l'organisateur de la diffusion. Il lui revient, avant l'événement, d'obtenir les autorisations et de payer les droits dus, notamment à la <strong>SACEM</strong> (droit d'auteur) et à la <strong>SPRE</strong> (rémunération équitable, collectée par la SACEM), et le cas échéant aux producteurs de vidéomusiques. ZIK conseille de déclarer chaque soirée à la SACEM en précisant qu'il s'agit d'un blind test.</p>
+    <p>Le client professionnel garantit ZIK contre toute réclamation liée au défaut de ces autorisations. ZIK ne garantit pas la disponibilité des extraits, qui dépend des services tiers.</p>
   </section>
 
   <section>

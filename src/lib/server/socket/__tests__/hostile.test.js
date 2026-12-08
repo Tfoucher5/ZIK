@@ -32,6 +32,7 @@ vi.mock("../safe.js", async (importOriginal) => {
   };
 });
 
+const { LEGIT } = await import("./legit.js");
 const { safe, validate, str, key, int, optional } = await import("../safe.js");
 const { dbRooms, salonRooms } = await import("../../state.js");
 const { register } = await import("../game/index.js");
@@ -162,102 +163,11 @@ describe("entrées hostiles sur tous les handlers", () => {
       expect(validate(schemas.salon_join_player, { ...base, wait })).toBeNull();
   });
 
-  // Formes exactes envoyées par la TV, la régie, les téléphones et le jeu en ligne
-  const LEGIT = {
-    join_room: [
-      {
-        roomId: "ABC123",
-        username: "Julie",
-        userId: null,
-        isGuest: true,
-        token: null,
-      },
-      {
-        roomId: "ABC123",
-        username: "Tesko",
-        userId: "57e02ae0-fbe8-4b3a-9834-ed72e17a0607",
-        isGuest: false,
-        token: "jwt",
-        takeover: true,
-      },
-      {
-        roomId: "ABC123",
-        username: "Julie",
-        userId: null,
-        isGuest: true,
-        token: null,
-        prevSid: "Nf2kQ8aB1xYz0AAAB",
-      },
-    ],
-    request_new_game: [undefined],
-    disconnect: ["transport close"],
-    submit_guess: ["daft punk"],
-    submit_choice: [{ choiceIndex: 3 }],
-    send_chat: ["salut"],
-    player_ready: [undefined],
-    "presence:hello": ["jwt"],
-    salon_join_host: [
-      { code: "ABC123", key: "k" },
-      { code: "ABC123", key: null },
-    ],
-    salon_join_control: [{ code: "ABC123", key: "k" }],
-    salon_join_player: [
-      { code: "ABC123", username: "Julie", token: "t", auth: undefined },
-      { code: "ABC123", username: "Julie", token: null, auth: "jwt" },
-      { code: "ABC123", username: "Julie", token: "t", wait: true },
-    ],
-    salon_queue_leave: [undefined],
-    salon_pick_team: [{ team: 0 }],
-    salon_submit_guess: [{ guess: "daft punk" }],
-    salon_submit_choice: [{ choiceIndex: 0 }],
-    salon_buzz: [undefined],
-    salon_buzz_judge: [{ correct: true }, { correct: false }],
-    salon_close: [undefined],
-    salon_volume: [{ volume: 55 }],
-    salon_tv_volume: [{ volume: 0 }, { volume: 100 }],
-    salon_tv_sound: [{ ok: true }, { ok: false }],
-    salon_kick: [{ username: "Julie" }],
-    salon_reclaim_request: [{ code: "ABC123", username: "Julie" }],
-    salon_reclaim_answer: [
-      { username: "Julie", accept: true },
-      { username: "Julie", accept: false },
-    ],
-    salon_adjust_score: [
-      { username: "Julie", delta: -100 },
-      { username: "Julie", score: 1200 },
-    ],
-    salon_update_settings: [{ finaleSound: false }, { maxRounds: 15 }],
-    salon_rename_team: [{ team: 1, name: "Les Rouges" }],
-    salon_set_player_team: [{ username: "Julie", team: 2 }],
-    salon_video_failed: [{ videoId: "dQw4w9WgXcQ" }],
-    salon_report_video: [{ reason: "mal calée" }, { reason: "x", round: 1 }],
-    salon_intermission: [{ minutes: 0 }, { minutes: 15 }, { minutes: null }],
-    salon_support_call: [{ message: "" }, { message: "La musique coupe" }],
-    salon_support_send: [{ text: "Merci" }],
-    salon_qr_big: [{ on: true }, { on: false }],
-    salon_encore: [{ on: true }, { on: false }],
-  };
-
   it("salon_qr_big et salon_encore n'acceptent qu'un booléen", () => {
     for (const evt of ["salon_qr_big", "salon_encore"])
       for (const on of ["oui", 1, null, {}, []])
         expect(validate(schemas[evt], { on }), evt).toBeNull();
   });
-
-  for (const evt of [
-    "salon_pause",
-    "salon_resume",
-    "salon_reveal",
-    "salon_end_game",
-    "salon_start",
-    "salon_music_ready",
-    "salon_next_round",
-    "salon_restart",
-    "salon_reset_night",
-    "salon_finale",
-    "salon_evening_close",
-  ])
-    LEGIT[evt] = [undefined];
 
   it("accepte les payloads des vrais clients, pour chaque événement", () => {
     expect(Object.keys(LEGIT).sort()).toEqual(

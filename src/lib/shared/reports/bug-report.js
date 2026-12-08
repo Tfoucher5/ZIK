@@ -1,3 +1,4 @@
+// @ts-check
 import { isUuid } from "../utils.js";
 
 export const MIN_REPORT_MESSAGE = 10;

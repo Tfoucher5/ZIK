@@ -12,7 +12,15 @@ vi.mock("../snapshot.js", () => ({
 const alertAdminsSafe = vi.fn();
 vi.mock("../../../services/admin/alerts.js", () => ({ alertAdminsSafe }));
 
-const { salonRooms, setIO } = await import("../../../state.js");
+const openCall = vi.fn();
+const markCallAnswered = vi.fn();
+vi.mock("../../../services/journal/calls.js", () => ({
+  openCall,
+  markCallAnswered,
+  closeCallsOf: vi.fn(),
+}));
+
+const { salonRooms, setIO, salonJournal } = await import("../../../state.js");
 const {
   callSupport,
   sendSupportMessage,
@@ -44,7 +52,62 @@ describe("chat de support d'un salon", () => {
     for (const k of Object.keys(salonRooms)) delete salonRooms[k];
     salonRooms[CODE] = { code: CODE };
     alertAdminsSafe.mockClear();
+    openCall.mockClear();
+    markCallAnswered.mockClear();
+    salonJournal.queue.length = 0;
     fakeIo();
+  });
+
+  const types = () => salonJournal.queue.map((r) => r.type);
+
+  it("chaque appel ouvre un dossier et passe au journal du salon", () => {
+    callSupport(CODE, "Plus de son");
+    const { callId } = salonRooms[CODE].support;
+    expect(openCall).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        id: callId,
+        salon: salonRooms[CODE],
+        message: "Plus de son",
+        answeredAt: null,
+      }),
+    );
+    expect(types()).toEqual(["appel", "aide_message"]);
+    expect(salonJournal.queue[0].data).toEqual({ callId });
+    expect(salonJournal.queue[1]).toMatchObject({
+      data: { from: "host" },
+      text: "Plus de son",
+    });
+    // Toujours le même appel tant qu'il n'est pas clos
+    callSupport(CODE, "Vous êtes là ?");
+    expect(openCall).toHaveBeenCalledTimes(1);
+  });
+
+  it("l'admin qui arrive répond au dossier, une seule fois", () => {
+    callSupport(CODE, "");
+    const { callId } = salonRooms[CODE].support;
+    markAdminJoined(CODE);
+    sendSupportMessage(CODE, "admin", "Je regarde");
+    expect(markCallAnswered).toHaveBeenCalledExactlyOnceWith(callId);
+    expect(types()).toEqual(["appel", "admin_arrive", "aide_message"]);
+  });
+
+  it("appel alors que l'admin est déjà dans le chat : dossier déjà répondu", () => {
+    sendSupportMessage(CODE, "admin", "Bonsoir");
+    callSupport(CODE, "Merci !");
+    expect(openCall.mock.calls[0][0].answeredAt).toBe(
+      salonRooms[CODE].support.requestedAt,
+    );
+    expect(markCallAnswered).not.toHaveBeenCalled();
+  });
+
+  it("clos puis rappelé : un nouveau dossier", () => {
+    callSupport(CODE, "a");
+    const first = salonRooms[CODE].support.callId;
+    closeSupport(CODE);
+    callSupport(CODE, "b");
+    expect(salonRooms[CODE].support.callId).not.toBe(first);
+    expect(openCall).toHaveBeenCalledTimes(2);
+    expect(types()).toContain("aide_fermee");
   });
 
   it("ouvre une demande, prévient l'admin et la régie", () => {
@@ -150,7 +213,7 @@ describe("chat de support d'un salon", () => {
     handlers.salon_support_call({ message: "Aide" }, ack);
     expect(ack).toHaveBeenCalledWith({ ok: false, error: expect.any(String) });
 
-    socket.salonAdmin = true;
+    socket.salonAdmin = CODE;
     handlers.salon_support_call({ message: "Aide" }, ack);
     expect(ack.mock.calls[1][0]).toMatchObject({ ok: true });
     handlers.salon_support_send({ text: "Toujours là ?" }, ack);

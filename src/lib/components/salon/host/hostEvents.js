@@ -1,11 +1,15 @@
 import { playSound, SOUNDS } from "./sounds.js";
-import { SPECIAL_INTRO_MS } from "../../../data/salonOptions.js";
+import { FLASH_S, SPECIAL_INTRO_MS } from "../../../data/salonOptions.js";
 import { countdown, listenCountdowns } from "../countdown.js";
 import { forgetSalon } from "../../../client/salonClient.js";
+import { reloadIfStale } from "../relance/perime.js";
 
 // Réactions de l'écran TV aux événements du salon (état h : SalonHost).
 export function listenHost(h, socket) {
   const chrono = countdown((v) => (h.timerVal = v));
+  // Annonce de manche spéciale en cours, et extrait reçu pendant celle-ci
+  let annonce = null;
+  let extraitAnnonce = null;
   h.stopCountdowns = listenCountdowns(h, socket);
   socket.on("salon_server_restart", () => {
     h.restarting = true;
@@ -19,6 +23,8 @@ export function listenHost(h, socket) {
     if (resumeIn == null) setTimeout(() => (h.restored = null), 4000);
   });
   socket.on("salon_host_joined", (data) => {
+    reloadIfStale(data, socket, { code: h.code });
+    h.protocole = data.protocol ?? 0;
     h.restarting = false;
     h.joined = true;
     h.pro = data.pro;
@@ -76,9 +82,11 @@ export function listenHost(h, socket) {
     if (h.settings.buzzSound !== false) playSound(SOUNDS.buzz, h.volume / 100);
   });
   // Vidéo bloquée par YouTube pendant la manche : l'extrait audio prend le relais
+  // Pendant l'annonce d'une manche spéciale, il part à la fin de l'annonce
   socket.on("salon_use_audio", ({ audioUrl }) => {
     h.mediaId = audioUrl;
-    h.hostCenter?.useAudio(audioUrl);
+    if (h.specialIntro) extraitAnnonce = audioUrl;
+    else h.hostCenter?.useAudio(audioUrl);
   });
   socket.on("salon_media_check", (check) => {
     h.mediaCheck = check;
@@ -159,14 +167,20 @@ export function listenHost(h, socket) {
       foundFeatCount: 0,
       totalFeatCount: data.featCount || 0,
     }));
+    // Titre remplacé pendant l'annonce : l'annonce périmée ne charge rien
+    clearTimeout(annonce);
+    extraitAnnonce = null;
+    h.specialIntro = false;
     if (!data.special) return h.hostCenter?.loadMedia(data);
     // Manche spéciale : on prévient tout le monde avant la musique
     h.specialIntro = true;
     const round = data.round;
-    setTimeout(() => {
+    annonce = setTimeout(() => {
       h.specialIntro = false;
-      if (h.phase === "round" && h.round === round)
-        h.hostCenter?.loadMedia(data);
+      if (h.phase !== "round" || h.round !== round) return;
+      h.hostCenter?.loadMedia(
+        extraitAnnonce ? { audioUrl: extraitAnnonce } : data,
+      );
     }, SPECIAL_INTRO_MS);
   });
 
@@ -181,7 +195,7 @@ export function listenHost(h, socket) {
       if (h.phase !== "round" || h.round !== round) return;
       h.flashCut = true;
       h.hostCenter?.pauseVideo();
-    }, 5000);
+    }, FLASH_S * 1000);
   });
   socket.on("salon_timer_update", ({ max, endsAt, now }) => {
     chrono.start(endsAt, now);

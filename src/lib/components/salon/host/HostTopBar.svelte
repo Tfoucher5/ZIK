@@ -99,7 +99,7 @@
       />
     </div>
     <div class="sh-fade">
-      <HostSounds bind:open={soundsOpen} settings={h.settings} onSet={(patch) => h.socket?.emit('salon_update_settings', patch)} />
+      <HostSounds bind:open={soundsOpen} settings={h.settings} onSet={(patch) => h.send('salon_update_settings', patch)} />
     </div>
     {#if h.canChangePlaylists && h.phase !== 'starting'}
       <button class="sh-icon-btn sh-fade" title="Changer de playlist" aria-label="Changer de playlist" onclick={h.openPicker}>♫</button>

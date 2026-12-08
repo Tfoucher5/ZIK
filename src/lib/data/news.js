@@ -5,6 +5,39 @@
 
 export const NEWS = [
   {
+    date: "2026-12-06",
+    version: "3.38.0",
+    tag: "Nouveauté",
+    title: "Une révélation qui claque, même sans clip",
+    summary:
+      "ZIK Soirée : quand un titre n'a pas de clip, la TV sort le disque de la pochette et l'extrait repart du début.",
+    items: [
+      "Titre sans clip : la TV sort le disque de sa pochette, rejoue l'extrait depuis le début et dit qui a trouvé, le plus rapide et les séries.",
+      "Quand personne n'a trouvé, la TV donne le pseudo du joueur passé le plus près.",
+      "En fin de partie, chaque joueur voit sur son téléphone comment organiser sa propre soirée. Rien ne s'affiche sur la TV.",
+      "L'hôte peut accepter, dans les réglages, que les joueurs retrouvent ses playlists publiques en lançant leur propre soirée. C'est coupé par défaut.",
+      "Après une mise à jour de ZIK, la TV et la régie restées ouvertes se remettent à jour toutes seules, seulement à l'accueil et jamais en plein écran.",
+    ],
+    proItems: [
+      "Pas d'invitation sur les téléphones pendant tes soirées Pro, et le partage des playlists reste fermé.",
+      "Quand tu appelles un admin pendant une soirée, il voit tout de suite ce qui s'est passé juste avant ton appel, pour t'aider plus vite.",
+    ],
+  },
+  {
+    date: "2026-12-05",
+    version: "3.37.0",
+    tag: "Amélioration",
+    title: "Des écrans qui restent allumés toute la soirée",
+    summary:
+      "ZIK Soirée : la TV, la régie et les téléphones ne se mettent plus en veille pendant la soirée.",
+    items: [
+      "La TV, la régie et les téléphones des joueurs restent allumés tant qu'ils sont dans la soirée, même sans toucher l'écran.",
+      "Sur iPhone, revenir sur la page de la soirée après être passé ailleurs remet le joueur à sa place, avec son score.",
+      "Une pause demandée pendant la recherche de la musique tient vraiment : la manche attend la reprise.",
+      "« Revanche » lancée depuis le récap d'une partie interrompue compte bien cette partie dans le classement de la soirée.",
+    ],
+  },
+  {
     date: "2026-11-24",
     version: "3.35.0",
     tag: "Nouveauté",

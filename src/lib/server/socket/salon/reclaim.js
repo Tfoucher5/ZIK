@@ -1,3 +1,4 @@
+// @ts-check
 // Joueur revenu sans son jeton (autre navigateur, stockage effacé, navigation
 // privée) : son pseudo est gardé pour lui. Il demande sa place, l'hôte confirme
 // sur la régie que c'est bien lui, et son téléphone reçoit un nouveau jeton :
@@ -76,7 +77,6 @@ export function registerReclaim(socket, io) {
       (salon._reclaims ??= {})[username] = socket.id;
       socket.reclaimFor = { code, username };
       note(salon, `${username} demande à reprendre sa place`);
-      socket.emit("salon_reclaim_pending", { username });
       sendPending(salon, io);
     },
   );

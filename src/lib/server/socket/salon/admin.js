@@ -1,3 +1,4 @@
+// @ts-check
 import { salonRooms, getIO } from "../../state.js";
 import { displayString } from "../../services/music/trackText.js";
 import { kickPlayer } from "./players.js";
@@ -5,7 +6,9 @@ import { grantPro } from "./pro.js";
 import { nextRound, pauseGame, resumeGame, revealRound } from "./timers.js";
 import { applySettings } from "./rooms.js";
 import { supportView } from "./support.js";
-import { departed } from "./departed.js";
+import { gamePlayers } from "./departed.js";
+import { awaitsRetry } from "./alarms.js";
+import { searching } from "./phases.js";
 import { roundsTotal } from "./session.js";
 
 // Dépannage à distance depuis /admin/salons : mêmes fonctions que la régie.
@@ -44,13 +47,14 @@ export function salonLiveState(code) {
     maxRounds: s.maxRounds,
     rounds: roundsTotal(salon),
     timer: g.timerActive ? g.timerValue : null,
+    timerMax: g.timerMax ?? s.roundDuration,
     screens,
     controls,
     hostConnected: screens + controls > 0,
     phones: socketCount(io, `salon:players:${code}`),
     outage: !!g.videoOutage,
     players: Object.keys(salon.players).length,
-    roster: [...Object.values(salon.players), ...departed(salon)]
+    roster: gamePlayers(salon)
       .map((p) => ({
         username: p.username,
         score: p.score,
@@ -103,7 +107,14 @@ export function supportResume(code) {
 /** Manche en cours : on révèle la réponse. Réponse affichée : manche suivante. */
 export function supportSkip(code) {
   const { salon, io } = liveSalon(code);
+  // Manche tenue par une pause : rien à révéler, la reprise la relance
+  if (salon.game.held)
+    throw new Error("Manche en attente : reprends la partie.");
   if (salon.game.phase === "round") {
+    if (awaitsRetry(salon.game))
+      throw new Error("Musique en panne : la partie réessaie seule.");
+    if (searching(salon.game))
+      throw new Error("Titre en cours de recherche, réessaie dans un instant.");
     revealRound(code, "Titre passé par le support ZIK", io);
     return "revealed";
   }

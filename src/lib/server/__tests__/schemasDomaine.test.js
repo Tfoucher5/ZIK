@@ -26,6 +26,9 @@ const SCHEMA_OF = {
   snapshots: "salon",
   salon_players: "salon",
   pro_subscriptions: "salon",
+  calls: "salon",
+  events: "salon",
+  shared_playlists: "salon",
   achievements: "play",
   daily_results: "play",
   daily_songs: "play",
@@ -55,6 +58,7 @@ const SCHEMA_OF = {
   answer_types: "catalog",
   track_stats: "catalog",
   track_issues: "catalog",
+  sound_candidates: "catalog",
 };
 // Fonctions de lien (computed relationships), chacune dans son schéma de départ
 const LINKS = new Set([
@@ -80,6 +84,11 @@ const LINKS = new Set([
 const LINK_NAMES = new Set([...LINKS].map((l) => l.split(".")[1]));
 // Fonctions SQL appelées par .rpc, rangées hors de public
 const RPC_SCHEMA = {
+  admin_track_page: "catalog",
+  admin_track_counts: "catalog",
+  sound_prep_queue: "catalog",
+  sound_desk: "catalog",
+  sound_desk_counts: "catalog",
   card_settle: "cards",
   cards_leaderboard: "cards",
   cards_leaderboard_my_rank: "cards",
@@ -111,7 +120,6 @@ const RPC_SCHEMA = {
   admin_traffic_daily: "ops",
   admin_traffic_landings: "ops",
   admin_traffic_sources: "ops",
-  admin_weekly_kpis: "ops",
   admin_zikle_per_day: "ops",
   db_stats: "ops",
   health_history: "ops",
@@ -119,6 +127,10 @@ const RPC_SCHEMA = {
   purge_ops: "ops",
   record_errors: "ops",
   record_health: "ops",
+  record_events: "ops",
+  events_nightly: "ops",
+  record_journal: "salon",
+  journal_nightly: "salon",
   admin_broadcast_notification: "social",
   admin_schedule_weekly_challenge: "play",
 };
@@ -138,6 +150,10 @@ const QUERY =
   /(?:\.schema\(\s*["'`](\w+)["'`]\s*\)\s*)?\.from\(\s*["'`](\w+)["'`]\s*\)(?:(?:(?!\.from\()[\s\S])*?\.select\(\s*(?:"([^"]*)"|'([^']*)'|`([^`]*)`))?/g;
 const EMBED = /(?:\w+:)?(\w+)(?:!\w+)?\s*\(/g;
 
+// Même nom dans deux schémas : salon.events (journal des soirées) et
+// ops.events (mesure d'audience)
+const ALSO = { events: ["ops"] };
+
 function wrongSchemaCalls(source) {
   const bad = [];
   for (const [, schema = "public", table, ...selects] of source.matchAll(
@@ -145,7 +161,7 @@ function wrongSchemaCalls(source) {
   )) {
     const want = SCHEMA_OF[table];
     if (!want) continue;
-    if (want !== schema) bad.push(table);
+    if (want !== schema && !ALSO[table]?.includes(schema)) bad.push(table);
     const cols = selects.find((c) => c !== undefined) ?? "";
     for (const [, name] of cols.matchAll(EMBED)) {
       const cross = SCHEMA_OF[name]

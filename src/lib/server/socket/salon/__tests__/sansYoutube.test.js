@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { disarm } from "../alarms.js";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -71,7 +72,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   clearInterval(salonRooms[CODE]?.game.interval);
-  clearTimeout(salonRooms[CODE]?.game.musicReadyTimer);
+  if (salonRooms[CODE]?.game) disarm(salonRooms[CODE].game, "musicReady");
   clearTimeout(salonRooms[CODE]?._cleanupTimer);
   vi.useRealTimers();
   delete salonRooms[CODE];
@@ -169,6 +170,7 @@ describe("vidéo refusée par une TV", () => {
     h.connecte(ecran);
     ecran.salonRole = "screen";
     ecran.salonCode = CODE;
+    ecran.salonAdmin = CODE;
 
     const track = {
       id: "t1",

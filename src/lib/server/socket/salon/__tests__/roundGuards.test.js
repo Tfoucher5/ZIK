@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { disarm } from "../alarms.js";
 
 const m = vi.hoisted(() => ({
   updates: [],
@@ -67,7 +68,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   clearInterval(salonRooms[CODE]?.game.interval);
-  clearTimeout(salonRooms[CODE]?.game.musicReadyTimer);
+  if (salonRooms[CODE]?.game) disarm(salonRooms[CODE].game, "musicReady");
   clearTimeout(salonRooms[CODE]?._cleanupTimer);
   vi.useRealTimers();
   delete salonRooms[CODE];
@@ -194,7 +195,7 @@ describe("déroulé d'une manche", () => {
     expect(salon.game.phase).toBe("gameover");
     regie.handlers.salon_restart();
     expect(decomptes()).toBe(2);
-    clearTimeout(salon.game.breakTimer);
+    disarm(salon.game, "break");
   });
 
   it("base bloquée : la vidéo part avec les réglages par défaut en 2 s", async () => {

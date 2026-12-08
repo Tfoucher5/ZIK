@@ -1,7 +1,9 @@
+// @ts-check
 import { salonRooms } from "../../state.js";
 import { note } from "./journal.js";
 import { buildSessionPlaylist } from "./tracks.js";
 import { checkSession, findVideo, previewUrl } from "./media.js";
+import { random } from "./clock.js";
 
 // Cherche la vidéo du prochain titre et l'annonce à l'hôte, qui la met en
 // mémoire tampon pendant la manche en cours : sur une connexion lente, la
@@ -107,7 +109,7 @@ export function drawSpareTrack(game, failed) {
   const same = spares.filter((t) => t.playlistId === failed?.playlistId);
   const pool = same.length ? same : spares;
   if (pool.length)
-    game.sessionPlaylist.unshift(pool[Math.floor(Math.random() * pool.length)]);
+    game.sessionPlaylist.unshift(pool[Math.floor(random() * pool.length)]);
   return pool.length > 0;
 }
 

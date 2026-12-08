@@ -1,3 +1,4 @@
+// @ts-check
 import { verifyToken } from "../../middleware/auth.js";
 import { getSalonNotice, salonRooms } from "../../state.js";
 import {
@@ -11,18 +12,16 @@ import {
   standings,
 } from "./players.js";
 import { nameTaken } from "./departed.js";
-import { reconnectView } from "./phoneView.js";
+import { phoneSettings, reconnectView } from "./phoneView.js";
+import { track } from "../../services/analytics/track.js";
 import { restoreSalon, resumeAfterRestart } from "./snapshot.js";
 import { currentTrackInfo, resumeMedia } from "./tracks.js";
-import {
-  announceNextVideo,
-  prepareSession,
-  roundsTotal,
-  settingsView,
-} from "./session.js";
+import { announceNextVideo, prepareSession, settingsView } from "./session.js";
 import { supportView } from "./support.js";
-import { eveningView } from "./evening.js";
+import { eveningView, protocolView } from "./evening.js";
 import { note } from "./journal.js";
+import { PROTOCOL } from "../../../shared/protocol/salon.js";
+import { switchSalon } from "./leave.js";
 import { dropReclaim, pendingReclaims } from "./reclaim.js";
 import { scheduleCleanup, sendBreak, timerClock } from "./timers.js";
 import {
@@ -53,7 +52,6 @@ function sendNotice(socket) {
 
 // Arrivées : écran TV, régie, joueurs (départs dans leave.js)
 export function registerJoin(socket, io) {
-  // ── Host connects to their salon ──────────────────────────────────────────
   // ── Écran TV : public avec le code, pilotable seulement avec la clé ──────
   safe(socket, "salon_join_host", SCREEN_JOIN, async ({ code, key }) => {
     if (!salonRooms[code]) await restoreSalon(code, io, socket);
@@ -64,6 +62,7 @@ export function registerJoin(socket, io) {
       return socket.emit("salon_error", {
         message: "Cet écran est réservé à l'hôte du salon.",
       });
+    switchSalon(socket, io, code, "screen");
 
     if (salon._hostDcTimer) note(salon, "Hôte revenu (TV)");
     clearTimeout(salon._hostDcTimer);
@@ -73,7 +72,7 @@ export function registerJoin(socket, io) {
     socket.join(`salon:screens:${code}`);
     socket.salonCode = code;
     socket.salonRole = "screen";
-    socket.salonAdmin = true;
+    socket.salonAdmin = code;
 
     socket.emit("salon_host_joined", {
       pro: salon.pro,
@@ -93,6 +92,7 @@ export function registerJoin(socket, io) {
       // TV revenue (F5, relance) : la manche en cours ou sa révélation
       media: resumeMedia(salon.game),
       roundEnd: salon.game.phase === "summary" ? salon.game.lastRoundEnd : null,
+      ...protocolView(salon),
     });
     sendNotice(socket);
     sendBreak(socket, salon.game);
@@ -115,6 +115,7 @@ export function registerJoin(socket, io) {
       return socket.emit("salon_error", {
         message: "Lien de régie invalide.",
       });
+    switchSalon(socket, io, code, "control");
 
     if (salon._hostDcTimer) note(salon, "Hôte revenu (régie)");
     clearTimeout(salon._hostDcTimer);
@@ -124,7 +125,7 @@ export function registerJoin(socket, io) {
     socket.join(`salon:ctrl:${code}`);
     socket.salonCode = code;
     socket.salonRole = "control";
-    socket.salonAdmin = true;
+    socket.salonAdmin = code;
 
     const game = salon.game;
     socket.emit("salon_control_joined", {
@@ -153,6 +154,7 @@ export function registerJoin(socket, io) {
       tvSound: salon._tvSound ?? null,
       reclaims: pendingReclaims(salon),
       support: supportView(salon),
+      ...protocolView(salon),
     });
     sendNotice(socket);
     sendBreak(socket, salon.game);
@@ -218,6 +220,7 @@ export function joinPlayer(
   if (!salon.players[username] && isFull(salon))
     return refuse(salon, socket, io, { username, token, userId, wait });
   if (unqueue(salon, socket, token)) announceQueue(salon, io);
+  switchSalon(socket, io, code, "player", username);
 
   // Un retardataire entre dans la partie en cours avec 0 point, par le même
   // chemin qu'une reconnexion. Pendant le podium (gameover), il passe par le
@@ -243,10 +246,10 @@ export function joinPlayer(
     }
     // Revenu avec son jeton : sa demande à l'hôte n'a plus lieu d'être
     dropReclaim(salon, username, io);
-    // Cancel pending removal timer
     clearTimeout(existing._dcTimer);
     existing._dcTimer = null;
     existing._disconnected = false;
+    existing._offlineAt = null;
     existing.socketId = socket.id;
     if (userId) existing.userId = userId;
 
@@ -257,6 +260,13 @@ export function joinPlayer(
     socket.salonUsername = username;
 
     socket.emit("salon_joined", reconnectView(salon, existing));
+    if (late)
+      track(
+        "joueur_entre",
+        { retard: true, compte: !!userId },
+        salon.hostUserId,
+      );
+    else track("reconnexion", undefined, salon.hostUserId);
     sendNotice(socket);
     sendBreak(socket, salon.game);
     broadcastRoster(code, io);
@@ -266,6 +276,7 @@ export function joinPlayer(
 
   const player = addPlayer(salon, username, socket.id, token);
   if (userId) player.userId = userId;
+  track("joueur_entre", { retard: false, compte: !!userId }, salon.hostUserId);
 
   socket.join(`salon:${code}`);
   socket.join(`salon:players:${code}`);
@@ -276,12 +287,8 @@ export function joinPlayer(
   socket.emit("salon_joined", {
     username,
     token: player.token,
-    settings: {
-      answerMode: salon.settings.answerMode,
-      maxRounds: salon.settings.maxRounds,
-      title: salon.settings.title,
-      rounds: roundsTotal(salon),
-    },
+    protocol: PROTOCOL,
+    settings: phoneSettings(salon),
     team: player.team,
     ...phoneLists(salon, username),
   });

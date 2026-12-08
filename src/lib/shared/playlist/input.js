@@ -1,3 +1,4 @@
+// @ts-check
 import { extractYoutubeId } from "../youtube.js";
 
 const DEEZER_RE =

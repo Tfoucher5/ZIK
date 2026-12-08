@@ -13,7 +13,9 @@ const webSocketServer = {
       import("./src/lib/server/socket/game/index.js"),
       import("./src/lib/server/socket/salon/index.js"),
       import("./src/lib/server/socket/presence.js"),
-    ]).then(([{ register }, { registerSalon }, { registerPresence }]) => {
+      import("./src/lib/server/services/analytics/buffer.js"),
+      import("./src/lib/server/services/journal/buffer.js"),
+    ]).then(([{ register }, { registerSalon }, { registerPresence }, a, j]) => {
       const io = new Server(server.httpServer, {
         transports: ["websocket", "polling"],
         perMessageDeflate: { threshold: 1024 },
@@ -21,6 +23,8 @@ const webSocketServer = {
       register(io);
       registerSalon(io);
       registerPresence(io);
+      a.startAnalytics();
+      j.startJournal();
       console.log("[ZIK] Socket.IO attache au serveur Vite");
     });
   },

@@ -1,0 +1,92 @@
+// Formes envoyées par la TV, la régie, les téléphones et le jeu en ligne (les
+// écrans y ajoutent un cmdId face à un serveur de protocole 2, voir
+// cmdId.test.js) : hostile.test.js les accepte, roles.test.js les envoie depuis un
+// rôle qui n'y a pas droit
+export const LEGIT = {
+  join_room: [
+    {
+      roomId: "ABC123",
+      username: "Julie",
+      userId: null,
+      isGuest: true,
+      token: null,
+    },
+    {
+      roomId: "ABC123",
+      username: "Tesko",
+      userId: "00000000-0000-4000-8000-000000000001",
+      isGuest: false,
+      token: "jwt",
+      takeover: true,
+    },
+    {
+      roomId: "ABC123",
+      username: "Julie",
+      userId: null,
+      isGuest: true,
+      token: null,
+      prevSid: "Nf2kQ8aB1xYz0AAAB",
+    },
+  ],
+  request_new_game: [undefined],
+  disconnect: ["transport close"],
+  submit_guess: ["daft punk"],
+  submit_choice: [{ choiceIndex: 3 }],
+  send_chat: ["salut"],
+  player_ready: [undefined],
+  "presence:hello": ["jwt"],
+  salon_join_host: [
+    { code: "ABC123", key: "k" },
+    { code: "ABC123", key: null },
+  ],
+  salon_join_control: [{ code: "ABC123", key: "k" }],
+  salon_join_player: [
+    { code: "ABC123", username: "Julie", token: "t", auth: undefined },
+    { code: "ABC123", username: "Julie", token: null, auth: "jwt" },
+    { code: "ABC123", username: "Julie", token: "t", wait: true },
+  ],
+  salon_queue_leave: [undefined],
+  salon_pick_team: [{ team: 0 }],
+  salon_submit_guess: [{ guess: "daft punk" }],
+  salon_submit_choice: [{ choiceIndex: 0 }],
+  salon_buzz: [undefined],
+  salon_buzz_judge: [{ correct: true }, { correct: false }],
+  salon_close: [undefined],
+  salon_volume: [{ volume: 55 }],
+  salon_tv_volume: [{ volume: 0 }, { volume: 100 }],
+  salon_tv_sound: [{ ok: true }, { ok: false }],
+  salon_kick: [{ username: "Julie" }],
+  salon_reclaim_request: [{ code: "ABC123", username: "Julie" }],
+  salon_reclaim_answer: [
+    { username: "Julie", accept: true },
+    { username: "Julie", accept: false },
+  ],
+  salon_adjust_score: [
+    { username: "Julie", delta: -100 },
+    { username: "Julie", score: 1200 },
+  ],
+  salon_update_settings: [{ finaleSound: false }, { maxRounds: 15 }],
+  salon_rename_team: [{ team: 1, name: "Les Rouges" }],
+  salon_set_player_team: [{ username: "Julie", team: 2 }],
+  salon_video_failed: [{ videoId: "dQw4w9WgXcQ" }],
+  salon_report_video: [{ reason: "mal calée" }, { reason: "x", round: 1 }],
+  salon_intermission: [{ minutes: 0 }, { minutes: 15 }, { minutes: null }],
+  salon_support_call: [{ message: "" }, { message: "La musique coupe" }],
+  salon_support_send: [{ text: "Merci" }],
+  salon_qr_big: [{ on: true }, { on: false }],
+  salon_encore: [{ on: true }, { on: false }],
+};
+for (const evt of [
+  "salon_pause",
+  "salon_resume",
+  "salon_reveal",
+  "salon_end_game",
+  "salon_start",
+  "salon_music_ready",
+  "salon_next_round",
+  "salon_restart",
+  "salon_reset_night",
+  "salon_finale",
+  "salon_evening_close",
+])
+  LEGIT[evt] = [undefined];

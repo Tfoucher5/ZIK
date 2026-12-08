@@ -137,6 +137,17 @@ describe("réglages repris selon l'offre de l'hôte", () => {
     expect(setupFor(saved, true, defaults)).toMatchObject(saved);
   });
 
+  it("partage des playlists : repris s'il vaut oui ou non, sinon coupé", () => {
+    const d = { ...defaults, sharePlaylists: false };
+    expect(setupFor({ sharePlaylists: true }, false, d).sharePlaylists).toBe(
+      true,
+    );
+    for (const v of ["oui", 1, null])
+      expect(setupFor({ sharePlaylists: v }, false, d).sharePlaylists).toBe(
+        false,
+      );
+  });
+
   it("une valeur hors des choix proposés retombe sur le défaut", () => {
     const s = setupFor(
       { maxRounds: 999, roundDuration: 7, answerMode: "foo" },

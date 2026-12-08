@@ -44,7 +44,8 @@ describe("instantané d'un salon", () => {
     const salon = salonEnManche();
     salon.game._resolving = { gen: 1 };
     salon.game._break = { kind: "next", endsAt: 1, show: true };
-    salon._journal = [{ at: 1, text: "Hôte déconnecté" }];
+    Object.assign(salon, { _journal: [{ at: 1 }], _journalTail: [{ seq: 1 }] });
+    salon.players.Ana._offlineAt = 1;
     salon._tvVolume = 40;
     salon._tvSound = true;
     salon._reclaims = { Ana: "socket-1" };
@@ -56,7 +57,7 @@ describe("instantané d'un salon", () => {
     expect(JSON.parse(JSON.stringify(data))).toEqual(data);
     expect(data._hostDcTimer).toBeUndefined();
     // Journal de l'admin : en mémoire seulement
-    expect(data._journal).toBeUndefined();
+    expect([data._journal, data._journalTail]).toEqual([undefined, undefined]);
     expect(data._coalesce).toBeUndefined();
     // Volume de la TV et départ de régie en attente : recalculés à l'arrivée
     expect(data._tvVolume).toBeUndefined();
@@ -69,10 +70,14 @@ describe("instantané d'un salon", () => {
     expect(data.game._resolving).toBeUndefined();
     // Décompte en cours : son timer ne survit pas au redémarrage
     expect(data.game._break).toBeUndefined();
-    expect(data.players.Ana._dcTimer).toBeUndefined();
+    expect(Object.keys(data.players.Ana).filter((k) => k[0] === "_")).toEqual(
+      [],
+    );
     expect(data.banned).toEqual(["troll", "jeton-banni"]);
     // Nom de la soirée : revient avec les réglages après un redémarrage
     expect(data.settings.title).toBe("Quiz du jeudi");
+    // Mesure d'audience : la première musique n'est comptée qu'une fois par soirée
+    expect(data).toMatchObject({ createdAt: 1_000, firstMusicAt: 2_000 });
     expect(Object.values(data.departed)[0]).toMatchObject({
       username: "Zoe",
       score: 80,

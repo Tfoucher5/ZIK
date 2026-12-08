@@ -14,7 +14,7 @@ export async function GET({ url }) {
       .schema("catalog")
       .from("tracks")
       .select(
-        "id, artist, title, cover_url, preview_url, preview_expires_at, youtube_id, youtube_start, source, external_id, created_at",
+        "id, artist, title, cover_url, preview_url, preview_expires_at, deezer_id, youtube_id, video_cache_id, youtube_start, source, external_id, created_at",
       )
       .eq("id", id)
       .maybeSingle(),

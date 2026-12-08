@@ -10,7 +10,6 @@
         ['/soiree', 'Découvrir ZIK Soirée'],
         ['/salon', 'Créer une soirée'],
         ['/salon/play', 'Rejoindre une soirée'],
-        ['/blind-test/soiree', 'Soirée entre amis'],
         ['/blind-test/bar', 'Bar et restaurant'],
         ['/blind-test/camping', 'Camping'],
         ['/blind-test/entreprise', 'Team building'],
@@ -81,7 +80,7 @@
     <StatusPill />
     <div class="bas">
       <a class="logo" href="/" aria-label="ZIK, accueil">ZIK<i aria-hidden="true"></i></a>
-      <span>Le blind test qui fait la soirée · zik-music.fr · v3.36.1</span>
+      <span>Le blind test qui fait la soirée · zik-music.fr · v3.39.0</span>
     </div>
   </div>
 </footer>

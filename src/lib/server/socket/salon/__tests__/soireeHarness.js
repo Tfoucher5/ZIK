@@ -57,10 +57,11 @@ export function soiree() {
       return c;
     },
 
-    async ouvrir(reglages = {}, maxRounds = 2) {
+    async ouvrir(reglages = {}, maxRounds = 2, hostUserId = null) {
       const salon = await createSalonRoom({
         playlistIds: [PLAYLIST],
         settings: { answerMode: "free", ...reglages },
+        hostUserId,
       });
       h.code = salon.code;
       // Les bornes de l'API ralentiraient le test : la partie est juste plus courte

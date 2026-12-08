@@ -7,7 +7,8 @@
   import TrackAudioDebugger from '#lib/components/admin/audio/TrackAudioDebugger.svelte';
   import { ago } from '#lib/shared/admin/stats-utils.js';
   import TrackCover from './TrackCover.svelte';
-  import TrackFlags from './TrackFlags.svelte';
+  import TrackHealth from './TrackHealth.svelte';
+  import { soundOf } from '#lib/shared/admin/trackSound.js';
   import TrackInfos from './TrackInfos.svelte';
 
   /** Fiche d'un titre du catalogue, chargée à l'ouverture : infos, réponses, vidéo et extrait. */
@@ -62,7 +63,7 @@
   // Lien direct vers une fiche : /admin/tracks?open=<id>
   $effect(() => {
     const id = page.url.searchParams.get('open');
-    if (id && token) untrack(() => openId !== id && open(id));
+    if (id && token) untrack(() => (openId !== id || !sheetOpen) && open(id));
   });
 
   const afterEdit = () => {
@@ -101,7 +102,7 @@
           <b class="f-title">{t.title}</b>
           <span class="a-muted">{t.artist}</span>
           <span class="tags">
-            <TrackFlags t={{ ...t, reported: detail.issues.length }} />
+            <TrackHealth t={{ open_issues: detail.issues.length, sound: soundOf({ ...t, open_issues: detail.issues.length }) }} />
             <em class="a-tag">{t.source}</em>
           </span>
           {#if t.preview_url}

@@ -9,7 +9,7 @@
   let { h, night = false } = $props();
 
   let panel = $state(null);
-  const set = (patch) => h.socket?.emit('salon_update_settings', patch);
+  const set = (patch) => h.send('salon_update_settings', patch);
   const modal = (node) => node.showModal();
 </script>
 

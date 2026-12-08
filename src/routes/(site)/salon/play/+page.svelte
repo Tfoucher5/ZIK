@@ -1,6 +1,7 @@
 <script>
   import { teamColor } from '#lib/data/salonOptions.js';
   import { onMount, onDestroy, untrack } from 'svelte';
+  import { nameHue as hue } from '#lib/shared/utils.js';
   import JoinForm from '#lib/components/salon/play/JoinForm.svelte';
   import RoundPlay from '#lib/components/salon/play/RoundPlay.svelte';
   import SummaryView from '#lib/components/salon/play/SummaryView.svelte';
@@ -10,11 +11,13 @@
   import PlayEvening from '#lib/components/salon/play/PlayEvening.svelte';
   import PlayGameOver from '#lib/components/salon/play/PlayGameOver.svelte';
   import PlayQueue from '#lib/components/salon/play/PlayQueue.svelte';
+  import PlayEnded from '#lib/components/salon/play/PlayEnded.svelte';
   import NoticeBanner from '#lib/components/ui/NoticeBanner.svelte';
   import BigCountdown from '#lib/components/salon/BigCountdown.svelte';
   import { SalonPlayer } from '#lib/components/salon/play/salonPlayer.svelte.js';
   import { takeAutoResume } from '#lib/components/salon/play/resume.js';
-  import { goto } from '$app/navigation';
+  import { afterNavigate, goto } from '$app/navigation';
+  import { qrScanne } from '#lib/client/mesure.js';
   import { createSupabaseClient } from '#lib/client/supabase.js';
 
   let { data } = $props();
@@ -25,16 +28,16 @@
   p.usernameInput = pseudo;
   p.joining = !!pseudo;
 
-  function hue(name) {
-    let h = 0;
-    for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 360;
-    return h;
-  }
 
   const codeKnown = /^[A-Z0-9]{6}$/.test(code);
   const lobby = $derived(p.phase === 'lobby' || p.phase === 'starting');
   // Décompte reçu après une partie : on rejoue avec les mêmes joueurs
   const replay = $derived(p.phase === 'gameover' || p.phase === 'summary');
+
+  // Arrivée sur la page avec le code (QR ou lien), pas une saisie depuis le site
+  afterNavigate(({ type }) => {
+    if (type === 'enter' && codeKnown) qrScanne();
+  });
 
   onMount(() => {
     p.checkResume(code);
@@ -57,6 +60,8 @@
 
 {#if p.waiting}
   <main class="sp"><div class="sp-body"><PlayQueue {p} /></div></main>
+{:else if p.ended}
+  <PlayEnded {p} />
 {:else if !p.joined}
   <a class="salon-back salon-play-backlink" href="/">← Accueil ZIK</a>
   <JoinForm

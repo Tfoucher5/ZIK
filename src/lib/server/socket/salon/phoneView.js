@@ -1,3 +1,4 @@
+// @ts-check
 // À 2 000 joueurs, la liste complète pèse 100 Ko : envoyée à chaque téléphone
 // jusqu'à une fois par seconde, elle saturait le serveur (compression) ou les
 // téléphones (décodage). Un téléphone n'affiche que le podium, sa place,
@@ -6,6 +7,10 @@
 import { phoneLists, staff } from "./players.js";
 import { timerClock } from "./timers.js";
 import { roundsTotal } from "./session.js";
+import { makeChoices } from "../scoring.js";
+import { random } from "./clock.js";
+import { currentTrackInfo } from "./tracks.js";
+import { PROTOCOL } from "../../../shared/protocol/salon.js";
 
 const RECENT = 30;
 
@@ -91,6 +96,8 @@ export function emitRoundEnd(io, code, summary, players, history = []) {
   const phone = {
     ...summary,
     scores: undefined,
+    // Les chiffres de la révélation sont pour la TV
+    reveal: undefined,
     teams: phoneTeams(summary.teams),
   };
   emitSplit(io, code, "salon_round_end", summary, (u) => ({
@@ -110,18 +117,27 @@ export function emitRoundEnd(io, code, summary, players, history = []) {
     });
 }
 
+// Réglages vus par le téléphone. invite : la carte « Organiser ma soirée »
+// en fin de partie, jamais dans une soirée Pro (le lieu paie sa soirée)
+export function phoneSettings(salon) {
+  return {
+    answerMode: salon.settings.answerMode,
+    maxRounds: salon.settings.maxRounds,
+    title: salon.settings.title,
+    rounds: roundsTotal(salon),
+    invite: !salon.pro,
+  };
+}
+
 // Reprise après une coupure : de quoi rétablir l'écran du téléphone
 export function reconnectView(salon, player) {
+  /** @type {Record<string, unknown>} */
   const data = {
     username: player.username,
     token: player.token,
     reconnecting: true,
-    settings: {
-      answerMode: salon.settings.answerMode,
-      maxRounds: salon.settings.maxRounds,
-      title: salon.settings.title,
-      rounds: roundsTotal(salon),
-    },
+    protocol: PROTOCOL,
+    settings: phoneSettings(salon),
     phase: salon.game.phase,
     paused: salon.game.paused,
     round: salon.game.currentRound,
@@ -152,4 +168,47 @@ export function reconnectView(salon, player) {
     }
   }
   return data;
+}
+
+// Début de manche : la TV reçoit le média, la régie aussi la réponse, les
+// téléphones ni l'un ni l'autre
+export function emitRoundStart(io, salon, { video, audio, safeStart }) {
+  const { code, game } = salon;
+  const track = game.currentTrack;
+  let choices = undefined;
+  if (salon.settings.answerMode === "multiple") {
+    const { choices: c, correctChoiceIndex: idx } = makeChoices(
+      track,
+      game.fullPlaylist,
+      " - ",
+      random,
+    );
+    game.choices = c;
+    game.correctChoiceIndex = idx;
+    choices = c;
+  }
+
+  // Les téléphones ne reçoivent jamais le média ni la réponse
+  const publicData = {
+    round: game.currentRound,
+    total: roundsTotal(salon),
+    choices,
+    special: game.special,
+    featCount: track.featArtists?.length || 0,
+    extras: (track.extraAnswers || []).map((e) => ({ label: e.label })),
+  };
+  const roundData = {
+    ...publicData,
+    videoId: video?.id,
+    audioUrl: audio,
+    startSeconds: safeStart,
+  };
+
+  // La réponse ne part qu'à la régie : la TV est vue par toute la salle
+  io.to(`salon:screens:${code}`).emit("salon_round_start", roundData);
+  io.to(`salon:ctrl:${code}`).emit("salon_round_start", {
+    ...roundData,
+    hostInfo: currentTrackInfo(salon),
+  });
+  io.to(`salon:players:${code}`).emit("salon_round_start", publicData);
 }

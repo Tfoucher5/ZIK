@@ -16,7 +16,6 @@ const STATIC_PAGES = [
   { loc: "/jouer", changefreq: "daily", priority: "0.9" },
   { loc: "/rooms", changefreq: "hourly", priority: "0.9" },
   { loc: "/zikle", changefreq: "daily", priority: "0.9" },
-  { loc: "/zikle/archives", changefreq: "daily", priority: "0.6" },
   { loc: "/classements", changefreq: "daily", priority: "0.7" },
   { loc: "/defi", changefreq: "daily", priority: "0.7" },
   {
@@ -24,12 +23,6 @@ const STATIC_PAGES = [
     changefreq: "weekly",
     priority: "0.7",
     lastmod: "2026-10-03",
-  },
-  {
-    loc: "/defi/archives",
-    changefreq: "weekly",
-    priority: "0.5",
-    lastmod: "2026-08-13",
   },
   {
     loc: "/salon",

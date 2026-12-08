@@ -1,3 +1,4 @@
+// @ts-check
 const SITE = "https://www.zik-music.fr";
 
 /**

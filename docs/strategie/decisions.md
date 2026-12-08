@@ -2,6 +2,56 @@
 
 Décisions du board (`/board`) et de Théo, la plus récente en haut. Chaque entrée garde son critère d'arrêt pour qu'on sache quand revenir dessus.
 
+## 07/12/2026 — /admin/coeur à côté de /admin/salons
+
+**Décision de Théo** (QG) : le cœur reste la vue détaillée d'un salon ; /admin/salons garde la liste, les hôtes et le dépannage (pause, passer, chat). Déjà fait ainsi dans le lot 2b, rien à changer. Critère pour y revenir : l'admin en 9 espaces (lot 5), où la fusion sera plus simple.
+
+## 07/12/2026 — Fonction Supabase `send-contact` gardée telle quelle
+
+**Décision de Théo** (QG) : ne rien changer. La fonction reste déployée sans appelant, appelable avec la clé publique, et envoie un mail à Théo à chaque appel. Critère pour y revenir : des mails non sollicités qui arrivent par elle.
+
+## 07/12/2026 — #682 fusionnée sans essai préalable sur le staging
+
+Théo : « bah merge ». La migration de ménage du pouls (suppression d'`ops.admin_weekly_kpis` et des colonnes `north_*`) part dans develop sans essai à la main sur le staging : la CI l'applique, Claude relit les conseillers juste après. Critère pour y revenir : une migration appliquée par la CI qui échoue sur le staging.
+
+## 06/12/2026 — Les comptes admin ne comptent pas dans les chiffres
+
+Théo : « faut pas que je compte dans les abonnements ni dans les scores ». Les comptes `super_admin` sont retirés des 3 chiffres de la vision (soirées qu'ils animent, abonnements Pro). Sur 30 jours, ça retire 7 soirées réussies et 1 abonnement : les cibles restent les mêmes.
+
+## 06/12/2026 — Cibles des 3 chiffres de la vision
+
+**Décision de Théo** (carte, à partir des vrais chiffres de la prod du 6/11 au 6/12 : 1 185 soirées réussies, 22 organisateurs fidèles, environ 18 clients payants) : sur 30 jours, 1 200 soirées réussies (arrêter la baisse : 336 la semaine du 8/11, 201 celle du 29/11), 30 organisateurs fidèles (retrouver le pic de novembre, 10 par semaine), 25 clients payants (2 Pass 24 h de plus par semaine et 1 ou 2 Pro). Sur 7 jours : 280, 10, 6. Affichées dans le Cockpit. Critère pour y revenir : une cible tenue 4 semaines de suite, ou ratée de plus de moitié 4 semaines de suite.
+
+## 06/12/2026 — Admin « régie » : maquette validée
+
+**Décision de Théo** : l'admin de la vague 2 n'avait changé que de menu, il en veut une vraiment refaite. Il valide la direction « régie » (maquette `/mnt/project-files/admin-v3/`, Cockpit, En direct, Réparer, en PC et en 390 px) : soirées en mini-TV, boîte « À toi de jouer », 3 chiffres de la vision en grand avec leur courbe, parcours d'une soirée, heures de jeu et créneau calme pour livrer. Construite par lots, une PR chacun vers develop (1 base visuelle et Cockpit, 2 En direct, 3 Réparer). Pas d'entrée dans `/nouveautes` ni de montée de version pour l'admin. Critère d'arrêt : Théo trouve un écran refait moins pratique que l'ancien.
+
+## 05/12/2026 — yt-dlp gardé pour les clips
+
+**Décision de Théo** : yt-dlp reste en prod, seulement pour trouver les clips (recherche de la nuit et recherche de l'admin). Le son reste Deezer. Il trouvait encore 16 726 clips en 30 jours au 05/12 ; la note « bloqué à 100 % » était périmée. Le lot 7 (sortie de yt-dlp) est abandonné. Critère d'arrêt : YouTube le bloque pour de bon (plus de clip trouvé pendant une semaine).
+
+## 05/12/2026 — Bac du disquaire : candidats du son préparés par Deezer seul
+
+**Décision de Théo** : la préparation de nuit des candidats du son (admin, poste « Choisir le son ») tourne sur le serveur, la nuit et hors soirée, avec Deezer seul. Plus aucun candidat YouTube préparé (yt-dlp reste pour les clips, voir plus haut). Critère d'arrêt : trop de titres sans extrait Deezer pour remplir une soirée.
+
+## 05/12/2026 — Soirée Pro : pas d'invitation à organiser sur les téléphones
+
+**Décision de Théo** : dans une soirée ZIK Pro, la carte « Organiser ma soirée » est coupée par défaut sur les téléphones des joueurs (fin de partie et fin de soirée) ; un salon qui devient Pro en cours de soirée la retire aussi. Le lieu paie pour sa soirée, pas pour notre promo. Critère d'arrêt : un lieu Pro qui demande à l'allumer (réglage du lieu, avec migration).
+
+## 05/12/2026 — Vague 2 : maquettes validées, révélation et boucle tranchées
+
+**Décision de Théo** : maquettes moteur (avec le dossier d'appel), admin et révélation sans clip validées. Quand personne n'a trouvé, la TV montre le **pseudo seul** du joueur le plus proche, jamais ce qu'il a tapé. Boucle joueur → organisateur : rien sur la TV d'une soirée gratuite, l'invitation passe seulement par les téléphones. Texte de /confidentialite sur le journal des soirées validé. Critère d'arrêt : un joueur gêné d'être nommé « le plus proche » ; un organisateur qui veut l'invitation sur sa TV.
+
+## 04/12/2026 — Réponses de Théo aux actions du 4 décembre
+
+**Décision de Théo** (page de réponses https://claude.ai/artifact/1GBQvS7eX4ojwCuDasLFqt, plan https://claude.ai/artifact/2pBqpy2ary8JVh676NaA1i) :
+
+- **Revanche depuis le récap d'une manche** : la partie coupée compte partout, profil et classement de soirée, comme « Terminer » (#608).
+- **Script de seed du staging** : une vérification sur le staging en transaction annulée remplace le test Vitest, seulement pour `scripts/seed-staging.mjs` (outil de staging, jamais lancé sur la prod) (#606).
+- **Vague 1 lancée** : suites de sécurité, urgences du moteur, lot 1 SEO, « S'inscrire » dans la barre, retrait de `/portfolio`, mesure anonyme des parcours (« tout suivre » pour juger chaque fonctionnalité), textes légaux et encart SACEM.
+- **Mis de côté** : contact Deezer (pas avant la refonte du site), questions SACEM, avocat, catalogue sous licence ; prix et nouvelles offres attendent la décision sur la micro-entreprise.
+- **Critère d'arrêt** : un retour d'organisateur qui conteste les points d'une partie coupée ; un seed qui casse le staging.
+
 ## 25/11/2026 — Compte supprimé : abonnement Pro résilié d'office
 
 **Décision de Théo** : « faut que ça résilie direct […] mais faut le prévenir ». Supprimer son compte résilie tout abonnement ZIK Pro en cours chez Stripe, avec un avertissement dans la fenêtre de confirmation. Remboursement : rien d'automatique, les CGV s'appliquent (rétractation sous 14 jours remboursée au prorata, article 8). Critère d'arrêt : une réclamation d'un client qui n'avait pas compris la résiliation.
