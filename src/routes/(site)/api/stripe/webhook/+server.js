@@ -28,9 +28,11 @@ function salonsPro(userId, row) {
 async function invoiceUrl(session) {
   if (!session.invoice) return null;
   try {
-    const inv = await getStripe().invoices.retrieve(session.invoice, {
-      timeout: 5000,
-    });
+    const inv = await getStripe().invoices.retrieve(
+      session.invoice,
+      {},
+      { timeout: 5000 },
+    );
     if (!inv.hosted_invoice_url)
       console.warn("[stripe] facture sans lien :", session.invoice);
     return inv.hosted_invoice_url ?? null;

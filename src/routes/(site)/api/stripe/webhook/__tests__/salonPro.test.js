@@ -217,7 +217,12 @@ describe("webhook Stripe : la facture part avec le mail de bienvenue", () => {
     await webhook(
       session({ invoice: "in_1", customer_details: { email: "c@bar.fr" } }),
     );
-    expect(invoices.retrieve).toHaveBeenCalledWith("in_1", { timeout: 5000 });
+    // Le délai va dans les options de requête : en paramètre, Stripe répond 400
+    expect(invoices.retrieve).toHaveBeenCalledWith(
+      "in_1",
+      {},
+      { timeout: 5000 },
+    );
     expect(mailClient().html).toContain(FACTURE);
   });
 
