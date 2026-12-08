@@ -15,7 +15,7 @@ Un chantier fini passe en `fait`, puis est retiré à la release suivante.
 
 - **Statut** : en cours
 - **Équipe** : Technique
-- **Prochaine étape** : lot 1 base visuelle et Cockpit fusionné (#673), lot 2 En direct (#674), lot 3 Réparer › Choisir le son fusionné (#675), vérifié sur le staging ; Réparer › Signalements au même format en PR
+- **Prochaine étape** : lot 1 base visuelle et Cockpit fusionné (#673), lot 2 En direct (#674), lot 3 Réparer › Choisir le son fusionné (#675), vérifié sur le staging ; Réparer › Signalements fusionné (#676) ; cibles des 3 chiffres (#679) et page Chiffres sans comptes admin (#680) fusionnées dans develop, partiront avec la prochaine release ; 07/12 : ménage de l'étoile polaire (`ops.admin_weekly_kpis` et colonnes `north_*` du pouls supprimées), PR `chore/pouls-sans-etoile-polaire` ; #682 fusionné ; 08/12 : comptes admin retirés du pouls et du parcours anonyme (PR `fix/pouls-sans-comptes-admin`) ; reste : comptes admin dans les 4 courbes « Les 7 derniers jours » de Chiffres (fonctions `ops.admin_*_per_day`), puis vérifier la page Chiffres sur le staging
 
 ## Vague 2 (maquettes validées par Théo le 05/12)
 
@@ -39,7 +39,7 @@ Un chantier fini passe en `fait`, puis est retiré à la release suivante.
 
 - **Statut** : en cours
 - **Équipe** : Technique
-- **Prochaine étape** : 02/12 : staging de nouveau sain ; engine.io 6.6.12 en prod en v3.36.1 (scénario salon vert) ; kit 3.4.1 + adapter-node 6.0.6 fusionnés (#620, à la place de #610), scénario salon vert sur le staging (run 46841157599) ; 03/12 : engine.io 6.6.13 + socket.io-adapter 2.5.9 (faille haute de ws, déni de service mémoire), fusionné (#622), scénario salon vert sur le staging (run 47066270981), part à la prochaine release ; 04/12 : vite 8.4.0 seul (#624, à la place de #613), fusionné, scénario salon vert sur le staging (run 47297535762), part à la prochaine release ; 05/12 : fuzzy-toolkit 2.9.0 (à la place de #612), 15 150 scores identiques à 2.5.0 sur les titres du staging, fusionné (#637), scénario salon vert sur le staging après déploiement (run 47498886885, 7 min), part à la prochaine release ; reste stripe 23.2.0 (#556), qui attend Théo
+- **Prochaine étape** : 02/12 : staging de nouveau sain ; engine.io 6.6.12 en prod en v3.36.1 (scénario salon vert) ; kit 3.4.1 + adapter-node 6.0.6 fusionnés (#620, à la place de #610), scénario salon vert sur le staging (run 46841157599) ; 03/12 : engine.io 6.6.13 + socket.io-adapter 2.5.9 (faille haute de ws, déni de service mémoire), fusionné (#622), scénario salon vert sur le staging (run 47066270981), part à la prochaine release ; 04/12 : vite 8.4.0 seul (#624, à la place de #613), fusionné, scénario salon vert sur le staging (run 47297535762), part à la prochaine release ; 05/12 : fuzzy-toolkit 2.9.0 (à la place de #612), 15 150 scores identiques à 2.5.0 sur les titres du staging, fusionné (#637), scénario salon vert sur le staging après déploiement (run 47498886885, 7 min), part à la prochaine release ; 08/12 : tri des PR : globals, vitest, cross-spawn 7.1.2 (faille critique, dev seul, à la place de #629 qui visait `master`), vite 8.4.1 + nodemailer 10.6.3 + playwright + prettier (#690, à la place de #684), scénario salon vert sur le staging (run 48033637545) ; doc moteur fusionnée (#626) ; brouillon e2e #544 fermé ; restent fuzzy-toolkit 2.11.0 (#687, sorti le 04/12, à prouver par les scores comme 2.9.0) et stripe 23.2.0 (#556), qui attend Théo
 
 ## Imports `#lib` (SvelteKit 3)
 

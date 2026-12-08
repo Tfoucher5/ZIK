@@ -199,3 +199,10 @@ export function calmSlot(heat, now) {
   }
   return best && { at: best.at, from: best.hour, to: best.hour + SLOT };
 }
+
+/** Où en est un chiffre face à sa cible : part atteinte (0-1) et ce qui manque. */
+export function goalProgress(value, goal) {
+  if (!goal) return null;
+  const v = Math.max(0, Number(value) || 0);
+  return { goal, part: Math.min(1, v / goal), left: Math.max(0, goal - v) };
+}

@@ -15,24 +15,6 @@ Les questions qui attendent Théo, affichées dans le QG (`/qg`, bouton « À tr
 
 Une décision tranchée est retirée d'ici et notée dans `decisions.md`. La plus urgente en haut.
 
-## /admin/coeur : à côté de /admin/salons ou à sa place ?
-
-- **Chantier** : Vague 2, lot 2b (question 2 de la fiche moteur)
-- **Depuis** : 05/12
-- **Question** : le cœur (un salon en direct : phase, écrans, minuteurs, fil du journal) remplace-t-il le direct de /admin/salons, pour n'avoir qu'une page de dépannage, ou vient-il à côté ?
-- **Options** : (a) à côté : /admin/salons garde la liste, les hôtes et le dépannage (pause, passer, chat), le cœur est la vue détaillée d'un salon ; (b) à la place : les actions de dépannage passent dans le cœur et le direct de /admin/salons disparaît
-- **Recommandation** : (a), fait ainsi dans le lot 2b, rien à défaire. (b) se fera plus simplement avec l'admin en 9 espaces (lot 5)
-- **Lien** : /mnt/project-files/vague2/moteur/fiche.md
-
-## Fonction Supabase `send-contact` : la supprimer ?
-
-- **Chantier** : SEO lot 1 (retrait de /portfolio, PR #632)
-- **Depuis** : 04/12
-- **Question** : /portfolio retiré, la fonction `send-contact` (`supabase/functions/send-contact/`, déclarée dans `supabase/config.toml`) n'a plus aucun appelant. Elle reste déployée et appelable par n'importe qui avec la clé publique du site (`verify_jwt` ne demande qu'un jeton, la clé anonyme en est un) : chaque appel t'envoie un mail via Resend, à ton adresse écrite en dur dans le code. Le champ `source` est inséré sans échappement dans l'objet et le HTML du mail. On la supprime ?
-- **Options** : (a) supprimer : fichiers de la fonction, bloc `[functions.send-contact]` de `config.toml`, et retrait de la fonction déployée sur le staging et la prod ; (b) la garder pour un portfolio sur un domaine perso, en échappant `source` et en limitant les appels ; (c) ne rien changer
-- **Recommandation** : (a). Si un portfolio perso revient, il aura son propre formulaire hors du projet ZIK
-- **Lien** : PR #632
-
 ## Statut de vente et TVA
 
 - **Chantier** : Argent / légal

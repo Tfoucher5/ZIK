@@ -2,13 +2,11 @@
   import { invalidateAll } from '$app/navigation';
   import OnAir from '#lib/components/admin/cockpit/OnAir.svelte';
   import Inbox from '#lib/components/admin/cockpit/Inbox.svelte';
-  import VisionTile from '#lib/components/admin/cockpit/VisionTile.svelte';
+  import VisionTiles from '#lib/components/admin/cockpit/VisionTiles.svelte';
   import Funnel from '#lib/components/admin/cockpit/Funnel.svelte';
   import PlayHeat from '#lib/components/admin/cockpit/PlayHeat.svelte';
 
   let { data } = $props();
-
-  const v = $derived(data.stats?.vision);
   const dateLabel = $derived(
     new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(data.now),
   );
@@ -51,31 +49,7 @@
   </div>
 
   {#if data.stats}
-    <div class="kpis">
-      <VisionTile
-        label="Soirées réussies"
-        value={v.success.value}
-        previous={v.success.previous}
-        series={v.success.series}
-        note="Parties ZIK Soirée finies à 2 joueurs ou plus · courbe sur 12 semaines"
-        href="/admin/salons"
-      />
-      <VisionTile
-        label="Organisateurs fidèles"
-        value={v.loyal.value}
-        previous={v.loyal.previous}
-        series={v.loyal.series}
-        note="Hôtes avec compte qui relancent une soirée sous 30 jours · 12 semaines"
-        href="/admin/users"
-      />
-      <VisionTile
-        label="Clients payants"
-        value={v.paying.value}
-        extra="{v.paying.passes} Pass 24 h · {v.paying.pro} abonnés Pro"
-        note="Pass 24 h achetés sur la période + abonnements Pro actifs"
-        href="/admin/argent"
-      />
-    </div>
+    <VisionTiles vision={data.stats.vision} days={data.days} />
 
     <div class="duo">
       <Funnel funnel={data.stats.funnel} days={data.days} />
@@ -107,10 +81,9 @@
     text-transform: uppercase;
     text-wrap: balance;
   }
-  .hero, .kpis, .duo { display: grid; gap: 16px; }
+  .hero, .duo { display: grid; gap: 16px; }
   @media (min-width: 900px) {
     .top { padding-top: 32px; }
-    .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
   @media (min-width: 1200px) {
     .hero, .duo { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }

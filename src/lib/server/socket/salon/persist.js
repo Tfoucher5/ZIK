@@ -11,7 +11,8 @@ import { isoNow } from "./clock.js";
 
 export async function recordSalonGameStart(salon) {
   salon.game.dbGameId = null;
-  if (salon.nightGames) track("soiree_relancee", { parties: salon.nightGames });
+  if (salon.nightGames)
+    track("soiree_relancee", { parties: salon.nightGames }, salon.hostUserId);
   try {
     const { data } = await getAdminClient()
       .schema("play")
@@ -63,6 +64,7 @@ export function recordSalonGameEnd(salon) {
   track(
     salon.game.phase === "gameover" ? "partie_finie" : "partie_abandonnee",
     { joueurs: gamePlayers(salon).length, manches: salon.game.history.length },
+    salon.hostUserId,
   );
   salon.game.dbGameId = null;
   recordSalonPlayers(id, salon);

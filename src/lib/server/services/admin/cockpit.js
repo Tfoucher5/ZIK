@@ -42,7 +42,7 @@ async function readStats(days, now) {
   const since = new Date(
     now - Math.max(WEEKS * 7, 2 * days) * DAY - LOYAL_DAYS * DAY,
   ).toISOString();
-  const [games, subs, events] = await Promise.all([
+  const [allGames, allSubs, events, admins] = await Promise.all([
     fetchAllRows(() =>
       sb
         .schema("play")
@@ -57,7 +57,9 @@ async function readStats(days, now) {
       sb
         .schema("salon")
         .from("pro_subscriptions")
-        .select("plan, status, current_period_end, created_at, updated_at")
+        .select(
+          "user_id, plan, status, current_period_end, created_at, updated_at",
+        )
         .order("user_id"),
     ),
     fetchAllRows(() =>
@@ -69,7 +71,14 @@ async function readStats(days, now) {
         .gte("at", new Date(now - days * DAY).toISOString())
         .order("id"),
     ),
+    fetchAllRows(() =>
+      sb.from("profiles").select("id").eq("role", "super_admin").order("id"),
+    ),
   ]);
+  // Les comptes admin (Théo et l'équipe) ne comptent ni comme hôtes ni comme clients.
+  const staff = new Set(admins.map((a) => a.id));
+  const games = allGames.filter((g) => !staff.has(g.host_id));
+  const subs = allSubs.filter((s) => !staff.has(s.user_id));
   const heatFrom = now - HEAT_DAYS * DAY;
   const heat = playHeat(
     games.filter((g) => Date.parse(g.started_at) >= heatFrom),
@@ -86,7 +95,7 @@ async function readStats(days, now) {
 }
 
 /**
- * Chiffres du Cockpit sur 7 ou 30 jours, gardés 5 minutes en mémoire. Base
+ * Chiffres du Cockpit sur 7 ou 30 jours (90 pour Chiffres), gardés 5 minutes en mémoire. Base
  * injoignable : les derniers chiffres lus, sinon null (le direct reste).
  */
 export async function cockpitStats(days, now = Date.now()) {

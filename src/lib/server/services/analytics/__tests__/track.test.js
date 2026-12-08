@@ -17,6 +17,16 @@ describe("track() côté serveur", () => {
     expect(VERSION).toMatch(/^\d+\.\d+\.\d+$/);
   });
 
+  it("garde le compte de l'hôte à part, pour écarter les comptes admin", () => {
+    track("soiree_creee", { compte: true }, "hote-1");
+    track("reconnexion", undefined, null);
+    expect(analytics.queue[0]).toMatchObject({
+      host: "hote-1",
+      props: { compte: true },
+    });
+    expect(analytics.queue[1]).not.toHaveProperty("host");
+  });
+
   it("propriétés hors liste ou hors type retirées", () => {
     track("soiree_creee", {
       pro: "oui",

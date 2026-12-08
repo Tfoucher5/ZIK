@@ -2,6 +2,26 @@
 
 Décisions du board (`/board`) et de Théo, la plus récente en haut. Chaque entrée garde son critère d'arrêt pour qu'on sache quand revenir dessus.
 
+## 07/12/2026 — /admin/coeur à côté de /admin/salons
+
+**Décision de Théo** (QG) : le cœur reste la vue détaillée d'un salon ; /admin/salons garde la liste, les hôtes et le dépannage (pause, passer, chat). Déjà fait ainsi dans le lot 2b, rien à changer. Critère pour y revenir : l'admin en 9 espaces (lot 5), où la fusion sera plus simple.
+
+## 07/12/2026 — Fonction Supabase `send-contact` gardée telle quelle
+
+**Décision de Théo** (QG) : ne rien changer. La fonction reste déployée sans appelant, appelable avec la clé publique, et envoie un mail à Théo à chaque appel. Critère pour y revenir : des mails non sollicités qui arrivent par elle.
+
+## 07/12/2026 — #682 fusionnée sans essai préalable sur le staging
+
+Théo : « bah merge ». La migration de ménage du pouls (suppression d'`ops.admin_weekly_kpis` et des colonnes `north_*`) part dans develop sans essai à la main sur le staging : la CI l'applique, Claude relit les conseillers juste après. Critère pour y revenir : une migration appliquée par la CI qui échoue sur le staging.
+
+## 06/12/2026 — Les comptes admin ne comptent pas dans les chiffres
+
+Théo : « faut pas que je compte dans les abonnements ni dans les scores ». Les comptes `super_admin` sont retirés des 3 chiffres de la vision (soirées qu'ils animent, abonnements Pro). Sur 30 jours, ça retire 7 soirées réussies et 1 abonnement : les cibles restent les mêmes.
+
+## 06/12/2026 — Cibles des 3 chiffres de la vision
+
+**Décision de Théo** (carte, à partir des vrais chiffres de la prod du 6/11 au 6/12 : 1 185 soirées réussies, 22 organisateurs fidèles, environ 18 clients payants) : sur 30 jours, 1 200 soirées réussies (arrêter la baisse : 336 la semaine du 8/11, 201 celle du 29/11), 30 organisateurs fidèles (retrouver le pic de novembre, 10 par semaine), 25 clients payants (2 Pass 24 h de plus par semaine et 1 ou 2 Pro). Sur 7 jours : 280, 10, 6. Affichées dans le Cockpit. Critère pour y revenir : une cible tenue 4 semaines de suite, ou ratée de plus de moitié 4 semaines de suite.
+
 ## 06/12/2026 — Admin « régie » : maquette validée
 
 **Décision de Théo** : l'admin de la vague 2 n'avait changé que de menu, il en veut une vraiment refaite. Il valide la direction « régie » (maquette `/mnt/project-files/admin-v3/`, Cockpit, En direct, Réparer, en PC et en 390 px) : soirées en mini-TV, boîte « À toi de jouer », 3 chiffres de la vision en grand avec leur courbe, parcours d'une soirée, heures de jeu et créneau calme pour livrer. Construite par lots, une PR chacun vers develop (1 base visuelle et Cockpit, 2 En direct, 3 Réparer). Pas d'entrée dans `/nouveautes` ni de montée de version pour l'admin. Critère d'arrêt : Théo trouve un écran refait moins pratique que l'ancien.

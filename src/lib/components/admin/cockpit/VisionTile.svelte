@@ -1,6 +1,11 @@
 <script>
-  /** Un des 3 chiffres de la vision, en grand, avec sa courbe sur 12 semaines. */
-  let { label, value, previous = null, series = null, note, extra = '', href } = $props();
+  import { goalProgress } from '#lib/shared/admin/cockpit.js';
+
+  /** Un des 3 chiffres de la vision, en grand, avec sa cible et sa courbe sur 12 semaines. */
+  let { label, value, previous = null, series = null, note, extra = '', href, goal = null } = $props();
+
+  const g = $derived(goalProgress(value, goal));
+  const fmt = (n) => n.toLocaleString('fr-FR');
 
   const delta = $derived(previous === null ? null : value - previous);
   const W = 300;
@@ -17,13 +22,19 @@
 
 <a class="tile" {href}>
   <span class="lb">{label}</span>
-  <span class="n">{value}</span>
+  <span class="n">{fmt(value)}</span>
   <span class="d">
     {#if delta !== null}
       <b class:up={delta > 0} class:down={delta < 0}>{delta > 0 ? '▲ +' : delta < 0 ? '▼ −' : '= '}{Math.abs(delta)}</b> vs période d'avant
     {/if}
     {#if extra}<span>{extra}</span>{/if}
   </span>
+  {#if g}
+    <span class="goal" class:met={!g.left}>
+      <span class="bar"><i style:width="{Math.floor(g.part * 100)}%"></i></span>
+      <span>{g.left ? `Cible ${fmt(g.goal)} · encore ${fmt(g.left)}` : `Cible ${fmt(g.goal)} atteinte`}</span>
+    </span>
+  {/if}
   {#if path}
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="none" aria-hidden="true">
       <defs>
@@ -75,6 +86,11 @@
   .d b { font-weight: 700; color: var(--a-muted); }
   .d b.up { color: var(--a-good); }
   .d b.down { color: var(--a-bad); }
+  .goal { display: grid; gap: 6px; font-size: 0.85rem; color: var(--a-muted); }
+  .goal.met { color: var(--a-good); }
+  .bar { display: block; height: 6px; overflow: hidden; border-radius: 3px; background: var(--a-line); }
+  .bar i { display: block; height: 100%; background: var(--a-grad); }
+  .met .bar i { background: var(--a-good); }
   svg { display: block; width: 100%; height: 72px; margin-top: 8px; }
   .note { margin-top: auto; font-size: 0.8rem; color: var(--a-dim); }
 </style>

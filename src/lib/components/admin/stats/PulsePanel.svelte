@@ -1,7 +1,5 @@
 <script>
-  import BarChart from '#lib/components/admin/BarChart.svelte';
-
-  /** Pouls de ZIK : étoile polaire, 7 derniers jours, objectifs et Zikle du jour. */
+  /** Pouls de ZIK : 7 derniers jours, objectifs et Zikle du jour. */
   let { days, token, onExplain } = $props();
 
   let pulse = $state(null);
@@ -44,10 +42,6 @@
   const ZIKLE_COLORS = ['var(--a-good)', '#2fb366', 'var(--a-warn)', '#b7791f', 'var(--a-bad)'];
 
   const fmtPct = (v) => `${String(v).replace('.', ',')} %`;
-  const fmtWeek = (w) => new Date(w).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
-  const northBars = $derived(
-    (pulse?.north.weeks ?? []).map((w) => ({ label: fmtWeek(w.week), value: w.n })),
-  );
 </script>
 
 {#if error}
@@ -55,43 +49,22 @@
 {:else if !pulse}
   <p class="msg">Chargement…</p>
 {:else}
-  <div class="cols">
-    <article class="card north">
-      <h2>Étoile polaire <button class="info" type="button" aria-label="Explication" onclick={() => onExplain('north')}>?</button></h2>
-      <p class="sub">Parties terminées à 2 joueurs ou plus, 7 derniers jours</p>
-      <div class="big">
-        <strong>{pulse.north.value}</strong>
-        <span>sur un objectif de <b>{pulse.north.target}</b> par semaine</span>
-      </div>
-      <div class="progress"><i style:width="{Math.min(100, (pulse.north.value / pulse.north.target) * 100)}%"></i></div>
-      <div class="legend">
-        <span>{Math.round((pulse.north.value / pulse.north.target) * 100)} % de l'objectif</span>
-        <span class={pulse.north.delta > 0 ? 'up' : pulse.north.delta < 0 ? 'down' : 'flat'}>
-          {pulse.north.delta > 0 ? '+' : ''}{pulse.north.delta} vs 7 jours d'avant
-        </span>
-      </div>
-      <div class="chart">
-        <BarChart bars={northBars} target={pulse.north.target} partialLast />
-      </div>
-    </article>
-
-    <article class="card">
-      <h2>Les 7 derniers jours</h2>
-      <p class="sub">Comparés aux 7 jours d'avant</p>
-      <div class="rows">
-        {#each WEEK as w (w.key)}
-          {@const s = pulse.week[w.key]}
-          <div class="row">
-            <span>{w.label}</span>
-            <b>{s.value.toLocaleString('fr-FR')}</b>
-            <span class="delta {s.delta.dir}">
-              {#if s.delta.pct === null}nouveau{:else}{s.delta.dir === 'up' ? '▲' : s.delta.dir === 'down' ? '▼' : '='} {Math.abs(s.delta.pct)} %{/if}
-            </span>
-          </div>
-        {/each}
-      </div>
-    </article>
-  </div>
+  <article class="card">
+    <h2>Les 7 derniers jours</h2>
+    <p class="sub">Comparés aux 7 jours d'avant</p>
+    <div class="rows">
+      {#each WEEK as w (w.key)}
+        {@const s = pulse.week[w.key]}
+        <div class="row">
+          <span>{w.label}</span>
+          <b>{s.value.toLocaleString('fr-FR')}</b>
+          <span class="delta {s.delta.dir}">
+            {#if s.delta.pct === null}nouveau{:else}{s.delta.dir === 'up' ? '▲' : s.delta.dir === 'down' ? '▼' : '='} {Math.abs(s.delta.pct)} %{/if}
+          </span>
+        </div>
+      {/each}
+    </div>
+  </article>
 
   <div class="goals">
     {#each GOALS as g (g.key)}
@@ -130,8 +103,6 @@
 {/if}
 
 <style>
-  .cols { display: grid; gap: 14px; }
-
   .card { min-width: 0; padding: 16px; border: 1px solid var(--a-line); border-radius: 16px; background: var(--a-surface); }
   h2 {
     display: flex;
@@ -161,16 +132,6 @@
     font-weight: 700;
     cursor: pointer;
   }
-
-  .north { background: linear-gradient(160deg, #2a0b29 0%, var(--a-surface) 55%); border-color: #3a1838; }
-  .big { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
-  .big strong { font-family: var(--a-display); font-size: 4rem; font-weight: 800; line-height: 0.9; font-variant-numeric: tabular-nums; }
-  .big span { color: var(--a-muted); }
-  .big b { color: var(--a-fg); }
-  .progress { height: 10px; margin: 14px 0 6px; border-radius: 99px; background: var(--a-surface2); overflow: hidden; }
-  .progress i { display: block; height: 100%; border-radius: 99px; background: var(--a-accent); }
-  .legend { display: flex; justify-content: space-between; gap: 8px; font-size: 0.75rem; color: var(--a-dim); }
-  .chart { margin-top: 16px; }
 
   .rows { display: grid; }
   .row {
@@ -225,8 +186,5 @@
 
   @media (min-width: 640px) {
     .goals { grid-template-columns: repeat(4, 1fr); }
-  }
-  @media (min-width: 1000px) {
-    .cols { grid-template-columns: 3fr 2fr; }
   }
 </style>
