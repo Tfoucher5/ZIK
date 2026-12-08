@@ -38,7 +38,7 @@ vi.mock("#lib/server/config.js", () => ({
 
 const { GET } = await import("../+server.js");
 
-function lastPulseColumns() {
+function lastPulseSql() {
   const dir = "supabase/migrations";
   const file = readdirSync(dir)
     .filter((f) => f.endsWith(".sql"))
@@ -49,8 +49,11 @@ function lastPulseColumns() {
         readFileSync(join(dir, f), "utf8"),
       ),
     );
-  const sql = readFileSync(join(dir, file), "utf8");
-  const cols = sql.match(
+  return readFileSync(join(dir, file), "utf8");
+}
+
+function lastPulseColumns() {
+  const cols = lastPulseSql().match(
     /function ops\.admin_pulse[^]*?returns table\(([^)]*)\)/,
   )[1];
   return cols.split(",").map((c) => c.trim().split(" ")[0]);
@@ -66,6 +69,20 @@ describe("GET /api/admin/pulse", () => {
     expect(read.length).toBeGreaterThan(0);
     expect(lastPulseColumns()).toEqual(expect.arrayContaining(read));
     expect(lastPulseColumns()).toEqual(Object.keys(PULSE));
+  });
+
+  it("les comptes admin ne comptent ni comme inscrits, ni comme joueurs, ni comme hôtes", () => {
+    const sql = lastPulseSql();
+    expect(sql).toMatch(
+      /staff as \(\s*select id from public\.profiles where role = 'super_admin'/,
+    );
+    const cte = (name) =>
+      sql.match(new RegExp(`\\b${name} as \\(([^]*?)\\n  \\)`))[1];
+    expect(cte("signups")).toMatch(/id not in \(select id from staff\)/);
+    expect(cte("first_play")).toMatch(
+      /user_id not in \(select id from staff\)/,
+    );
+    expect(cte("salons")).toMatch(/host_id not in \(select id from staff\)/);
   });
 
   it("calcule les objectifs depuis le pouls, sans étoile polaire", async () => {

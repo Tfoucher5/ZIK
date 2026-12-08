@@ -58,7 +58,9 @@ afterAll(async () => {
 
 describe("mesure d'audience d'une soirée", () => {
   it("création, entrées, retardataire, reconnexion, fin, relance, abandon", async () => {
-    const { tv, regie } = await h.ouvrir({}, 1);
+    // L'hôte a un compte, gardé à part pour écarter les soirées des comptes
+    // admin (jamais écrit en base)
+    const { tv, regie } = await h.ouvrir({}, 1, "hote-1");
     const alice = await h.joueur("alice");
     const bob = await h.joueur("bob");
 
@@ -89,7 +91,7 @@ describe("mesure d'audience d'une soirée", () => {
 
     const compte = { compte: false };
     expect(mesures()).toEqual([
-      ["soiree_creee", { pro: false, compte: false, mode: "free" }],
+      ["soiree_creee", { pro: false, compte: true, mode: "free" }],
       ["joueur_entre", { retard: false, ...compte }],
       ["joueur_entre", { retard: false, ...compte }],
       ["premiere_musique", { ms: expect.any(Number) }],
@@ -103,5 +105,6 @@ describe("mesure d'audience d'une soirée", () => {
       new RegExp(`alice|bob|carole|${h.code}`),
     );
     for (const e of analytics.queue) expect(e.visitor).toBeUndefined();
+    expect(analytics.queue.map((e) => e.host)).toEqual(Array(9).fill("hote-1"));
   }, 20000);
 });

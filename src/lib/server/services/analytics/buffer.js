@@ -14,7 +14,9 @@ const CHUNK = 1000;
 const TIMEOUT_MS = 5000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const WARN_EVERY_MS = 15 * 60 * 1000;
+const STAFF_MS = 5 * 60 * 1000;
 let lastWarn = 0;
+let staffCache = null;
 
 export function enqueue(row, now = Date.now(), { client = false } = {}) {
   if (analytics.queue.length >= (client ? MAX_CLIENT : MAX_QUEUE)) {
@@ -48,6 +50,25 @@ async function write(db, rows) {
   }
 }
 
+// Comptes admin, relus toutes les 5 min. Illisibles : la dernière liste, sinon personne
+async function staffIds(db) {
+  if (staffCache && Date.now() - staffCache.at < STAFF_MS)
+    return staffCache.ids;
+  try {
+    const { data, error } = await db()
+      .from("profiles")
+      .select("id")
+      .eq("role", "super_admin")
+      .abortSignal(AbortSignal.timeout(TIMEOUT_MS));
+    if (error) throw new Error(error.message);
+    staffCache = { at: Date.now(), ids: new Set(data.map((p) => p.id)) };
+  } catch (e) {
+    warn(`comptes admin illisibles : ${e?.message ?? e}`);
+    return staffCache?.ids ?? new Set();
+  }
+  return staffCache.ids;
+}
+
 /**
  * Envoie le tampon en base. Une écriture encore en cours : on attend le tour
  * suivant. Les moments des soirées partent à part : un lot du navigateur
@@ -56,19 +77,23 @@ async function write(db, rows) {
 export async function flush({ db = () => getAdminClient() } = {}) {
   if (analytics.flushing || !analytics.queue.length) return 0;
   analytics.flushing = true;
-  const rows = analytics.queue.splice(0);
+  const queued = analytics.queue.splice(0);
   analytics.oldest = null;
   analytics.lastError = null;
   const start = Date.now();
-  const lots = [];
-  for (const group of [
-    rows.filter((r) => !r.visitor),
-    rows.filter((r) => r.visitor),
-  ])
-    for (let i = 0; i < group.length; i += CHUNK)
-      lots.push(group.slice(i, i + CHUNK));
   let sent = 0;
   try {
+    // Soirées animées par un compte admin écartées ; le compte de l'hôte ne part jamais
+    const staff = queued.some((r) => r.host) ? await staffIds(db) : null;
+    const rows = queued.filter((r) => !staff?.has(r.host));
+    for (const r of rows) delete r.host;
+    const lots = [];
+    for (const group of [
+      rows.filter((r) => !r.visitor),
+      rows.filter((r) => r.visitor),
+    ])
+      for (let i = 0; i < group.length; i += CHUNK)
+        lots.push(group.slice(i, i + CHUNK));
     for (const lot of lots) sent += await write(db, lot);
     analytics.lastMs = Date.now() - start;
   } finally {
@@ -114,4 +139,5 @@ export async function audienceProbe(now = Date.now()) {
 export function resetAnalytics() {
   Object.assign(analytics, newAnalytics());
   lastWarn = 0;
+  staffCache = null;
 }
