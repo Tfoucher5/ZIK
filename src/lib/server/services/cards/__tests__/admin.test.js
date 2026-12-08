@@ -45,6 +45,13 @@ describe("auditCatalog", () => {
       orphanCards: ["c2", "c3", "c4"],
       removableCards: ["c4"],
     });
+    // Tables lues dans leur schéma de domaine : public n'en a plus
+    expect(sb.calls.map((q) => `${q.schema}.${q.table}`).sort()).toEqual([
+      "cards.card_grants",
+      "cards.cards",
+      "cards.user_cards",
+      "catalog.tracks",
+    ]);
     // Tri sur la première colonne pour une pagination stable
     expect(arg(sb.calls[0], "order")).toEqual(["id"]);
   });
