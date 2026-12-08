@@ -203,7 +203,7 @@ describe("sonde « Mesure d'audience »", () => {
 });
 
 // Faux client avec la table des comptes admin (profiles.role = 'super_admin')
-function staffDb(staff, { fail = false } = {}) {
+function staffDb(staff, opts = {}) {
   const base = fakeDb();
   let reads = 0;
   const client = {
@@ -214,7 +214,7 @@ function staffDb(staff, { fail = false } = {}) {
           abortSignal: async () => {
             reads++;
             expect([t, col, val]).toEqual(["profiles", "role", "super_admin"]);
-            return fail
+            return opts.fail
               ? { data: null, error: { message: "base lente" } }
               : { data: staff.map((id) => ({ id })), error: null };
           },
@@ -222,7 +222,12 @@ function staffDb(staff, { fail = false } = {}) {
       }),
     }),
   };
-  return { db: () => client, calls: base.calls, reads: () => reads };
+  return {
+    db: () => client,
+    calls: base.calls,
+    reads: () => reads,
+    fail: (v) => (opts.fail = v),
+  };
 }
 
 describe("soirées animées par un compte admin", () => {
@@ -242,15 +247,42 @@ describe("soirées animées par un compte admin", () => {
   });
 
   it("liste des admins relue toutes les 5 min, pas sans soirée dans le tampon", async () => {
-    const s = staffDb(["admin-1"]);
-    enqueue(row(1));
-    await flush({ db: s.db });
-    expect(s.reads()).toBe(0);
-    enqueue(soiree("admin-1"));
-    await flush({ db: s.db });
-    enqueue(soiree("admin-1"));
-    await flush({ db: s.db });
-    expect(s.reads()).toBe(1);
+    vi.useFakeTimers({ now: 0, toFake: ["Date"] });
+    try {
+      const s = staffDb(["admin-1"]);
+      enqueue(row(1));
+      await flush({ db: s.db });
+      expect(s.reads()).toBe(0);
+      enqueue(soiree("admin-1"));
+      await flush({ db: s.db });
+      vi.setSystemTime(5 * 60_000 - 1);
+      enqueue(soiree("admin-1"));
+      await flush({ db: s.db });
+      expect(s.reads()).toBe(1);
+      vi.setSystemTime(5 * 60_000);
+      enqueue(soiree("admin-1"));
+      await flush({ db: s.db });
+      expect(s.reads()).toBe(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("liste périmée puis illisible : la dernière connue écarte encore l'admin", async () => {
+    vi.useFakeTimers({ now: 0, toFake: ["Date"] });
+    try {
+      const s = staffDb(["admin-1"]);
+      enqueue(soiree("admin-1"));
+      await flush({ db: s.db });
+      vi.setSystemTime(10 * 60_000);
+      s.fail(true);
+      enqueue(soiree("admin-1"));
+      enqueue(soiree("client-1"));
+      expect(await flush({ db: s.db })).toBe(1);
+      expect(s.reads()).toBe(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("liste illisible : la soirée est comptée, la mesure ne s'arrête pas", async () => {

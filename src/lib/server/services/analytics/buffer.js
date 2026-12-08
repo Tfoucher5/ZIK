@@ -81,19 +81,19 @@ export async function flush({ db = () => getAdminClient() } = {}) {
   analytics.oldest = null;
   analytics.lastError = null;
   const start = Date.now();
-  // Soirées animées par un compte admin écartées ; le compte de l'hôte ne part jamais
-  const staff = queued.some((r) => r.host) ? await staffIds(db) : null;
-  const rows = queued.filter((r) => !staff?.has(r.host));
-  for (const r of rows) delete r.host;
-  const lots = [];
-  for (const group of [
-    rows.filter((r) => !r.visitor),
-    rows.filter((r) => r.visitor),
-  ])
-    for (let i = 0; i < group.length; i += CHUNK)
-      lots.push(group.slice(i, i + CHUNK));
   let sent = 0;
   try {
+    // Soirées animées par un compte admin écartées ; le compte de l'hôte ne part jamais
+    const staff = queued.some((r) => r.host) ? await staffIds(db) : null;
+    const rows = queued.filter((r) => !staff?.has(r.host));
+    for (const r of rows) delete r.host;
+    const lots = [];
+    for (const group of [
+      rows.filter((r) => !r.visitor),
+      rows.filter((r) => r.visitor),
+    ])
+      for (let i = 0; i < group.length; i += CHUNK)
+        lots.push(group.slice(i, i + CHUNK));
     for (const lot of lots) sent += await write(db, lot);
     analytics.lastMs = Date.now() - start;
   } finally {

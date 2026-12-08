@@ -35,7 +35,7 @@ vi.mock("../../../services/music/deezer.js", () => ({
   iTunesPreviewMatch: async () => null,
 }));
 
-const { analytics, salonRooms } = await import("../../../state.js");
+const { analytics } = await import("../../../state.js");
 const { resetAnalytics } =
   await import("../../../services/analytics/buffer.js");
 const { soiree, pause, LIGNES_PLAYLIST } = await import("./soireeHarness.js");
@@ -58,7 +58,9 @@ afterAll(async () => {
 
 describe("mesure d'audience d'une soirée", () => {
   it("création, entrées, retardataire, reconnexion, fin, relance, abandon", async () => {
-    const { tv, regie } = await h.ouvrir({}, 1);
+    // L'hôte a un compte, gardé à part pour écarter les soirées des comptes
+    // admin (jamais écrit en base)
+    const { tv, regie } = await h.ouvrir({}, 1, "hote-1");
     const alice = await h.joueur("alice");
     const bob = await h.joueur("bob");
 
@@ -79,9 +81,7 @@ describe("mesure d'audience d'une soirée", () => {
     }
     await tv.attend("salon_game_over");
 
-    // Encore une partie, fermée en pleine manche ; l'hôte a un compte, gardé à
-    // part pour écarter les soirées des comptes admin (jamais écrit en base)
-    salonRooms[h.code].hostUserId = "hote-1";
+    // Encore une partie, fermée en pleine manche
     regie.socket.emit("salon_restart");
     await tv.attend("salon_round_start", 2);
     tv.socket.emit("salon_music_ready");
@@ -91,7 +91,7 @@ describe("mesure d'audience d'une soirée", () => {
 
     const compte = { compte: false };
     expect(mesures()).toEqual([
-      ["soiree_creee", { pro: false, compte: false, mode: "free" }],
+      ["soiree_creee", { pro: false, compte: true, mode: "free" }],
       ["joueur_entre", { retard: false, ...compte }],
       ["joueur_entre", { retard: false, ...compte }],
       ["premiere_musique", { ms: expect.any(Number) }],
@@ -105,10 +105,6 @@ describe("mesure d'audience d'une soirée", () => {
       new RegExp(`alice|bob|carole|${h.code}`),
     );
     for (const e of analytics.queue) expect(e.visitor).toBeUndefined();
-    expect(analytics.queue.map((e) => e.host ?? null)).toEqual([
-      ...Array(7).fill(null),
-      "hote-1",
-      "hote-1",
-    ]);
+    expect(analytics.queue.map((e) => e.host)).toEqual(Array(9).fill("hote-1"));
   }, 20000);
 });
