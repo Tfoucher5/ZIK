@@ -22,10 +22,14 @@ async function allRows(sb, table, columns, filter = (q) => q) {
  */
 export async function auditCatalog(sb) {
   const [tracks, cards, owned, granted] = await Promise.all([
-    allRows(sb, "tracks", "id, card_id, card_checked_at, artist, title"),
-    allRows(sb, "cards", "id"),
-    allRows(sb, "user_cards", "card_id"),
-    allRows(sb, "card_grants", "card_id"),
+    allRows(
+      sb.schema("catalog"),
+      "tracks",
+      "id, card_id, card_checked_at, artist, title",
+    ),
+    allRows(sb.schema("cards"), "cards", "id"),
+    allRows(sb.schema("cards"), "user_cards", "card_id"),
+    allRows(sb.schema("cards"), "card_grants", "card_id"),
   ]);
   const used = new Set(tracks.map((t) => t.card_id).filter(Boolean));
   const kept = new Set([...owned, ...granted].map((r) => r.card_id));
@@ -239,11 +243,15 @@ export async function suspiciousPairs(
   { days = 30, minGames = 5, share = 0.8 } = {},
 ) {
   const since = new Date(Date.now() - days * 86_400_000).toISOString();
-  const grants = await allRows(sb, "card_grants", "id, user_id, game_id", (q) =>
-    q
-      .eq("status", "granted")
-      .gte("created_at", since)
-      .not("game_id", "is", null),
+  const grants = await allRows(
+    sb.schema("cards"),
+    "card_grants",
+    "id, user_id, game_id",
+    (q) =>
+      q
+        .eq("status", "granted")
+        .gte("created_at", since)
+        .not("game_id", "is", null),
   );
   const gamesByUser = new Map();
   const cardsByUser = new Map();
