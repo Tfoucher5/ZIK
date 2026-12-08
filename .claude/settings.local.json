@@ -98,5 +98,8 @@
       "Read(//tmp/**)",
       "Bash(python -)"
     ]
-  }
+  },
+  "enabledMcpjsonServers": [
+    "fuzzy-toolkit"
+  ]
 }
