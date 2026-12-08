@@ -201,3 +201,63 @@ describe("sonde « Mesure d'audience »", () => {
     expect(r.detail).toContain("12 ms");
   });
 });
+
+// Faux client avec la table des comptes admin (profiles.role = 'super_admin')
+function staffDb(staff, { fail = false } = {}) {
+  const base = fakeDb();
+  let reads = 0;
+  const client = {
+    ...base.db(),
+    from: (t) => ({
+      select: () => ({
+        eq: (col, val) => ({
+          abortSignal: async () => {
+            reads++;
+            expect([t, col, val]).toEqual(["profiles", "role", "super_admin"]);
+            return fail
+              ? { data: null, error: { message: "base lente" } }
+              : { data: staff.map((id) => ({ id })), error: null };
+          },
+        }),
+      }),
+    }),
+  };
+  return { db: () => client, calls: base.calls, reads: () => reads };
+}
+
+describe("soirées animées par un compte admin", () => {
+  const soiree = (host) => ({ ...row(1), name: "soiree_creee", host });
+
+  it("écartées ; le compte de l'hôte ne part jamais en base", async () => {
+    enqueue(soiree("admin-1"));
+    enqueue(soiree("client-1"));
+    enqueue(row(2));
+    const { db, calls } = staffDb(["admin-1"]);
+    expect(await flush({ db })).toBe(2);
+    expect(calls[0].rows).toEqual([
+      { name: "soiree_creee", at: row(1).at },
+      row(2),
+    ]);
+    expect(JSON.stringify(calls)).not.toMatch(/host|client-1|admin-1/);
+  });
+
+  it("liste des admins relue toutes les 5 min, pas sans soirée dans le tampon", async () => {
+    const s = staffDb(["admin-1"]);
+    enqueue(row(1));
+    await flush({ db: s.db });
+    expect(s.reads()).toBe(0);
+    enqueue(soiree("admin-1"));
+    await flush({ db: s.db });
+    enqueue(soiree("admin-1"));
+    await flush({ db: s.db });
+    expect(s.reads()).toBe(1);
+  });
+
+  it("liste illisible : la soirée est comptée, la mesure ne s'arrête pas", async () => {
+    enqueue(soiree("admin-1"));
+    const { db, calls } = staffDb([], { fail: true });
+    expect(await flush({ db })).toBe(1);
+    expect(calls[0].rows).toEqual([{ name: "soiree_creee", at: row(1).at }]);
+    expect(analytics.flushing).toBe(false);
+  });
+});

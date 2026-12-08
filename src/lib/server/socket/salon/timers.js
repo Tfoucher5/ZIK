@@ -94,7 +94,11 @@ export function startTimer(code, io) {
   // Salons d'avant la mesure : sans createdAt, rien à compter
   if (salon.createdAt && !salon.firstMusicAt) {
     salon.firstMusicAt = game.startTime;
-    track("premiere_musique", { ms: game.startTime - salon.createdAt });
+    track(
+      "premiere_musique",
+      { ms: game.startTime - salon.createdAt },
+      salon.hostUserId,
+    );
   }
 
   io.to(`salon:${code}`).emit("salon_timer_started", {

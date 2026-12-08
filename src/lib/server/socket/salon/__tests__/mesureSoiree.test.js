@@ -35,7 +35,7 @@ vi.mock("../../../services/music/deezer.js", () => ({
   iTunesPreviewMatch: async () => null,
 }));
 
-const { analytics } = await import("../../../state.js");
+const { analytics, salonRooms } = await import("../../../state.js");
 const { resetAnalytics } =
   await import("../../../services/analytics/buffer.js");
 const { soiree, pause, LIGNES_PLAYLIST } = await import("./soireeHarness.js");
@@ -79,7 +79,9 @@ describe("mesure d'audience d'une soirée", () => {
     }
     await tv.attend("salon_game_over");
 
-    // Encore une partie, fermée en pleine manche
+    // Encore une partie, fermée en pleine manche ; l'hôte a un compte, gardé à
+    // part pour écarter les soirées des comptes admin (jamais écrit en base)
+    salonRooms[h.code].hostUserId = "hote-1";
     regie.socket.emit("salon_restart");
     await tv.attend("salon_round_start", 2);
     tv.socket.emit("salon_music_ready");
@@ -103,5 +105,10 @@ describe("mesure d'audience d'une soirée", () => {
       new RegExp(`alice|bob|carole|${h.code}`),
     );
     for (const e of analytics.queue) expect(e.visitor).toBeUndefined();
+    expect(analytics.queue.map((e) => e.host ?? null)).toEqual([
+      ...Array(7).fill(null),
+      "hote-1",
+      "hote-1",
+    ]);
   }, 20000);
 });

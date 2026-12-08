@@ -16,9 +16,10 @@ export const VERSION = readVersion();
 /**
  * Point de contact du moteur avec la mesure d'audience : un moment métier
  * (soirée créée, partie finie…), sans visiteur ni page. Ne bloque jamais et ne
- * lève jamais.
+ * lève jamais. `host` : compte de l'hôte, jamais écrit en base, sert seulement à
+ * écarter les soirées animées par un compte admin (flush).
  */
-export function track(name, props) {
+export function track(name, props, host = null) {
   try {
     const clean = cleanEvent(name, props);
     if (!clean) return false;
@@ -27,6 +28,7 @@ export function track(name, props) {
       at: new Date().toISOString(),
       version: VERSION,
       props: clean,
+      ...(host ? { host } : {}),
     });
   } catch {
     return false;

@@ -260,8 +260,13 @@ export function joinPlayer(
     socket.salonUsername = username;
 
     socket.emit("salon_joined", reconnectView(salon, existing));
-    if (late) track("joueur_entre", { retard: true, compte: !!userId });
-    else track("reconnexion");
+    if (late)
+      track(
+        "joueur_entre",
+        { retard: true, compte: !!userId },
+        salon.hostUserId,
+      );
+    else track("reconnexion", undefined, salon.hostUserId);
     sendNotice(socket);
     sendBreak(socket, salon.game);
     broadcastRoster(code, io);
@@ -271,7 +276,7 @@ export function joinPlayer(
 
   const player = addPlayer(salon, username, socket.id, token);
   if (userId) player.userId = userId;
-  track("joueur_entre", { retard: false, compte: !!userId });
+  track("joueur_entre", { retard: false, compte: !!userId }, salon.hostUserId);
 
   socket.join(`salon:${code}`);
   socket.join(`salon:players:${code}`);

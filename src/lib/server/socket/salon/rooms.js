@@ -98,7 +98,11 @@ export async function createSalonRoom({
   saveSnapshot(salonRooms[code]);
   // Aussi sans partage : efface la ligne d'une ancienne soirée au même code
   syncShared(salonRooms[code]);
-  track("soiree_creee", { pro, compte: !!hostUserId, mode: s.answerMode });
+  track(
+    "soiree_creee",
+    { pro, compte: !!hostUserId, mode: s.answerMode },
+    hostUserId,
+  );
   console.log(`Salon "${code}" cree`);
   return { code, key: adminKey };
 }
