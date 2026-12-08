@@ -146,6 +146,15 @@ describe("suspiciousPairs", () => {
     ]);
   });
 
+  it("lit les gains dans cards.card_grants (chargement de /admin/cards)", async () => {
+    const client = sb();
+    await suspiciousPairs(client);
+    expect(client.calls[0]).toMatchObject({
+      schema: "cards",
+      table: "card_grants",
+    });
+  });
+
   it("sous le seuil de parties ou de part commune : rien", async () => {
     for (const g of games(4)) {
       grants.push(grant("u1", g));

@@ -4,12 +4,10 @@
 import { enrichTrack } from "./enrich.js";
 import { deezerFetch } from "../music/deezerClient.js";
 
-async function allRows(sb, schema, table, columns, filter = (q) => q) {
+async function allRows(sb, table, columns, filter = (q) => q) {
   const rows = [];
   for (let from = 0; ; from += 1000) {
-    const { data, error } = await filter(
-      sb.schema(schema).from(table).select(columns),
-    )
+    const { data, error } = await filter(sb.from(table).select(columns))
       .order(columns.split(",")[0].trim())
       .range(from, from + 999);
     if (error) throw error;
@@ -25,14 +23,13 @@ async function allRows(sb, schema, table, columns, filter = (q) => q) {
 export async function auditCatalog(sb) {
   const [tracks, cards, owned, granted] = await Promise.all([
     allRows(
-      sb,
-      "catalog",
+      sb.schema("catalog"),
       "tracks",
       "id, card_id, card_checked_at, artist, title",
     ),
-    allRows(sb, "cards", "cards", "id"),
-    allRows(sb, "cards", "user_cards", "card_id"),
-    allRows(sb, "cards", "card_grants", "card_id"),
+    allRows(sb.schema("cards"), "cards", "id"),
+    allRows(sb.schema("cards"), "user_cards", "card_id"),
+    allRows(sb.schema("cards"), "card_grants", "card_id"),
   ]);
   const used = new Set(tracks.map((t) => t.card_id).filter(Boolean));
   const kept = new Set([...owned, ...granted].map((r) => r.card_id));
@@ -247,8 +244,7 @@ export async function suspiciousPairs(
 ) {
   const since = new Date(Date.now() - days * 86_400_000).toISOString();
   const grants = await allRows(
-    sb,
-    "cards",
+    sb.schema("cards"),
     "card_grants",
     "id, user_id, game_id",
     (q) =>
