@@ -38,19 +38,19 @@ vi.mock("#lib/server/config.js", () => ({
 
 const { GET } = await import("../+server.js");
 
-function lastPulseSql() {
+function lastFunctionSql(name) {
   const dir = "supabase/migrations";
+  const re = new RegExp(`create (or replace )?function ops\\.${name}\\(`);
   const file = readdirSync(dir)
     .filter((f) => f.endsWith(".sql"))
     .sort()
     .reverse()
-    .find((f) =>
-      /create (or replace )?function ops\.admin_pulse/.test(
-        readFileSync(join(dir, f), "utf8"),
-      ),
-    );
-  return readFileSync(join(dir, file), "utf8");
+    .find((f) => re.test(readFileSync(join(dir, f), "utf8")));
+  const sql = readFileSync(join(dir, file), "utf8");
+  return sql.slice(sql.search(re)).split(/\n\$\$;/)[0];
 }
+
+const lastPulseSql = () => lastFunctionSql("admin_pulse");
 
 function lastPulseColumns() {
   const cols = lastPulseSql().match(
@@ -83,6 +83,23 @@ describe("GET /api/admin/pulse", () => {
       /user_id not in \(select id from staff\)/,
     );
     expect(cte("salons")).toMatch(/host_id not in \(select id from staff\)/);
+  });
+
+  it("les 4 courbes des 7 derniers jours écartent les comptes admin", () => {
+    const staff =
+      /not in \(\s*select id from public\.profiles where role = 'super_admin'/;
+    expect(lastFunctionSql("admin_signups_per_day")).toMatch(
+      /p\.role is distinct from 'super_admin'/,
+    );
+    expect(lastFunctionSql("admin_active_players_per_day")).toMatch(
+      new RegExp(`gp\\.user_id ${staff.source}`),
+    );
+    expect(lastFunctionSql("admin_games_per_day")).toMatch(
+      new RegExp(`g\\.host_id ${staff.source}`),
+    );
+    expect(lastFunctionSql("admin_zikle_per_day")).toMatch(
+      new RegExp(`dr\\.user_id ${staff.source}`),
+    );
   });
 
   it("calcule les objectifs depuis le pouls, sans étoile polaire", async () => {
