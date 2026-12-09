@@ -94,6 +94,9 @@ describe("GET /api/admin/pulse", () => {
     expect(lastFunctionSql("admin_active_players_per_day")).toMatch(
       new RegExp(`gp\\.user_id ${staff.source}`),
     );
+    expect(lastFunctionSql("admin_active_players_per_day")).toMatch(
+      new RegExp(`g\\.host_id ${staff.source}`),
+    );
     expect(lastFunctionSql("admin_games_per_day")).toMatch(
       new RegExp(`g\\.host_id ${staff.source}`),
     );
