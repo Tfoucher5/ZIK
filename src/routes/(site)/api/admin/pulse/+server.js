@@ -19,7 +19,7 @@ export async function GET({ url }) {
   const today = new Date().toLocaleDateString("sv-SE", {
     timeZone: "Europe/Paris",
   });
-  const [pulse, signups, players, games, zikle, song, results] =
+  const [pulse, signups, players, games, zikle, song, results, admins] =
     await Promise.all([
       sb.schema("ops").rpc("admin_pulse", { p_days: days }),
       sb.schema("ops").rpc("admin_signups_per_day", { p_days: 14 }),
@@ -35,8 +35,9 @@ export async function GET({ url }) {
       sb
         .schema("play")
         .from("daily_results")
-        .select("attempts, won")
+        .select("user_id, attempts, won")
         .eq("date", today),
+      sb.from("profiles").select("id").eq("role", "super_admin"),
     ]);
 
   if (pulse.error) {
@@ -55,7 +56,12 @@ export async function GET({ url }) {
     return { value, delta: computeDelta(value, sumWindow(serie ?? [], 7, 7)) };
   };
 
-  const zikleResults = results.data ?? [];
+  if (admins.error)
+    console.error("[pulse] comptes admin illisibles :", admins.error.message);
+  const staff = new Set((admins.data ?? []).map((a) => a.id));
+  const zikleResults = (results.data ?? []).filter(
+    (r) => !staff.has(r.user_id),
+  );
   const zikleBuckets = [
     { label: "1-2 essais", n: 0 },
     { label: "3 essais", n: 0 },
