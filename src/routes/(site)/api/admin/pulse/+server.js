@@ -56,6 +56,8 @@ export async function GET({ url }) {
     return { value, delta: computeDelta(value, sumWindow(serie ?? [], 7, 7)) };
   };
 
+  if (admins.error)
+    console.error("[pulse] comptes admin illisibles :", admins.error.message);
   const staff = new Set((admins.data ?? []).map((a) => a.id));
   const zikleResults = (results.data ?? []).filter(
     (r) => !staff.has(r.user_id),

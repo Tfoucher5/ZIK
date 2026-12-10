@@ -26,11 +26,16 @@ const ROWS = {
 };
 
 const from = (table) => {
+  let rows = ROWS[table] ?? [];
   const q = {
     select: () => q,
-    eq: () => q,
+    eq: (col, val) => {
+      if (table === "profiles" && !(col === "role" && val === "super_admin"))
+        rows = [];
+      return q;
+    },
     maybeSingle: async () => ({ data: null, error: null }),
-    then: (ok) => ok({ data: ROWS[table] ?? [], error: null }),
+    then: (ok) => ok({ data: rows, error: null }),
   };
   return q;
 };
