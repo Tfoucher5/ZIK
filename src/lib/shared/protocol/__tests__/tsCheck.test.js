@@ -40,4 +40,12 @@ describe("vérification des types du moteur", () => {
     expect(c.compilerOptions.allowJs).toBe(true);
     expect(c.include).toContain("src/**/*.js");
   });
+
+  // Sinon `npx svelte-check` prend la dernière version à chaque CI : une
+  // sortie de svelte-check ou de TypeScript peut casser la CI sans changement
+  it("svelte-check et typescript sont figés dans package.json", () => {
+    const p = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
+    for (const nom of ["svelte-check", "typescript"])
+      expect(p.devDependencies[nom]).toMatch(/^\d+\.\d+\.\d+$/);
+  });
 });
