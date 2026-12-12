@@ -14,3 +14,7 @@ updates:
     groups:
       correctifs:
         update-types: ["patch"]
+    # Kit ne sait pas encore compiler avec TypeScript 7 (typescript_compiler_api_missing)
+    ignore:
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
